@@ -48,4 +48,50 @@ products.forEach(([name,price,old,rate,count,img])=>{
  $('grid').append(el);
 });
 $('q').oninput=e=>{let n=0;for(const c of $('grid').children){c.hidden=!c.querySelector('h3').textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());n+=!c.hidden}$('empty').hidden=n>0};
-</script></body></html>
+</script><style>
+dialog{border:0;border-radius:18px;padding:24px;width:min(440px,92vw);color:var(--ink)}dialog::backdrop{background:#0008}
+dialog input{display:block;width:100%;margin:8px 0}dialog .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.click,.card{cursor:pointer}.close{float:right;font-size:22px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><button class="close" aria-label="Закрити">✕</button><h2 id="dt"></h2><div id="db"></div></dialog>
+<script>
+const dlg=$('dlg'),basket=[];
+function open_(title,html){$('dt').textContent=title;$('db').innerHTML=html;if(!dlg.open)dlg.showModal()}
+const row=(p,i)=>`<div class="row click" role="button" tabindex="0" data-p="${i}"><span>${p[0]}</span><b>${fmt(p[1])}</b></div>`;
+const list=ids=>ids.length?ids.map(i=>row(products[i],i)).join(''):'<p>Тут поки немає товарів. Перегляньте інші категорії.</p>';
+const cats={'Електроніка':[0,1],'Ноутбуки':[],'Смартфони':[0],'Навушники':[1],'Меблі':[2],'Дім':[2,4],'Для дому':[4],'Одяг':[3],'Спорт':[],'Технології':[0,1],'Стиль':[3]};
+const info={'Швидка':'Доставка від 1 дня. Вартість залежить від міста й перевізника.','Гарантія':'Строк гарантії вказує продавець у картці товару.','Повернення':'Повернути товар можна протягом 14 днів, якщо збережено його вигляд і чек.','Підтримка':'Напишіть нам у будь-який час. Контакти додамо перед запуском.'};
+const form=(fields,btn)=>`<form>${fields.map(f=>`<input required placeholder="${f}" aria-label="${f}" type="${f==='Пароль'?'password':'text'}">`).join('')}<button class="dark">${btn}</button></form>`;
+function showCart(){open_('Кошик',basket.length?basket.map(i=>row(products[i],i)).join('')+`<p><b>Разом: ${fmt(basket.reduce((s,i)=>s+products[i][1],0))}</b></p><button class="dark" data-a="order">Оформити замовлення</button>`:'<p>Кошик порожній. Додайте товар кнопкою «У кошик».</p>')}
+function product(i){const p=products[i];open_(p[0],`<img src="${p[5]}" alt="" style="width:100%;height:220px;object-fit:contain"><p class="price">${fmt(p[1])}</p><p>★ ${p[3]} (${p[4]} відгуків)</p><button class="dark" data-a="add" data-i="${i}">Додати в кошик</button>`)}
+const cards=[...$('grid').children];
+cards.forEach((c,i)=>{c.tabIndex=0;c.querySelector('.buy').addEventListener('click',()=>basket.push(i))});
+const spans=[...document.querySelectorAll('header span,.services span')];
+spans.forEach(s=>{s.classList.add('click');s.tabIndex=0;s.setAttribute('role','button')});
+document.addEventListener('click',e=>{
+ const t=e.target,has=s=>t.closest(s);
+ if(has('.close')||t===dlg)return dlg.close();
+ let el;
+ if(el=has('[data-p]'))return product(+el.dataset.p);
+ if(el=has('[data-a]')){const a=el.dataset.a;
+  if(a==='add'){cards[el.dataset.i].querySelector('.buy').click();showCart()}
+  if(a==='order')open_('Оформлення',form(['Ім’я','Телефон','Місто і відділення'],'Підтвердити'));
+  if(a==='city'){document.querySelector('.city').textContent='⌖ '+el.textContent;dlg.close()}
+  return}
+ if(has('dialog,.fav,.buy,.btn,input'))return;
+ if(el=has('.card'))return product(cards.indexOf(el));
+ if(el=has('aside a,.cat,.ban')){e.preventDefault();const n=el.textContent.replace('›','').trim();
+  const key=Object.keys(cats).find(k=>n.startsWith(k));
+  return open_(el.matches('.ban')?el.querySelector('img').alt:n,list(n.startsWith('Всі')?[0,1,2,3,4]:cats[key]||[]))}
+ if(el=has('header span,.services span')){const n=el.textContent;
+  if(n.includes('⌖'))return open_('Ваше місто',['Львів','Київ','Одеса','Харків','Дніпро'].map(c=>`<button class="row" data-a="city">${c}</button>`).join(''));
+  if(n.includes('♡'))return open_('Обране',list(cards.flatMap((c,i)=>c.querySelector('[aria-pressed=true]')?[i]:[])));
+  if(n.includes('🛒'))return showCart();
+  const k=Object.keys(info).find(k=>n.includes(k));return open_(el.textContent.slice(2).trim(),`<p>${info[k]}</p>`)}
+ if(el=has('header .dark'))return open_('Вхід',form(['Телефон або email','Пароль'],'Увійти'));
+ if(has('.services .dark'))return open_('Стати продавцем',form(['Назва магазину','Телефон','Що продаєте'],'Надіслати заявку'));
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button],.card')){e.preventDefault();e.target.click()}});
+dlg.addEventListener('submit',e=>{e.preventDefault();open_('Це демо','<p>Форма працює, але дані нікуди не надсилаються: для цього потрібен сервер.</p>')});
+</script>
+</body></html>
