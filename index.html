@@ -772,7 +772,7 @@ const prev=product;product=function(i){prev(i);const s=document.querySelector('#
 <style>.glog{display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:14px;border:1px solid #d6d6da;background:#fff;color:#161616;font:600 16px Onest,system-ui,sans-serif;cursor:pointer}.glog b{color:#4285f4;font-size:20px}</style>
 <script>{
 /* ВСТАВТЕ СЮДИ налаштування з Firebase: Project settings → Your apps → Web app */
-const FIREBASE_CONFIG=null;
+const FIREBASE_CONFIG={apiKey:"AIzaSyBcfSuHR5A54_nfU76b2L8vy0aRqM4z6BQ",authDomain:"yard-1377e.firebaseapp.com",projectId:"yard-1377e",storageBucket:"yard-1377e.firebasestorage.app",messagingSenderId:"838224461452",appId:"1:838224461452:web:974851b0ef429417ad45a9"};
 let auth=null,signed=false;
 const btn=()=>document.querySelector('header .dark');
 if(FIREBASE_CONFIG&&window.firebase){firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();auth.onAuthStateChanged(u=>{signed=!!u;try{user=u?(u.displayName||u.email):null;localStorage.setItem('yu',JSON.stringify(user))}catch(e){}if(btn())btn().textContent=u?'Кабінет':'Увійти';if(u&&document.querySelector('#page .glog'))document.querySelector('#page [data-go=back]')?.click()})}
