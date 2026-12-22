@@ -609,7 +609,24 @@ product=function(i){const p=products[i],d=p[2]?Math.round((1-p[1]/p[2])*100):0;
 open_(p[0],`<div class="pd"><div class="pd-img"><img src="${p[5]}" alt="${p[0]}">${d?`<span class="pd-badge">−${d}%</span>`:''}<button class="pd-fav" data-pf aria-label="В обране" aria-pressed="false">♡</button></div><div class="pd-info"><div class="pd-price">${fmt(p[1])}${p[2]?`<s>${fmt(p[2])}</s>`:''}</div><div class="pd-meta">★ ${p[3]} · ${p[4].toLocaleString('uk-UA')} відгуків</div><ul class="pd-perks"><li>Швидка доставка від 1 дня</li><li>Гарантія на товар</li><li>Повернення протягом 14 днів</li></ul><div class="pd-btns"><button class="dark" data-a="add" data-i="${i}">У кошик</button><button class="pd-sec" data-a="msg">Написати продавцю</button></div><div class="pd-seller"><i>Y</i><div><b>YARD Shop</b><small>Перевірений продавець · Львів</small></div></div></div></div>`)};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-pf]');if(f){const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);f.textContent=on?'♥':'♡';f.style.color=on?'#e0294a':''}
 if(e.target.closest('[data-a=msg]'))open_('Написати продавцю',form(['Ваше ім’я','Телефон','Повідомлення'],'Надіслати'))});
-</script></body></html>
+</script><style>.cabbox details{border:1px solid #e8e8ea;border-radius:12px;margin-bottom:8px;background:#fff}.cabbox summary{padding:14px 16px;cursor:pointer}.cabbox .in{padding:0 16px 16px}.cabbox label{display:block;font-size:13px;color:#666;margin-bottom:10px}#page .cabbox input:not([type=checkbox]),#page .cabbox select{display:block;width:100%;box-sizing:border-box;margin:4px 0 0;padding:11px 14px;border:1px solid #e2e2e5;border-radius:12px;background:#fff;font-size:14px}.cabbox label.c{display:flex;justify-content:space-between;align-items:center;color:#161616;font-size:14px}.cabbox button{padding:11px 18px;border-radius:12px;margin:0 8px 8px 0}.cabbox .save{background:#161616;color:#fff}</style>
+<script>{const page=document.getElementById('page'),KEY='yard-cab';
+const I=(n,l,t='text')=>`<label>${l}<input name="${n}" type="${t}"></label>`,S=(n,l,v)=>`<label>${l}<select name="${n}">${v.split('|').map(o=>`<option>${o}</option>`).join('')}</select></label>`,C=(n,l)=>`<label class="c">${l}<input name="${n}" type="checkbox"></label>`,D=(t,h,o)=>`<details${o?' open':''}><summary>${t}</summary><div class="in">${h}</div></details>`;
+const html=D('Профіль',I('name','Ім’я та прізвище')+I('phone','Телефон','tel')+I('email','Email','email'),1)
++D('Доставка',I('city','Місто')+I('street','Адреса або відділення')+S('ship','Спосіб доставки','Нова пошта|Укрпошта|Кур’єр|Самовивіз'))
++D('Оплата',S('pay','Спосіб оплати','Карткою онлайн|При отриманні|Apple Pay / Google Pay'))
++D('Сповіщення',C('nsms','SMS про замовлення')+C('nmail','Листи на email')+C('nsale','Акції та знижки'))
++D('Мова та валюта',S('lang','Мова','Українська|English')+S('cur','Валюта','грн|$|€'))
++D('Безпека','<p>Вхід виконується через Google, тому пароль змінюється у вашому Google-акаунті.</p>')
++'<p><button type="button" class="save">Зберегти</button><button type="button" class="clear">Очистити дані</button><span role="status"></span></p>';
+const fields=b=>b.querySelectorAll('[name]');
+const bind=()=>{if(page.querySelector('h2')?.textContent!=='Мій кабінет')return;let b=page.querySelector('.cabbox');if(b&&b.ok)return;if(!b){b=document.createElement('div');b.className='cabbox';page.querySelector('h2').insertAdjacentHTML('afterend','<h3>Налаштування</h3>');page.querySelector('h3').after(b)}b.ok=1;b.innerHTML=html;const say=t=>b.querySelector('[role=status]').textContent=t;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');fields(b).forEach(f=>{if(f.name in d)f.type==='checkbox'?f.checked=d[f.name]:f.value=d[f.name]})}catch{}
+b.onclick=e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();
+if(t.dataset.go){[...document.querySelectorAll('header span')].find(x=>x.textContent.includes(t.dataset.go)||x.querySelector(t.dataset.go==='♡'?'#fc':'#cc'))?.click();return}
+if(t.classList.contains('save')){try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries([...fields(b)].map(f=>[f.name,f.type==='checkbox'?f.checked:f.value]))));say('Збережено')}catch{say('Браузер не дозволив зберегти')}}
+else{try{localStorage.removeItem(KEY)}catch{}fields(b).forEach(f=>{f.type==='checkbox'?f.checked=false:f.tagName==='SELECT'?f.selectedIndex=0:f.value=''});say('Дані очищено')}}};
+new MutationObserver(bind).observe(page,{childList:true,subtree:true});}</script></body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
 #page .flt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#fff;border-radius:24px;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
