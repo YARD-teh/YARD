@@ -175,7 +175,7 @@ const CAT=[[/айфон|iphone|samsung|xiaomi|телефон|смартфон|н
 page.addEventListener('input',e=>{const f=e.target.closest('.myform');if(!f)return;const c=f.querySelector('[name=c]');if(e.target===c)c.dataset.manual=c.value?1:'';if(e.target.name==='t'&&!c.dataset.manual)c.value=CAT.find(x=>x[0].test(e.target.value))?.[1]||''});
 page.addEventListener('change',e=>{if(e.target.name!=='img'||!e.target.closest('.myform')||!e.target.files[0])return;const im=e.target.parentNode.querySelector('img');URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(e.target.files[0]);im.hidden=false});
 const myAds=()=>(ads.map((a,i)=>`<div class="myad${a.off?' off':''}">${a.img?`<img src="${esc(a.img)}" alt="">`:'<i></i>'}<div><b>${esc(a.t)}</b><span>${fmt(+a.p)}${a.off?' · приховано':''}</span></div><button type="button" data-my="edit" data-n="${i}">Редагувати</button><button type="button" data-my="off" data-n="${i}">${a.off?'Показати':'Приховати'}</button><button type="button" data-my="del" data-n="${i}">Видалити</button></div>`).join('')||'<p>Оголошень ще немає.</p>')+'<button type="button" class="dark" data-my="new">+ Нове оголошення</button>';
-const keepAds=()=>{try{localStorage.setItem('ya',JSON.stringify(ads));return true}catch(e){return false}};
+const keepAds=()=>{try{localStorage.setItem('ya',JSON.stringify(ads));dispatchEvent(new Event('yads'));return true}catch(e){return false}};
 const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=no;im.src=u});
 page.addEventListener('click',async e=>{const x=e.target.closest('.delprof');if(!x)return;const msg=page.querySelector('.delmsg');if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Так, видалити назавжди';msg.textContent='Профіль і дані в цьому браузері буде видалено без можливості відновлення.';return}
 try{const au=firebase.auth(),u=au.currentUser;try{await u.delete()}catch(er){if(er.code!=='auth/requires-recent-login')throw er;await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await u.delete()}['yu','yo','ya','yb','yard-cab','yseller'].forEach(k=>localStorage.removeItem(k));location.reload()}catch(er){msg.textContent='Не вдалося видалити профіль. Спробуйте ще раз.'}});
@@ -696,7 +696,18 @@ keep();draw()};
 pan.oninput=e=>{const k=e.target.dataset.k;if(!k)return;const t=it(sel.dataset.bid).texts[ti];t[k]=['size','x','y'].includes(k)?+e.target.value:e.target.value;keep()};
 pan.onchange=e=>{if(e.target.matches('[data-ti]')){ti=+e.target.value;return draw()}if(!e.target.matches('[data-img]')||!e.target.files[0])return;const im=new Image(),u=URL.createObjectURL(e.target.files[0]),a=sel;im.onload=()=>{const r=Math.min(1,1600/im.width),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);it(a.dataset.bid).img=c.toDataURL('image/jpeg',.82);keep()};im.src=u};
 setInterval(()=>{let ok=false;try{const u=firebase.auth().currentUser;ok=!!u&&u.emailVerified&&u.email.toLowerCase()==='mykhayloarch@gmail.com'&&localStorage.getItem('yard-dev')==='1'}catch(e){}btn.hidden=!ok||document.body.classList.contains('editing');if(!ok&&document.body.classList.contains('editing'))stop()},700);
-apply()}</script></body></html>
+apply()}</script><script id="my-ads-grid">{const g=document.getElementById('grid'),q=document.getElementById('q'),money=n=>(+n).toLocaleString('uk-UA')+' ₴',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const read=()=>{try{return JSON.parse(localStorage.getItem('ya'))||[]}catch(e){return[]}};
+const show=a=>{const box=el('div');if(a.img){const i=el('img');i.src=a.img;i.alt='';i.style.cssText='width:100%;height:220px;object-fit:contain';box.append(i)}box.append(el('p','price',money(a.p)),el('p','',a.d||''));open_(a.t.replace(/[<>&]/g,''),box.innerHTML)};
+const render=()=>{g.querySelectorAll('.card.mine').forEach(c=>c.remove());
+g.prepend(...read().filter(a=>!a.off).reverse().map(a=>{const c=el('article','card mine'),f=el('button','fav','♡'),i=a.img?el('img'):el('div','noimg','Без фото'),b=el('button','dark buy','Детальніше');c.tabIndex=0;f.type=b.type='button';f.setAttribute('aria-label','В обране');f.setAttribute('aria-pressed','false');if(a.img){i.src=a.img;i.alt=a.t}
+f.onclick=()=>{const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);f.textContent=on?'♥':'♡'};
+c.onclick=e=>{e.stopPropagation();if(!e.target.closest('.fav'))show(a)};
+c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();e.stopPropagation();show(a)}};
+c.append(f,i,el('h3','',a.t),el('div','price',money(a.p)),el('div','','Нове оголошення'),b);return c}));
+if(q.value)q.dispatchEvent(new Event('input',{bubbles:true}))};
+addEventListener('yads',render);addEventListener('storage',e=>{if(e.key==='ya')render()});render()}</script>
+<style>#grid .card.mine .noimg{display:grid;place-items:center;aspect-ratio:1;background:#f1f1f2;border-radius:8px;color:#777;font-size:13px}</style></body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
 #page .flt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#fff;border-radius:24px;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
