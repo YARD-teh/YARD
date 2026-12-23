@@ -92,7 +92,7 @@ dialog input{display:block;width:100%;margin:8px 0}dialog .row{display:flex;just
 const dlg=$('dlg'),basket=[];
 function open_(title,html){$('dt').textContent=title;$('db').innerHTML=html;if(!dlg.open)dlg.showModal()}
 const row=(p,i)=>`<div class="row click" role="button" tabindex="0" data-p="${i}"><img class="ri" src="${p[5]}" alt=""><span>${p[0]}</span><b>${fmt(p[1])}</b><small>Львів · Сьогодні</small></div>`;
-const list=ids=>ids.length?ids.map(i=>row(products[i],i)).join(''):'<p>Тут поки немає товарів. Перегляньте інші категорії.</p>';
+const list=ids=>(ids=ids.filter(i=>products[i])).length?ids.map(i=>row(products[i],i)).join(''):'<p>Тут поки немає товарів. Перегляньте інші категорії.</p>';
 const SUBS={
 'Електроніка':'Смартфони|Ноутбуки|Планшети|Телевізори|Навушники|Фото і відео',
 'Меблі і інтер’єр':'Дивани і крісла|Ліжка і матраци|Столи і стільці|Шафи і комоди|Освітлення|Декор',
@@ -932,7 +932,7 @@ const db=firebase.firestore(),col=db.collection('ads'),pics=db.collection('adPho
 const toast=t=>{let e=document.getElementById('ytoast');if(!e){e=document.createElement('div');e.id='ytoast';e.setAttribute('role','alert');e.style.cssText='position:fixed;left:50%;translate:-50%;bottom:70px;z-index:999;max-width:90vw;padding:12px 18px;border-radius:12px;background:#161616;color:#fff;font-size:14px';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,6000)};
 const str=(v,n)=>String(v??'').slice(0,n),photo=v=>typeof v==='string'&&v.length<900000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'';
 const words=t=>String(t??'').toLowerCase().replace(/['’ʼ`]/g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-const keys=t=>{const s=new Set();words(t).forEach(w=>{w=w.slice(0,15);for(let i=1;i<=w.length;i++)s.add(w.slice(0,i))});return[...s].slice(0,200)};
+const keys=t=>{const s=new Set();(window.yalias?.(words(t))||words(t)).forEach(w=>{w=w.slice(0,15);for(let i=1;i<=w.length;i++)s.add(w.slice(0,i))});return[...s].slice(0,200)};
 const clean=x=>{const a=x.data(),th=photo(a.th);return{id:x.id,uid:str(a.uid,128),seller:str(a.seller,80),t:str(a.t,80),p:Number(a.p)||0,d:str(a.d,5000),c:str(a.c,50),img:photo(a.img)||th,th,off:!!a.off,ts:Number(a.ts)||0,loc:str(a.loc,100),sold:Number(a.sold)||0,old:a.pub===undefined}};
 const thumb=src=>new Promise(res=>{if(!src)return res('');const i=new Image();i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};i.onerror=()=>res('');i.src=src});
 const redraw=()=>{const m=new Map([...latest,...hits].map(a=>[a.id,a]));window.yfeed=[...m.values()].sort((a,b)=>a.ts-b.ts);dispatchEvent(new Event('yads'))};
@@ -946,7 +946,7 @@ window.ydel=a=>{if(a?.id&&firebase.auth().currentUser){hits=hits.filter(x=>x.id!
 window.ywipe=async()=>{const u=firebase.auth().currentUser;if(!u)return;const s=await col.where('uid','==',u.uid).get();await Promise.all(s.docs.map(x=>erase(x.id)))};
 const listen=()=>{stopFeed?.();stopFeed=col.where('pub','>',0).orderBy('pub','desc').limit(size).onSnapshot(s=>{latest=s.docs.map(clean);redraw()},()=>toast('Спільні оголошення зараз недоступні.'))};
 listen();
-const match=(title,w)=>{const have=words(title);return w.every(x=>have.some(h=>h.startsWith(x)))};
+const match=(title,w)=>{const have=window.yalias?.(words(title))||words(title);return w.every(x=>have.some(h=>h.startsWith(x)))};
 const filter=()=>{const w=words(q.value);if(!w.length)return;const cat=new Map((window.yfeed||[]).map(a=>[a.t,a.c]));grid.querySelectorAll('.card.mine').forEach(c=>{const t=c.querySelector('h3').textContent;c.hidden=!match(t+' '+(cat.get(t)||''),w)})};
 function search(){const w=words(q.value),key=w.join(' ');if(key===asked)return;asked=key;clearTimeout(timer);if(!key){hits=[];redraw();return}
 timer=setTimeout(async()=>{const main=[...w].sort((a,b)=>b.length-a.length)[0].slice(0,15);try{const s=await col.where('off','==',false).where('k','array-contains',main).limit(100).get();if(key!==asked)return;hits=s.docs.map(clean).filter(a=>match(a.t+' '+a.c,w));redraw();filter()}catch(e){asked='';toast('Пошук по спільній базі зараз недоступний.')}},350)}
@@ -956,7 +956,7 @@ firebase.auth().onAuthStateChanged(u=>{stop?.();stop=null;if(!u)return;let first
 stop=col.where('uid','==',u.uid).onSnapshot(s=>{if(s.metadata.fromCache)return;const far=s.docs.map(clean).sort((a,b)=>a.ts-b.ts),ids=new Set(far.map(a=>a.id)),mine=new Map(ads.map(a=>[a.id,a]));
 const waiting=ads.filter(a=>!ids.has(a.id)&&(!a.uid||(a.uid===u.uid&&!a.synced)));
 const next=far.map(({old,...a})=>{const l=mine.get(a.id);if(l?.img&&l.img!==l.th)a.img=l.img;return{...a,synced:true}});next.push(...waiting);ads.length=0;ads.push(...next);
-if(first){first=false;waiting.forEach(window.yput);far.filter(a=>a.old).forEach(a=>window.yput(ads.find(x=>x.id===a.id)))}
+if(first){first=false;waiting.forEach(window.yput);far.filter(a=>a.old||(window.yalias?.(words(a.t)).length>words(a.t).length)).forEach(a=>window.yput(ads.find(x=>x.id===a.id)))}
 ads.filter(a=>a.th&&a.img===a.th).forEach(a=>pics.doc(a.id).get().then(d=>{const img=d.exists&&photo(d.data().img);if(img){a.img=img;M.keep();M.draw()}}).catch(()=>{}));
 M.keep();M.draw()},()=>toast('Не вдалося завантажити ваші оголошення.'))})}}</script>
 <style id="stats-css">#page .stats{max-width:860px;margin:24px auto;padding:20px;background:#fff;border:1px solid #e8e8ea;border-radius:18px;text-align:left}.stats h4{margin:0 0 12px;font-size:13px;font-weight:600}.stats p{color:#888;font-size:12px;margin:0}
@@ -1001,9 +1001,9 @@ const data=()=>{if(window.yfeed)return window.yfeed;try{return JSON.parse(localS
 let last='',wait=false,shown=[];
 const visible=()=>document.body.classList.contains('page')&&!!page.querySelector('.sres');
 const show=()=>{const w=words(q.value);if(!w.length)return;
-shown=data().filter(a=>{const have=words(a.t+' '+(a.c||''));return!a.off&&w.every(x=>have.some(y=>y.startsWith(x)))}).sort((a,b)=>(b.ts||0)-(a.ts||0));
+shown=data().filter(a=>{const have=words(a.t+' '+(a.c||''));const all=window.yalias(have);return!a.off&&w.every(x=>all.some(y=>y.startsWith(x)))}).sort((a,b)=>(b.ts||0)-(a.ts||0));
 if(!shown.length){if(visible())document.body.classList.remove('page');return}
-const g={};shown.forEach((a,i)=>(g[a.c||'Інше']=g[a.c||'Інше']||[]).push([a,i]));
+const g={},tags={};shown.forEach((a,i)=>{const[sec,sub]=window.yplace(a),k=sec+(sub?' › '+sub:'');(g[k]=g[k]||[]).push([a,i])});
 const html=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([c,l])=>'<h3>'+h(c)+' <small>'+l.length+'</small></h3>'+l.map(([a,i])=>'<div class="it" role="button" tabindex="0" data-res="'+i+'">'+(a.img?'<img src="'+h(a.img)+'" alt="">':'<i></i>')+'<div><span>'+h(a.t)+'</span><b>'+(+a.p||0).toLocaleString('uk-UA')+' ₴</b><small>'+h(a.loc||'')+'</small></div></div>').join('')).join('');
 if(!page.querySelector('.sres'))open_('','<div class="sres"></div>');document.body.classList.add('page');document.body.classList.remove('shop');page.querySelector('.sres').innerHTML=html};
 q.addEventListener('input',()=>{const v=q.value.trim();if(!v){if(page.querySelector('.sres'))document.body.classList.remove('page');last='';wait=false;return}
@@ -1012,3 +1012,15 @@ addEventListener('yads',()=>{if(q.value.trim()&&(visible()||(wait&&!document.bod
 const hs=document.querySelector('header .hs');hs.querySelector('.go').addEventListener('click',show);q.addEventListener('keydown',e=>{if(e.key==='Enter')setTimeout(show)});
 const pick=e=>{const t=e.target.closest('[data-res]');if(!t||(e.type==='keydown'&&e.key!=='Enter'))return;e.stopPropagation();wait=false;yadOpen(shown[+t.dataset.res])};
 page.addEventListener('click',pick);page.addEventListener('keydown',pick)}</script>
+
+<script id="tax-js">{const pairs=[['iphone','айфон'],['ipad','айпад'],['macbook','макбук'],['airpods','аірподс','ейрподс','аирподс'],['apple','епл','эпл'],['samsung','самсунг'],['xiaomi','сяомі','ксіомі'],['playstation','плейстейшн'],['nike','найк'],['adidas','адідас']];
+window.yalias=w=>{const out=[...w];w.forEach(x=>pairs.forEach(p=>{if(p.includes(x))out.push(...p.filter(y=>y!==x))}));if(w.some(x=>['iphone','айфон','redmi','poco','galaxy','pixel'].includes(x))&&!w.some(x=>['чохол','чехол','watch','tab','кабель','зарядка','скло'].includes(x)))out.push('телефон','смартфон');return out};
+const B=(label,re)=>[label,new RegExp('(^| )('+re+')')];
+const phone=[B('iPhone','iphone|айфон'),B('Samsung','samsung|самсунг|galaxy'),B('Xiaomi','xiaomi|redmi|poco|сяомі'),B('Google Pixel','pixel'),B('Motorola','motorola|moto ')];
+const brands=[B('Apple','apple|macbook|ipad|airpods|imac|айпад|макбук'),B('Samsung','samsung|самсунг'),B('Xiaomi','xiaomi|сяомі'),B('Sony','sony|playstation'),B('LG','lg '),B('Asus','asus'),B('Lenovo','lenovo'),B('HP','hp '),B('JBL','jbl'),B('Nike','nike|найк'),B('Adidas','adidas|адідас')];
+const rules=[['Аксесуари для техніки','чохол|чехол|заряд|кабел|захисне скло|павербанк|powerbank'],['Навушники','навушник|airpods|аірподс|ейрподс|гарнітур'],['Смарт-годинники','apple watch|смарт годинник|фітнес браслет|galaxy watch'],['Планшети','ipad|айпад|планшет|galaxy tab'],['Ноутбуки','ноутбук|macbook|макбук|laptop'],['Телевізори','телевізор|tv '],['Ігрові приставки','playstation|xbox|nintendo|приставк'],['Фото і відео','фотоапарат|камера|обєктив|gopro|дрон'],['Смартфони','смартфон|телефон|iphone|айфон|redmi|poco|galaxy|pixel '],
+['Дивани і крісла','диван|крісл'],['Ліжка і матраци','ліжк|матрац'],['Столи і стільці','стіл |стол|стільц|стілец'],['Шафи і комоди','шаф|комод'],['Велосипеди','велосипед'],['Самокати','самокат'],['Жіноче взуття','жіноч[а-яіїє]* (взутт|кросівк|туфл|чобот)|туфлі'],['Чоловіче взуття','кросівк|черевик|чобот|кеди'],['Сумки','сумк|рюкзак'],['Жіночий одяг','сукн|спідниц|блуз|жіноч'],['Чоловічий одяг','чоловіч|сорочк|костюм'],
+['Побутова техніка','холодильник|пральн|пилосос|мікрохвильов|чайник|кавомашин|кавоварк'],['Інструменти','дриль|шуруповерт|болгарк|перфоратор|інструмент'],['Коляски й автокрісла','коляск|автокрісл'],['Іграшки','іграшк|lego|лего|ляльк'],['Квартири','квартир'],['Будинки','будинок|дача'],['Земельні ділянки','ділянк'],['Шини й диски','шини|шина |диски '],['Мотоцикли','мотоцикл|скутер|мопед'],['Легкові авто','авто |автомобіл|bmw|audi|toyota|volkswagen'],['Книги','книг'],['Для собак','собак|цуцен'],['Для котів','кіт |коти|кошен|котів']].map(([n,r])=>B(n,r));
+const home={'Аксесуари для техніки':'Електроніка'};
+window.yplace=a=>{const t=window.yalias(String(a.t||'').toLowerCase().replace(/['’ʼ`]/g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean)),text=' '+String(a.t||'').toLowerCase().replace(/['’ʼ`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ')+' ';
+const hit=rules.find(r=>r[1].test(text)),sec=hit?hit[0]:(a.c||'Інше');const list=sec==='Смартфони'?phone:brands,b=list.find(r=>r[1].test(text));return[sec,b?b[0]:'']}}</script>
