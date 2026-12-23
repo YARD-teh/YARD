@@ -706,7 +706,7 @@ g.prepend(...feed().filter(a=>!a.off).reverse().map(a=>{const c=el('article','ca
 f.onclick=()=>{const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);f.textContent=on?'♥':'♡'};
 c.onclick=e=>{e.stopPropagation();if(!e.target.closest('.fav'))show(a)};
 c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();e.stopPropagation();show(a)}};
-c.append(f,i,el('h3','',a.t),el('div','price',money(a.p)),el('div','','Нове оголошення'),b);return c}));
+c.append(f,i,el('h3','',a.t),el('div','price',money(a.p)),el('div','cloc',a.loc?'📍 '+a.loc:'Україна'),b);return c}));
 if(q.value&&!document.body.classList.contains('page'))q.dispatchEvent(new Event('input',{bubbles:true}))};
 addEventListener('yads',render);addEventListener('storage',e=>{if(e.key==='ya')render()});render()}</script>
 <style>#grid .card.mine .noimg{display:grid;place-items:center;aspect-ratio:1;background:#f1f1f2;border-radius:8px;color:#777;font-size:13px}</style><style id="popular-show">body:not(.shop):not(.page) #popular{display:block!important;margin:40px 0 16px;font-size:20px}</style><style id="adv">.adv{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;max-width:860px;margin:12px auto;padding:20px;background:#fff;border:1px solid #e8e8ea;border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.07);text-align:left;color:#161616}
@@ -739,7 +739,7 @@ const read=()=>{try{return JSON.parse(localStorage.getItem('ya'))||[]}catch(e){r
 const place=()=>{if(page.querySelector(':scope>h2')?.textContent!=='Мій кабінет')return;const card=page.querySelector(':scope>.cabcard');if(!card)return;
 let last=card;const sh=page.querySelector(':scope>.sh');if(sh){if(card.nextElementSibling!==sh)card.after(sh);last=sh}
 const list=read().map((a,i)=>[a,i]).filter(x=>!x[0].off).reverse();
-const html='<h3>Активні оголошення</h3>'+(list.length?'<div class="list">'+list.map(([a,i])=>'<div class="it" role="button" tabindex="0" data-act="'+i+'">'+(a.img?'<img src="'+h(a.img)+'" alt="">':'<i></i>')+'<span>'+h(a.t)+'</span><b>'+(+a.p).toLocaleString('uk-UA')+' ₴</b></div>').join('')+'</div>':'<p>Активних оголошень немає.</p>');
+const html='<h3>Активні оголошення</h3>'+(list.length?'<div class="list">'+list.map(([a,i])=>'<div class="it" role="button" tabindex="0" data-act="'+i+'">'+(a.img?'<img src="'+h(a.img)+'" alt="">':'<i></i>')+'<span>'+h(a.t)+'</span><b>'+(+a.p).toLocaleString('uk-UA')+' ₴</b><small>'+h(a.loc||'Україна')+'</small></div>').join('')+'</div>':'<p>Активних оголошень немає.</p>');
 let box=page.querySelector(':scope>.myactive');if(!box){box=document.createElement('section');box.className='myactive'}
 if(box._h!==html){box._h=html;box.innerHTML=html}if(last.nextElementSibling!==box)last.after(box)};
 new MutationObserver(place).observe(page,{childList:true,subtree:true});addEventListener('yads',place);
@@ -1490,3 +1490,11 @@ const scan=()=>page.querySelectorAll('.myform').forEach(f=>{setup(f);picker(f)})
 const put=window.yput;if(put)window.yput=async a=>{await put(a);const c=col(),u=firebase.auth().currentUser;if(!c||!u||!a?.id||!Array.isArray(a.imgs))return;try{await Promise.all([1,2,3,4].map(n=>a.imgs[n-1]?c.doc(a.id+'_'+n).set({uid:u.uid,img:a.imgs[n-1]}):c.doc(a.id+'_'+n).delete().catch(()=>{})))}catch(e){const s=document.createElement('div');s.setAttribute('role','alert');s.textContent='Додаткові фото не збережено в спільній базі.';s.style.cssText='position:fixed;left:50%;translate:-50%;bottom:70px;z-index:999;padding:12px 18px;border-radius:12px;background:#161616;color:#fff';document.body.append(s);setTimeout(()=>s.remove(),6000)}};
 const del=window.ydel;if(del)window.ydel=a=>{del(a);const c=col();if(c&&a?.id)[1,2,3,4].forEach(n=>c.doc(a.id+'_'+n).delete().catch(()=>{}))};
 }</script>
+
+<style id="same-size">
+#grid,.recs,.vend .list,.myactive .list{grid-auto-rows:1fr}
+html body :is(#grid,.recs) .card:not(.app){height:100%;box-sizing:border-box}
+html body :is(#grid,.recs) .card:not(.app)>h3,.vend .it>span,.myactive .it>span,.it>small,.cloc{display:block;flex:none;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body :is(#grid,.recs) .card:not(.app)>.buy{margin-top:auto}
+.vend .it>small,.myactive .it>small{min-height:1.3em;color:#777}
+</style>
