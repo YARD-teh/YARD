@@ -174,7 +174,7 @@ const myForm=(a={},i=-1)=>`<div class="myform ed"><label class="ed-img">${a.img?
 const CAT=[[/айфон|iphone|samsung|xiaomi|телефон|смартфон|ноутбук|планшет|навушник|телевізор|годинник|watch|камер/i,'Електроніка'],[/диван|крісл|ліжк|матрац|шаф|комод|стіл|стол|стіл|тумб|стелаж|меблі/i,'Меблі і інтер’єр'],[/кросів|взуття|черевик|туфл|куртк|сукн|футболк|джинс|штани|светр|пальт/i,'Одяг і взуття'],[/велосипед|м.яч|гантел|намет|самокат|лиж/i,'Спорт і відпочинок'],[/квартир|будинок|кімнат|ділянк|гараж|оренд/i,'Нерухомість'],[/авто|машин|мотоцикл|шини|диски/i,'Авто і мото'],[/дитяч|коляск|іграшк/i,'Дитячі товари'],[/корм|клітк|акваріум|нашийник/i,'Зоотовари'],[/крем|парфум|фен|косметик/i,'Краса і здоров’я'],[/посуд|кавомашин|пилосос|холодильник|пральн|інструмент|рослин/i,'Дім і сад']];
 page.addEventListener('input',e=>{const f=e.target.closest('.myform');if(!f)return;const c=f.querySelector('[name=c]');if(e.target===c)c.dataset.manual=c.value?1:'';if(e.target.name==='t'&&!c.dataset.manual)c.value=CAT.find(x=>x[0].test(e.target.value))?.[1]||''});
 page.addEventListener('change',e=>{if(e.target.name!=='img'||!e.target.closest('.myform')||!e.target.files[0])return;const im=e.target.parentNode.querySelector('img');URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(e.target.files[0]);im.hidden=false});
-const myAds=()=>(ads.map((a,i)=>`<div class="myad${a.off?' off':''}">${a.img?`<img src="${esc(a.img)}" alt="">`:'<i></i>'}<div><b>${esc(a.t)}</b><span>${fmt(+a.p)}${a.off?' · приховано':''}</span></div><button type="button" data-my="edit" data-n="${i}">Редагувати</button><button type="button" data-my="off" data-n="${i}">${a.off?'Показати':'Приховати'}</button><button type="button" data-sold="${i}">${a.sold?'Повернути в продаж':'Продано'}</button><button type="button" data-my="del" data-n="${i}">Видалити</button></div>`).join('')||'<p>Оголошень ще немає.</p>')+'<button type="button" class="dark" data-my="new">+ Нове оголошення</button>';
+const myAds=()=>(ads.map((a,i)=>`<div class="myad${a.off||a.sold?' off arch':''}">${a.img?`<img src="${esc(a.img)}" alt="">`:'<i></i>'}<div><b>${esc(a.t)}</b><span>${fmt(+a.p)}${a.sold?' · продано':a.off?' · приховано':''}</span></div><button type="button" data-my="edit" data-n="${i}">Редагувати</button>${a.sold?'':`<button type="button" data-my="off" data-n="${i}">${a.off?'Показати':'Приховати'}</button>`}<button type="button" data-sold="${i}">${a.sold?'Повернути в продаж':'Продано'}</button><button type="button" data-my="del" data-n="${i}">Видалити</button></div>`).join('')||'<p>Оголошень ще немає.</p>')+'<button type="button" class="dark" data-my="new">+ Нове оголошення</button>';
 const keepAds=()=>{try{localStorage.setItem('ya',JSON.stringify(ads));dispatchEvent(new Event('yads'));return true}catch(e){return false}};window.ymine={ads,keep:keepAds,draw:()=>{const b=document.querySelector('#page .myads');if(b&&!b.querySelector('.myform'))b.innerHTML=myAds()}};
 const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=no;im.src=u});
 page.addEventListener('click',async e=>{const x=e.target.closest('.delprof');if(!x)return;const msg=page.querySelector('.delmsg');if(!confirm('Ви дійсно хочете видалити профіль? Профіль і дані в цьому браузері буде видалено без можливості відновлення.'))return;
@@ -1235,7 +1235,7 @@ const act=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;const s=e.target.clo
 page.addEventListener('click',act);page.addEventListener('keydown',act)}</script>
 
 <style id="cab-tabs">
-.cabtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:16px 0;background:#eee;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
+.cabtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;margin:16px 0;background:#eee;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
 html body #page .cabtabs button{display:flex;align-items:center;gap:10px;min-width:0;min-height:74px;margin:0;padding:10px 16px;border:0;border-radius:0;background:#fff;color:#161616;font:300 15px/1.25 inherit;font-family:inherit;text-align:left}
 html body #page .cabtabs button:hover,html body #page .cabtabs button[aria-pressed=true]{background:#f1f1f3}
 html body #page .cabtabs button[aria-pressed=true]{font-weight:500}
@@ -1255,6 +1255,8 @@ html body #page .devbox .danger button{color:#c0262d}
 .devbox .dfile{position:relative}.devbox .dfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.devbox .dfile:focus-within{outline:2px solid #161616}
 .devbox [role=status]:not(:empty){margin:8px 0 0}
 .cabrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.cabrow .devsw{margin:0}
+.cabrow{justify-content:flex-start!important;column-gap:20px!important}
+html body #page>h2[data-title]{font-size:0!important}html body #page>h2[data-title]::after{content:attr(data-title);font-size:24px}
 .cabout{display:flex;gap:6px;margin-left:auto}
 html body #page .cabout button{margin:0;padding:6px 10px;font-size:12px;border-radius:9px}
 html body #page#page .myactive{max-width:none;margin:24px 0}
@@ -1265,29 +1267,44 @@ html body #page [data-sh=edit]{padding:10px}
 const T=[['Налаштування','Налаштування','<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/>'],
 ['Мої замовлення','Замовлення','<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>'],
 ['Мої покупки','Покупки','<path d="M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4"/>'],
-['Мої оголошення','Оголошення','<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>']];
+['Мої оголошення','Активні','<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>'],
+['Архів','Архів','<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>']];
 let cur=T[3][0];
 const run=()=>{if(page.querySelector(':scope>h2')?.textContent!=='Мій кабінет')return;
 const who=page.querySelector('.cabwho'),out=page.querySelector('[data-go=logout]:not(.cabrow *)');
 if(who&&out){let row=who.querySelector('.cabrow');if(!row){row=document.createElement('div');row.className='cabrow';const sw=who.querySelector('.devsw');sw?sw.before(row):who.append(row);if(sw)row.append(sw)}
 row.querySelector('.cabout')?.remove();const acts=document.createElement('div');acts.className='cabout';const del=out.parentElement.querySelector('.delprof');acts.append(out);if(del)acts.append(del);row.append(acts)}
+const isBiz=()=>{try{return localStorage.getItem('yard-biz')==='1'}catch(e){return false}};
+const title=page.querySelector(':scope>h2'),name=()=>title.dataset.title=isBiz()?'Бізнес':'Профіль';name();title.setAttribute('aria-label',title.dataset.title);
+const line=page.querySelector('.cabwho .cabrow');
+if(line&&!line.querySelector('.bizsw')){const l=document.createElement('label');l.className='devsw bizsw';l.innerHTML='Бізнес<input type="checkbox" role="switch">';const c=l.firstElementChild;c.checked=isBiz();
+c.onchange=()=>{try{localStorage.setItem('yard-biz',c.checked?'1':'0')}catch(e){}name();title.setAttribute('aria-label',title.dataset.title)};line.querySelector('.cabout').before(l)}
 const root=page.querySelector(':scope>.cabcard')||page,heads=[...root.querySelectorAll(':scope>h3')].filter(h=>T.some(t=>t[0]===h.textContent.trim()));
 if(!heads.length)return;
 let nav=root.querySelector(':scope>.cabtabs');
 if(!nav){nav=document.createElement('nav');nav.className='cabtabs';nav.innerHTML=T.map(t=>`<button type="button" data-k="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg><span>${t[1]}</span></button>`).join('');
-nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();cur=b.dataset.k;run()};heads[0].before(nav)}
+nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();cur=cur===b.dataset.k?'':b.dataset.k;run()};heads[0].before(nav)}
 nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===cur)));
 let sec=null;for(let n=nav.nextElementSibling;n;n=n.nextElementSibling){
 if(heads.includes(n)){sec=n.textContent.trim();n.setAttribute('data-off','');continue}
 if(n.matches('h3,section,.devbox,.delmsg,.myactive,.stats')||n.querySelector('[data-go=logout]'))sec=null;
-if(sec&&sec!==cur)n.setAttribute('data-off','');else n.removeAttribute('data-off');
-if(sec===cur&&n.classList.contains('cabbox')){n.hidden=false;n.classList.remove('cab-off')}}};
+const want=cur==='Архів'?'Мої оголошення':cur;root.dataset.view=cur==='Архів'?'arch':'';
+if(sec&&sec!==want)n.setAttribute('data-off','');else n.removeAttribute('data-off');
+if(sec===want&&n.classList.contains('cabbox')){n.hidden=false;n.classList.remove('cab-off')}}};
 new MutationObserver(run).observe(page,{childList:true,subtree:true});run()})();</script>
 
+<style id="arch">
+html body #page [data-view] .myads .myad.arch{display:none}
+html body #page [data-view=arch] .myads .myad.arch{display:flex}
+html body #page [data-view=arch] .myads .myad:not(.arch),html body #page [data-view=arch] .myads [data-my=new]{display:none}
+#page [data-view=arch] .myads:not(:has(.arch))::before{content:"В архіві порожньо."}
+</style>
 <style id="sh-pens">
+html body #page#page .sh [data-sh=edit],html body .sh .sh-pen,html body .sh .sh-ava .sh-pen{display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;padding:0;border:1px solid #d6d6da;border-radius:50%;background:#fff;color:#161616}
+.sh [data-sh=edit] svg,.sh .sh-pen svg{width:16px;height:16px}
 html body .sh .sh-cover{position:relative}
 html body .sh .sh-pen{position:absolute;right:16px;bottom:12px;display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;margin:0;padding:0;border:1px solid #d6d6da;border-radius:50%;background:#fff;color:#161616;cursor:pointer}
-html body .sh .sh-ava .sh-pen{right:-6px;bottom:-2px;width:30px;height:30px}
+html body .sh .sh-ava .sh-pen{right:-6px;bottom:-2px}
 .sh .sh-pen input,.sh .sh-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .sh .sh-pen:focus-within,.sh .sh-file:focus-within{outline:2px solid #161616}
 .sh .sh-pop{position:absolute;right:16px;bottom:54px;display:grid;gap:10px;padding:12px;background:#fff;border:1px solid #e8e8ea;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.15)}
