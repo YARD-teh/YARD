@@ -709,21 +709,35 @@ apply()
 const DB=()=>new Promise((ok,no)=>{const r=indexedDB.open('yard-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const vput=async(k,v)=>{const d=await DB();await new Promise((ok,no)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})};
 const vget=async k=>{const d=await DB();return new Promise((ok,no)=>{const r=d.transaction('v').objectStore('v').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
-const urls={};
-window.ymedia=c=>{promo.querySelectorAll(':scope>[data-bid]').forEach(a=>{const id=a.dataset.bid,on=c.items[id]?.vid;let v=a.querySelector(':scope>video.bvid');
-if(!a.querySelector(':scope>.bplus')){const b=document.createElement('span');b.className='bplus';b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','Замінити фото або відео');b.textContent='+';a.append(b)}
-a.classList.toggle('hasvid',!!on);if(!on){v?.remove();return}
-if(!v){v=document.createElement('video');v.className='bvid';v.muted=v.loop=v.autoplay=v.playsInline=true;a.prepend(v)}
-const set=()=>{if(v.getAttribute('src')!==urls[id]){v.src=urls[id];v.play().catch(()=>{})}};
-if(urls[id])set();else vget(id).then(f=>{if(f){urls[id]=URL.createObjectURL(f);set()}}).catch(()=>{})})};
-const file=document.createElement('input');file.type='file';file.accept='image/*,video/*';file.hidden=true;document.body.append(file);let target=null;
+const urls={},load=k=>urls[k]?Promise.resolve(urls[k]):vget(k).then(f=>f?(urls[k]=URL.createObjectURL(f)):'').catch(()=>''),still=matchMedia('(prefers-reduced-motion:reduce)');
+const items=(a,c)=>{const l=[],m=a.querySelector(':scope>img');if(!c.noBase){if(c.vid)l.push({base:1,k:a.dataset.bid,v:1});else if(c.img||m?.dataset.orig)l.push({base:1,src:c.img||m.dataset.orig})}return l.concat(c.slides||[])};
+const run=(box,mode)=>{const l=[...box.children];let n=0,t;const sec=+box.dataset.sec;
+const show=i=>{clearTimeout(t);if(!box.isConnected)return;const old=l[n];n=i%l.length;l.forEach(x=>x.classList.remove('on','out'));if(old!==l[n])old.classList.add('out');const x=l[n];x.classList.add('on');
+if(x.tagName==='VIDEO'){x.loop=l.length<2;x.currentTime=0;x.play().catch(()=>{});x.onended=()=>show(n+1);if(l.length>1)t=setTimeout(()=>show(n+1),60000)}else if(l.length>1)t=setTimeout(()=>show(n+1),sec*1000)};show(0)};
+window.ymedia=c=>{promo.querySelectorAll(':scope>[data-bid]').forEach(a=>{
+if(!a.querySelector(':scope>.bplus')){const b=document.createElement('span');b.className='bplus';b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','Додати фото або відео');b.textContent='+';a.append(b)}
+const cf=c.items[a.dataset.bid]||{},l=items(a,cf),need=cf.vid||cf.slides?.length;let box=a.querySelector(':scope>.bsl');
+const sig=need?JSON.stringify([l.map(x=>x.k||x.src.length+x.src.slice(-30)),cf.vid,cf.mode,cf.sec]):'';
+if(box&&box.dataset.sig===sig)return;box?.remove();a.classList.toggle('hasvid',!!sig);if(!sig)return;
+box=document.createElement('div');const mode=still.matches?'none':cf.mode||'fade';box.className='bsl '+mode;box.dataset.sig=sig;box.dataset.sec=cf.sec||4;a.prepend(box);
+Promise.all(l.map(x=>x.src?x.src:load(x.k))).then(src=>{if(!box.isConnected)return;l.forEach((x,i)=>{if(!src[i])return;const e=document.createElement(x.v?'video':'img');if(x.v){e.muted=e.playsInline=true}else e.alt='';e.src=src[i];box.append(e)});if(box.children.length)run(box,mode)})})};
+const file=document.createElement('input');file.type='file';file.accept='image/*,video/*';file.multiple=true;file.hidden=true;document.body.append(file);let target=null;
 const pick=e=>{const b=e.target.closest?.('.bplus');if(!b||!document.body.classList.contains('editing'))return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopImmediatePropagation();target=b.parentNode.dataset.bid;file.value='';file.click()};
 addEventListener('click',pick,true);addEventListener('keydown',pick,true);
-file.onchange=async()=>{const f=file.files[0],id=target;if(!f||!id)return;const c=it(id);try{
-if(f.type.startsWith('video/')){if(f.size>30*1048576)return alert('Відео завелике. Виберіть до 30 МБ.');await vput(id,f);delete urls[id];c.vid=Date.now()}
-else{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1600/im.width),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);c.img=cv.toDataURL('image/jpeg',.82);delete c.vid}
-sel=promo.querySelector(`[data-bid="${id}"]`);ti=0;keep();draw()}catch(e){alert('Не вдалося додати файл.')}};
-pan.addEventListener('change',e=>{if(e.target.matches('[data-img]')&&sel)delete it(sel.dataset.bid).vid},true);
+const shrinkImg=async f=>{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1600/im.width),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);return new Promise(r=>cv.toBlob(r,'image/jpeg',.82))};
+file.onchange=async()=>{const files=[...file.files],id=target;if(!files.length||!id)return;const c=it(id);c.slides=c.slides||[];
+for(const f of files){const v=f.type.startsWith('video/');if(v&&f.size>30*1048576){alert('Відео завелике. Виберіть до 30 МБ.');continue}if(c.slides.length>=9){alert('На банері може бути не більше 10 фото чи відео.');break}
+try{const k=id+'-'+Date.now()+'-'+c.slides.length;await vput(k,v?f:await shrinkImg(f));c.slides.push({k,v:v?1:0})}catch(e){alert('Не вдалося додати файл.')}}
+sel=promo.querySelector(`[data-bid="${id}"]`);ti=0;keep();draw()};
+pan.addEventListener('change',e=>{if(e.target.matches('[data-img]')&&sel){const c=it(sel.dataset.bid);delete c.vid;delete c.noBase}},true);
+/* список слайдів і спосіб перемикання */
+const section=()=>{if(!sel||sel.parentNode!==promo||pan.querySelector('.bsec')||!pan.querySelector('[data-img]'))return;const a=sel,c=it(a.dataset.bid),l=items(a,c),s=document.createElement('div');s.className='bsec';
+const opt=(v,t,cur)=>`<option value="${v}"${v===cur?' selected':''}>${t}</option>`;
+s.innerHTML=`<b>Фото та відео: ${l.length}</b><div class="bth">${l.map((x,i)=>`<span>${x.v?'<i>▶</i>':'<img alt="">'}<button type="button" data-i="${i}" aria-label="Прибрати ${i+1}"${l.length<2?' hidden':''}>✕</button></span>`).join('')}</div><label>Перемикання <select data-m="mode">${[['fade','Плавно'],['slide','Зсув'],['zoom','Наближення'],['none','Без ефекту']].map(o=>opt(o[0],o[1],c.mode||'fade')).join('')}</select></label><label>Кожні <select data-m="sec">${[2,3,4,5,7,10].map(n=>opt(n,n+' с',c.sec||4)).join('')}</select></label>`;
+pan.querySelector('hr').after(s);s.querySelectorAll('.bth span').forEach((sp,i)=>{const m=sp.querySelector('img');if(m)(l[i].src?Promise.resolve(l[i].src):load(l[i].k)).then(u=>m.src=u)});
+s.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-i]');if(!b)return;const x=l[+b.dataset.i];if(x.base){c.noBase=true;delete c.vid}else c.slides=c.slides.filter(y=>y.k!==x.k);keep();draw()};
+s.onchange=e=>{e.stopPropagation();const m=e.target.dataset.m;if(!m)return;c[m]=m==='sec'?+e.target.value:e.target.value;keep()}};
+new MutationObserver(section).observe(pan,{childList:true});
 const more=document.createElement('button');more.type='button';more.id='bmore';more.textContent='+ Додати банер';promo.after(more);more.onclick=e=>{e.stopPropagation();pan.querySelector('[data-b=add]')?.click()};
 const mcss=document.createElement('style');mcss.textContent='.promo>[data-bid]{position:relative}.bplus{display:none;position:absolute;top:10px;right:10px;z-index:6;width:42px;height:42px;border-radius:50%;background:#161616;color:#fff;font:400 28px/40px system-ui,sans-serif;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}body.editing .bplus{display:block}#bmore{display:none;width:100%;margin:12px 0 0;padding:18px;border:2px dashed #b9b9c0;border-radius:14px;background:none;color:#161616;font:600 16px Onest,system-ui,sans-serif;cursor:pointer}body.editing #bmore{display:block}.promo video.bvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.promo>.hasvid>img,.promo>.hasvid>.hbtn{visibility:hidden}.promo .btx{z-index:3}';document.head.append(mcss);
 window.ymedia(cfg);
@@ -1647,3 +1661,7 @@ html body #page .myform .phs .ph em{display:flex;width:100%;justify-content:spac
 html body #page .myform .phs .ph em button{position:static;width:30px;height:30px;padding:0;background:#f2f2f3;color:#161616;border-radius:8px}
 html body #page .myform .phs .ph em button:disabled{opacity:.3}
 </style>
+<style>.promo .bsl{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}.promo .bsl>*{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;opacity:0;animation:none!important}.promo .bsl>.on{opacity:1}
+.bsl.fade>*{transition:opacity .9s}.bsl.slide>.on{transform:none;transition:transform .7s}.bsl.slide>*{transform:translateX(100%)}.bsl.slide>.on{transform:none}.bsl.slide>.out{opacity:1;transform:translateX(-100%);transition:transform .7s}
+.bsl.zoom>*{transform:scale(1.18);transition:opacity .9s,transform 1.4s}.bsl.zoom>.on{transform:scale(1)}
+.bsec{margin-bottom:8px}.bth{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.bth span{position:relative;width:56px;height:44px}.bth img,.bth i{width:100%;height:100%;object-fit:cover;border-radius:8px}.bth i{display:grid;place-items:center;background:#161616;color:#fff;font-style:normal}#bpan .bth button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;margin:0;border-radius:50%;background:#161616;color:#fff;font-size:11px}#bpan .bth button[hidden]{display:none}</style>
