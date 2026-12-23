@@ -721,7 +721,7 @@ addEventListener('yads',render);addEventListener('storage',e=>{if(e.key==='ya')r
 @media(max-width:700px){.adv{grid-template-columns:1fr;padding:14px}.adv .acts{flex-direction:column}}</style>
 <script>{const page=document.getElementById('page'),h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),money=n=>(+n||0).toLocaleString('uk-UA')+' ₴';
 const seller=()=>{try{return JSON.parse(localStorage.getItem('yu'))||'Продавець'}catch(e){return'Продавець'}};
-const view=a=>{const n=String(a.uid?a.seller||'Продавець':seller());return '<div class="adv"><div class="pic">'+(a.img?'<img src="'+h(a.img)+'" alt="'+h(a.t)+'">':'Без фото')+'<button type="button" class="heart" aria-label="В обране" aria-pressed="false">♡</button></div><div><h3>'+h(a.t||'Назва товару')+'</h3><div class="sum">'+money(a.p)+'</div><small>Нове оголошення</small><div class="acts"><button type="button" class="dark" data-adv="cart">У кошик</button><button type="button" data-adv="msg">Написати продавцю</button></div><p role="status"></p><div class="seller"><i>'+h(n.charAt(0).toUpperCase())+'</i><div><b>'+h(n)+'</b><span>Приватний продавець</span></div></div></div><div class="about"><h4>Опис</h4><p>'+h(a.d||'Без опису')+'</p>'+(a.c?'<span class="tag">'+h(a.c)+'</span>':'')+'</div></div>'};
+const view=a=>{const n=String(a.uid?a.seller||'Продавець':seller());return '<div class="adv"><div class="pic">'+(a.img?'<img src="'+h(a.img)+'" alt="'+h(a.t)+'">':'Без фото')+'<button type="button" class="heart" aria-label="В обране" aria-pressed="false">♡</button></div><div><h3>'+h(a.t||'Назва товару')+'</h3><div class="sum">'+money(a.p)+'</div><small>Нове оголошення</small><div class="acts"><button type="button" class="dark" data-adv="cart">У кошик</button><button type="button" data-adv="msg">Написати продавцю</button></div><p role="status"></p><div class="seller" data-su="'+h(a.uid||window.yme?.()||'')+'"><i>'+h(n.charAt(0).toUpperCase())+'</i><div><b>'+h(n)+'</b><span>Приватний продавець</span></div></div></div><div class="about"><h4>Опис</h4><p>'+h(a.d||'Без опису')+'</p>'+(a.c?'<span class="tag">'+h(a.c)+'</span>':'')+'</div></div>'};
 window.yadOpen=a=>{open_('',view(a));const box=page.querySelector('.adv');box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();const say=x=>box.querySelector('[role=status]').textContent=x;
 if(t.matches('.heart')){const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);t.textContent=on?'♥':'♡'}
 else if(t.dataset.adv==='cart'){const name=h(a.t);let i=products.findIndex(p=>p[0]===name&&p[1]===+a.p);if(i<0)i=products.push([name,+a.p,'',0,0,a.img||''])-1;basket.push(i);document.getElementById('cc').textContent=basket.length;say('Додано в кошик.')}
@@ -932,7 +932,12 @@ let best='',score=0;idx.forEach(x=>{const hit=x.w.filter(w=>tw.some(a=>fit(a,w))
 if(score>=15)return best;
 const syn=SYN.find(([n,r])=>have.has(n)&&new RegExp(' (?:'+r+')').test(text));if(syn)return syn[0];
 if(score)return best;
-const opt=idx.find(x=>x.o.some(ws=>ws.length&&ws.every(w=>tw.some(a=>fit(a,w)))));return opt?opt.n:''}}</script><style>#page .ed .ed-f{margin-top:16px}</style></body></html>
+const opt=idx.find(x=>x.o.some(ws=>ws.length&&ws.every(w=>tw.some(a=>fit(a,w)))));return opt?opt.n:''}}</script><style>#page .ed .ed-f{margin-top:16px}</style><script id="shop-names">{const cache=new Map();
+window.yme=()=>{try{return firebase.auth().currentUser?.uid||''}catch(e){return''}};
+const get=uid=>{let c=cache.get(uid);if(!c||Date.now()-c.t>60000){c={t:Date.now(),p:Promise.resolve(window.yshopInfo?.(uid)).catch(()=>{cache.delete(uid);return null})};cache.set(uid,c)}return c.p};
+const paint=()=>document.querySelectorAll('[data-su]:not([data-su=""]):not([data-sd])').forEach(el=>{if(!window.yshopInfo)return;el.dataset.sd=1;get(el.dataset.su).then(i=>{if(!i?.name||!el.isConnected)return;const card=el.matches('em'),name=card?el:el.querySelector('b'),logo=card?el.previousElementSibling:el.querySelector('i'),kind=!card&&el.querySelector('span');if(name)name.textContent=i.name;if(logo)logo.textContent=i.name.charAt(0).toUpperCase();if(kind)kind.textContent='Магазин'})});
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});paint()}</script>
+</body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
 #page .flt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#fff;border-radius:24px;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
@@ -1222,7 +1227,7 @@ const words=t=>window.yalias(String(t??'').toLowerCase().replace(/['’ʼ`]/g,''
 const known=new Map(),fetched={};
 const liked=()=>{try{return JSON.parse(localStorage.getItem('yfav'))||[]}catch(e){return[]}};
 const when=t=>{if(!t)return'';const d=new Date(t),days=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5),hm=d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});return days===0?'Сьогодні о '+hm:days===1?'Вчора о '+hm:d.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})};
-const who=a=>{let n=a.seller;if(!n)try{n=JSON.parse(localStorage.getItem('yu'))}catch(e){}n=String(n||'Продавець');if(n.includes('@'))n=n.split('@')[0];return'<i class="logo-s">'+h(n.charAt(0).toUpperCase())+'</i><em>'+h(n)+'</em>'};let query='',brand='';
+const who=a=>{let n=a.seller;if(!n)try{n=JSON.parse(localStorage.getItem('yu'))}catch(e){}n=String(n||'Продавець');if(n.includes('@'))n=n.split('@')[0];return'<i class="logo-s">'+h(n.charAt(0).toUpperCase())+'</i><em data-su="'+h(a.uid||window.yme?.()||'')+'">'+h(n)+'</em>'};let query='',brand='';
 const local=()=>{if(window.yfeed)return window.yfeed;try{return (JSON.parse(localStorage.getItem('ya'))||[]).filter(a=>!a.off)}catch(e){return[]}};
 const title=()=>page.querySelector('.flt')?page.querySelector(':scope>h2')?.textContent.trim():'';
 const names={iPhone:'Apple','Google Pixel':'Google'};
