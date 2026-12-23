@@ -1226,3 +1226,33 @@ const go=async s=>{const uid=s.dataset.uid,name=s.querySelector('b').textContent
 if(uid&&window.yby)try{const far=await window.yby(uid);if(box.isConnected){list=newest(far);draw(box,name)}}catch(e){}};
 const act=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;const s=e.target.closest('.adv .seller');if(s&&!s.closest('.advprev')){e.stopPropagation();return go(s)}const t=e.target.closest('.vend [data-v]');if(t){e.stopPropagation();const a=list[+t.dataset.v];if(a)yadOpen(a)}};
 page.addEventListener('click',act);page.addEventListener('keydown',act)}</script>
+
+<style id="cab-tabs">
+.cabtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:16px 0;background:#eee;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
+html body #page .cabtabs button{display:flex;align-items:center;gap:10px;min-width:0;min-height:74px;margin:0;padding:10px 16px;border:0;border-radius:0;background:#fff;color:#161616;font:300 15px/1.25 inherit;font-family:inherit;text-align:left}
+html body #page .cabtabs button:hover,html body #page .cabtabs button[aria-pressed=true]{background:#f1f1f3}
+html body #page .cabtabs button[aria-pressed=true]{font-weight:500}
+html body #page .cabtabs button:focus-visible{outline:2px solid #161616;outline-offset:-4px}
+.cabtabs svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html body #page#page [data-off]{display:none!important}
+@media(max-width:700px){html body #page .cabtabs button{flex-direction:column;justify-content:center;gap:4px;padding:10px 2px;font-size:11px;text-align:center}}
+</style>
+<script>(()=>{const page=document.getElementById('page');if(!page)return;
+const T=[['Налаштування','Налаштування','<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/>'],
+['Мої замовлення','Замовлення','<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>'],
+['Мої покупки','Покупки','<path d="M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4"/>'],
+['Мої оголошення','Оголошення','<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>']];
+let cur=T[3][0];
+const run=()=>{if(page.querySelector(':scope>h2')?.textContent!=='Мій кабінет')return;
+const root=page.querySelector(':scope>.cabcard')||page,heads=[...root.querySelectorAll(':scope>h3')].filter(h=>T.some(t=>t[0]===h.textContent.trim()));
+if(!heads.length)return;
+let nav=root.querySelector(':scope>.cabtabs');
+if(!nav){nav=document.createElement('nav');nav.className='cabtabs';nav.innerHTML=T.map(t=>`<button type="button" data-k="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg><span>${t[1]}</span></button>`).join('');
+nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();cur=b.dataset.k;run()};heads[0].before(nav)}
+nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===cur)));
+let sec=null;for(let n=nav.nextElementSibling;n;n=n.nextElementSibling){
+if(heads.includes(n)){sec=n.textContent.trim();n.setAttribute('data-off','');continue}
+if(n.matches('h3,section,.devbox,.delmsg,.myactive,.stats')||n.querySelector('[data-go=logout]'))sec=null;
+if(sec&&sec!==cur)n.setAttribute('data-off','');else n.removeAttribute('data-off');
+if(sec===cur&&n.classList.contains('cabbox')){n.hidden=false;n.classList.remove('cab-off')}}};
+new MutationObserver(run).observe(page,{childList:true,subtree:true});run()})();</script>
