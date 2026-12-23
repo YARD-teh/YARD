@@ -167,7 +167,7 @@ const close=()=>body.classList.remove('page');
 const input=(n,l,t='text',x='')=>`<input name="${n}" placeholder="${l}" aria-label="${l}" type="${t}" required ${x}>`;
 const phone=input('phone','Телефон','tel','pattern="[+0-9 ()\\-]{10,}"');
 const sum=()=>basket.reduce((s,i)=>s+products[i][1],0);
-showCart=()=>{const ids=[...new Set(basket)];open_('Кошик',ids.length?ids.map(i=>`<div class="srow"><span>${products[i][0]}<br><b>${fmt(products[i][1])}</b></span><span><button class="mini" data-go="minus" data-i="${i}">−</button> ${basket.filter(x=>x===i).length} <button class="mini" data-go="plus" data-i="${i}">+</button></span></div>`).join('')+`<p><b>Разом: ${fmt(sum())}</b></p><button class="dark" data-go="checkout">Оформити замовлення</button>`:'<p>Кошик порожній.</p><button class="dark" data-go="catalog">До каталогу</button>')};
+showCart=()=>{const ids=[...new Set(basket)];open_('Кошик',ids.length?'<div class="cgrid">'+ids.map(i=>`<article class="ccard">${products[i][5]?`<img src="${products[i][5]}" alt="">`:'<div class="noimg">Без фото</div>'}<h3>${products[i][0]}</h3><div class="price">${fmt(products[i][1])}</div><div class="qty"><button class="mini" data-go="minus" data-i="${i}" aria-label="Менше">−</button><span>${basket.filter(x=>x===i).length}</span><button class="mini" data-go="plus" data-i="${i}" aria-label="Більше">+</button></div></article>`).join('')+'</div>'+`<p><b>Разом: ${fmt(sum())}</b></p><button class="dark" data-go="checkout">Оформити замовлення</button>`:'<p>Кошик порожній.</p><button class="dark" data-go="catalog">До каталогу</button>')};
 const catalog=()=>open_('Каталог','<div class="chips">'+Object.keys(SUBS).map(c=>`<button class="chip" data-back="${c}">${c}</button>`).join('')+'</div>'+list(products.map((_,i)=>i)));
 const checkout=()=>basket.length?open_('Оформлення',`<form data-f="order">${input('name','Ім’я та прізвище')}${phone}${input('addr','Місто і відділення')}<select name="pay" aria-label="Оплата"><option>Оплата при отриманні</option></select><p><b>До сплати: ${fmt(sum())}</b></p><button class="dark">Підтвердити</button></form>`):showCart();
 const myForm=(a={},i=-1)=>`<div class="myform ed"><div class="ed-top"><label class="ed-img">${a.img?`<img src="${esc(a.img)}" alt="">`:'<img alt="" hidden>'}<span>${a.img?'Змінити фото':'+ Додати фото'}</span><input name="img" type="file" accept="image/*"></label><div class="ed-side"><input class="ed-t" name="t" aria-label="Що хочете продати?" placeholder="Що хочете продати?" maxlength="80" value="${esc(a.t||'')}"><label class="ed-price"><input name="p" type="number" min="1" aria-label="Ціна, ₴" placeholder="Ціна" value="${esc(a.p||'')}"><b>₴</b></label><label class="ed-cat">Категорія<input placeholder="Визначиться з назви" name="c" list="cats" maxlength="50" value="${esc(a.c||'')}"${a.c?' data-manual="1"':''}></label><datalist id="cats">${[...new Set([...Object.keys(SUBS),...ads.map(x=>x.c).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist><p role="alert"></p><div class="ed-act"><button type="button" class="dark" data-my="save" data-n="${i}">Опублікувати</button><button type="button" data-my="cancel">Скасувати</button></div></div></div><h3>Опис</h3><textarea name="d" rows="4" aria-label="Опис" placeholder="Опишіть товар: стан, розміри, особливості">${esc(a.d||'')}</textarea></div>`;
@@ -739,11 +739,11 @@ const read=()=>{try{return JSON.parse(localStorage.getItem('ya'))||[]}catch(e){r
 const place=()=>{if(page.querySelector(':scope>h2')?.textContent!=='Мій кабінет')return;const card=page.querySelector(':scope>.cabcard');if(!card)return;
 let last=card;const sh=page.querySelector(':scope>.sh');if(sh){if(card.nextElementSibling!==sh)card.after(sh);last=sh}
 const list=read().map((a,i)=>[a,i]).filter(x=>!x[0].off).reverse();
-const html='<h3>Активні оголошення</h3>'+(list.length?'<div class="list">'+list.map(([a,i])=>'<div class="it" role="button" tabindex="0" data-act="'+i+'">'+(a.img?'<img src="'+h(a.img)+'" alt="">':'<i></i>')+'<span>'+h(a.t)+'</span><b>'+(+a.p).toLocaleString('uk-UA')+' ₴</b><small>'+h(a.loc||'Україна')+'</small></div>').join('')+'</div>':'<p>Активних оголошень немає.</p>');
+const html='<h3>Активні оголошення</h3>'+(list.length?'<div class="list recs">'+list.map(([a,i])=>'<article class="it card" tabindex="0" data-act="'+i+'"><button type="button" class="fav" aria-label="В обране" aria-pressed="false">♡</button>'+(a.img?'<img src="'+h(a.img)+'" alt="'+h(a.t)+'">':'<div class="noimg">Без фото</div>')+'<h3>'+h(a.t)+'</h3><div class="price">'+(+a.p||0).toLocaleString('uk-UA')+' ₴</div><div class="cloc">📍 '+h(a.loc||'Україна')+'</div><button type="button" class="dark buy">Детальніше</button></article>').join('')+'</div>':'<p>Активних оголошень немає.</p>');
 let box=page.querySelector(':scope>.myactive');if(!box){box=document.createElement('section');box.className='myactive'}
 if(box._h!==html){box._h=html;box.innerHTML=html}if(last.nextElementSibling!==box)last.after(box)};
 new MutationObserver(place).observe(page,{childList:true,subtree:true});addEventListener('yads',place);
-const open=e=>{const t=e.target.closest('[data-act]');if(!t||(e.type==='keydown'&&e.key!=='Enter'))return;e.stopPropagation();const a=read()[+t.dataset.act];if(a)yadOpen(a)};
+const open=e=>{const t=e.target.closest('[data-act]');if(!t||(e.type==='keydown'&&(e.key!=='Enter'||e.target!==t)))return;const f=e.target.closest('.fav');if(f){const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);f.textContent=on?'♥':'♡';return}e.stopPropagation();const a=read()[+t.dataset.act];if(a)yadOpen(a)};
 page.addEventListener('click',open);page.addEventListener('keydown',open)}</script><style id="hdr-actions">html body header .hs>button.go{width:44px;padding:0;display:grid;place-items:center;flex:none}
 html body header>button.addad{flex:none;height:44px;padding:0 16px;border:1px solid #161616;border-radius:12px;background:#fff;color:#161616;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
 @media(min-width:901px){html body header>span.click:not(.city)~span.click:not(.city){margin-left:-20px!important}}
@@ -1092,16 +1092,24 @@ const esc=v=>String(v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const CITY='Київ|Львів|Харків|Одеса|Дніпро|Запоріжжя|Вінниця|Луцьк|Житомир|Ужгород|Івано-Франківськ|Кропивницький|Миколаїв|Полтава|Рівне|Суми|Тернопіль|Херсон|Хмельницький|Черкаси|Чернівці|Чернігів|Кривий Ріг'.split('|');
 const count=()=>{try{return(JSON.parse(localStorage.getItem('ya'))||[]).filter(a=>!a.off).length}catch(e){return 0}};
 const word=n=>({one:'товар',few:'товари'})[new Intl.PluralRules('uk').select(n)]||'товарів';
-const bg=()=>S.cover?`url(${S.cover}) center/cover`:S.color;
+const bg=()=>S.cover?`url(${S.cover}) center ${S.pos??50}%/cover`:S.color;
 const PEN='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>';
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Фото завелике, браузер не зміг його зберегти.')}};
+let drag=null,dragged=false;
+const moving=c=>c&&S.cover&&!c.querySelector('.sh-pop').hidden;
+document.addEventListener('pointerdown',e=>{dragged=false;const c=e.target.closest('.sh-cover');if(!moving(c)||e.target.closest('.sh-pen,.sh-pop'))return;e.preventDefault();drag={c,y:e.clientY,p:S.pos??50}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientY-drag.y;if(Math.abs(d)>2)dragged=true;S.pos=Math.round(Math.max(0,Math.min(100,drag.p-d*.5)));drag.c.style.backgroundPosition='center '+S.pos+'%'});
+const push=()=>{if(!S.cover)return;const m=new Image();m.onload=()=>{const c=document.createElement('canvas'),w=m.width,h=Math.min(m.height,Math.round(w/3));c.width=w;c.height=h;c.getContext('2d').drawImage(m,0,-(m.height-h)*(S.pos??50)/100);window.yshopPush?.({banner:c.toDataURL('image/jpeg',.82)})};m.src=S.cover};
+const drop=()=>{if(drag){drag=null;keep();if(dragged)push()}};document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+document.addEventListener('click',e=>{if(dragged){dragged=false;return}if(!e.target.isConnected||e.target.closest('.sh'))return;const sh=document.querySelector('.sh');if(!sh)return;
+const q=sh.querySelector('.sh-pop'),f=sh.querySelector('.sh-form');if(q&&!q.hidden){keep();q.hidden=true}if(f&&!f.hidden){f.querySelector('[data-sh=save]').click();const n=document.querySelector('.sh .sh-form');if(n)n.hidden=true}},true);
 const render=window.yshop=()=>{open_('Продавець',`<div class="sh"><div class="sh-cover" style="background:${esc(bg())}"><button type="button" class="sh-pen" data-sh="edit-cover" aria-label="Редагувати обкладинку">${PEN}</button><div class="sh-pop" hidden><div class="sh-colors">${C.map(c=>`<button type="button" data-sh="color" data-c="${c}" style="background:${c}" aria-label="Колір обкладинки" aria-pressed="${!S.cover&&c===S.color}"></button>`).join('')}</div><label class="sh-file">Додати фото<input type="file" accept="image/*" name="cover"></label></div></div><div class="sh-body"><div class="sh-ava"${S.ava?` style="background-image:url(${esc(S.ava)})"`:''}>${S.ava?'':esc(S.name[0]||'Y')}<label class="sh-pen" title="Фото профілю">${PEN}<input type="file" accept="image/*" name="ava" aria-label="Фото профілю"></label></div><div class="sh-name"><b>${esc(S.name)}</b><small>${esc(S.city)} · ${count()} ${word(count())}</small><div class="sh-rate"${total?'':' hidden'}><i style="--r:${rate*20}%" role="img" aria-label="${rate} з 5">★★★★★</i> <strong>${rate}</strong> · ${total.toLocaleString('uk-UA')} ${({one:'відгук',few:'відгуки'})[new Intl.PluralRules('uk').select(total)]||'відгуків'}</div></div><button type="button" data-sh="edit" aria-label="Редагувати" title="Редагувати"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><p class="sh-about">${esc(S.about)}</p></div><div class="sh-form" hidden><input name="name" aria-label="Назва" placeholder="Назва" maxlength="40" value="${esc(S.name)}"><select name="city" aria-label="Місто">${[...new Set([S.city,...CITY])].map(c=>`<option${c===S.city?' selected':''}>${esc(c)}</option>`).join('')}</select><textarea name="about" aria-label="Про магазин" placeholder="Про магазин" rows="3" maxlength="400">${esc(S.about)}</textarea><button type="button" data-sh="save">Зберегти</button></div></div><div class="sg yseller">${products.map((p,i)=>`<div class="yseller-item click" role="button" tabindex="0" data-p="${i}"><img src="${p[5]}" alt=""><span>${p[0]}</span><b>${fmt(p[1])}</b></div>`).join('')}</div>`)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const root=b.closest('#page,#db'),f=root.querySelector('.sh-form'),a=b.dataset.sh;
 if(a==='edit')f.hidden=!f.hidden;
 if(a==='edit-cover'){const q=root.querySelector('.sh-pop');q.hidden=!q.hidden}
 if(a==='color'){S.color=b.dataset.c;S.cover='';keep();root.querySelector('.sh-cover').style.background=S.color;root.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));window.yshopPush?.({banner:''})}
 if(a==='save'){for(const k of['name','city','about'])S[k]=f.querySelector(`[name=${k}]`).value.trim()||S[k];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}render();window.yshopPush?.({name:S.name})}});
-document.addEventListener('change',e=>{const n=e.target.name;if((n!=='ava'&&n!=='cover')||!e.target.closest('.sh'))return;const file=e.target.files[0];if(!file)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),w=n==='ava'?240:1200,h=n==='ava'?240:400,k=Math.max(w/img.width,h/img.height);c.width=w;c.height=h;c.getContext('2d').drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k);S[n]=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(img.src);keep();render();if(n==='cover')window.yshopPush?.({banner:S.cover})};img.src=URL.createObjectURL(file)});
+document.addEventListener('change',e=>{const n=e.target.name;if((n!=='ava'&&n!=='cover')||!e.target.closest('.sh'))return;const file=e.target.files[0];if(!file)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),w=n==='ava'?240:Math.min(1200,img.width),h=n==='ava'?240:Math.min(900,Math.round(img.height*w/img.width)),k=Math.max(w/img.width,h/img.height);c.width=w;c.height=h;c.getContext('2d').drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k);S[n]=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(img.src);if(n==='cover')S.pos=50;keep();render();if(n==='cover'){push();const q=document.querySelector('.sh .sh-pop');if(q)q.hidden=false}};img.src=URL.createObjectURL(file)});
 window.yshopCard={get:()=>({name:S.name,banner:S.cover||''}),set:(name,banner)=>{S.name=name;S.cover=banner;keep();if(document.querySelector('#page .sh'))window.yshop()}};
 const prev=product;product=function(i){prev(i);const s=document.querySelector('#page .pd-seller, #db .pd-seller');if(!s)return;s.querySelector('b').textContent=S.name;s.querySelector('i').textContent=S.name[0];s.querySelector('small').textContent='Перевірений продавець · '+S.city;s.onclick=e=>{e.stopPropagation();render()};s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();render()}}}}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -1242,7 +1250,7 @@ const list=[...all].filter(([k,a])=>window.yplace(a)[0]===name&&w.every(x=>words
 const sign=list.map(([k,a])=>k+a.p+a.t).join('|'),rows=[...page.querySelectorAll('.row[data-y]')];list.forEach(([k,a])=>known.set(String(k),a));
 if(page.dataset.sign===name+sign&&rows.length===list.length)return;page.dataset.sign=name+sign;rows.forEach(r=>r.remove());
 const empty=[...page.querySelectorAll(':scope>p')].find(p=>p.textContent.startsWith('Тут поки немає'));if(empty)empty.style.display=list.length?'none':'';
-page.insertAdjacentHTML('beforeend',list.map(([k,a],i)=>'<div class="row click" role="button" tabindex="0" data-p="'+(100000+i)+'" data-y="'+h(k)+'">'+(a.img?'<img class="ri" src="'+h(a.img)+'" alt="">':'<i class="ri"></i>')+'<span>'+h(a.t)+'</span><b>'+(+a.p||0).toLocaleString('uk-UA')+' ₴</b><small>'+h([a.loc,when(a.ts)].filter(Boolean).join(' · '))+'</small><div class="foot">'+who(a)+'<button type="button" class="like" aria-label="В обране" aria-pressed="'+liked().includes(String(k))+'">'+(liked().includes(String(k))?'♥':'♡')+'</button></div></div>').join(''));
+page.insertAdjacentHTML('beforeend',list.map(([k,a],i)=>'<div class="row click" role="button" tabindex="0" data-p="'+(100000+i)+'" data-y="'+h(k)+'">'+(a.img?'<img class="ri" src="'+h(a.img)+'" alt="">':'<i class="ri"></i>')+'<span>'+h(a.t)+'</span><b>'+(+a.p||0).toLocaleString('uk-UA')+' ₴</b><small>'+h([a.loc||'Україна',when(a.ts)].filter(Boolean).join(' · '))+'</small><div class="foot">'+who(a)+'<button type="button" class="like" aria-label="В обране" aria-pressed="'+liked().includes(String(k))+'">'+(liked().includes(String(k))?'♥':'♡')+'</button></div></div>').join(''));
 const sub=[...page.querySelectorAll('.flt select')].find(x=>x.getAttribute('aria-label')==='Підкатегорія'),own=sub?[...sub.options].findIndex(o=>o.text===name):-1;if(own>0&&sub.selectedIndex===0)sub.selectedIndex=own;
 const s=brandSel();if(s&&brand){const i=[...s.options].findIndex(o=>o.text===brand);if(i>0){s.selectedIndex=i;brand='';s.dispatchEvent(new Event('input',{bubbles:true}))}}narrow()};
 new MutationObserver(fill).observe(page,{childList:true,subtree:true});addEventListener('yads',fill);
@@ -1497,4 +1505,45 @@ html body :is(#grid,.recs) .card:not(.app){height:100%;box-sizing:border-box}
 html body :is(#grid,.recs) .card:not(.app)>h3,.vend .it>span,.myactive .it>span,.it>small,.cloc{display:block;flex:none;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body :is(#grid,.recs) .card:not(.app)>.buy{margin-top:auto}
 .vend .it>small,.myactive .it>small{min-height:1.3em;color:#777}
+</style>
+<style id="row-size">
+@media(min-width:701px){
+html body #page#page:not(.gridv) .row.row.row[data-y]{height:128px;min-height:0;box-sizing:border-box;overflow:hidden}
+html body #page#page:not(.gridv) .row.row.row[data-y] .ri{width:128px;height:100%;min-height:0}
+}
+html body #page#page .row.row.row[data-y]>span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<style id="row-size-all">
+@media(max-width:700px){
+html body #page#page:not(.gridv) .row.row.row[data-y]{height:156px;min-height:0;box-sizing:border-box;overflow:hidden}
+}
+html body #page#page.gridv :has(>.row[data-y]){grid-auto-rows:1fr}
+html body #page#page.gridv .row.row.row[data-y]{height:100%;box-sizing:border-box}
+html body #page#page .sres .it{height:128px;box-sizing:border-box;overflow:hidden}
+html body #page#page .sres .it>img,html body #page#page .sres .it>i{width:104px;height:104px;flex:none;object-fit:cover}
+html body #page#page .sres .it span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #page#page .sres .it>div{min-width:0}
+</style>
+
+<style id="active-popular">
+html body #page#page .myactive{max-width:none}
+html body #page#page .myactive>h3{font-size:20px;margin:0 0 16px}
+html body #page#page .myactive .list.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:1fr;gap:12px;max-width:none;margin:0}
+html body #page#page .myactive .card>h3{margin-bottom:0}
+.myactive .card .noimg{display:grid;place-items:center;color:#777;font-size:13px}
+</style>
+
+<style id="cart-cards">
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:1fr;gap:12px;width:100%}
+.ccard{display:flex;flex-direction:column;overflow:hidden;background:#fff;border-radius:22px;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22);text-align:left}
+.ccard img,.ccard .noimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:22px;background:#f4f4f5}
+.ccard .noimg{display:grid;place-items:center;color:#777;font-size:13px}
+.ccard h3{margin:12px 14px 0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard .price{margin:4px 14px 0;font-size:18px;font-weight:700}
+.ccard .qty{display:flex;align-items:center;justify-content:space-between;margin:auto 14px 14px;padding-top:12px}
+</style>
+
+<style id="cover-move">
+html body .sh .sh-cover:has(.sh-pop:not([hidden])){cursor:ns-resize;touch-action:none;user-select:none}
+html body .sh .sh-pop{cursor:default}
 </style>
