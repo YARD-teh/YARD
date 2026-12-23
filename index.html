@@ -750,7 +750,7 @@ html body header>button.addad{flex:none;height:44px;padding:0 16px;border:1px so
 const b=document.createElement('button');b.type='button';b.className='addad';b.textContent='+ Додати оголошення';hs.after(b);
 b.onclick=e=>{e.stopPropagation();document.querySelector('header .dark').click();let n=0;const t=setInterval(()=>{const k=document.querySelector('#page [data-my=new]'),f=document.querySelector('#page .myform');if(f||k){clearInterval(t);if(!f)k.click();setTimeout(()=>document.querySelector('#page .myform')?.scrollIntoView({behavior:'smooth',block:'center'}),100)}else if(++n>15)clearInterval(t)},100)}}</script><style id="card-layout">
 html body #page .row.row.row[data-y]{position:relative;padding:0!important;overflow:hidden;gap:6px 16px;grid-template-columns:128px minmax(0,1fr) auto;min-height:120px;align-items:stretch}
-html body #page .row.row.row[data-y] .ri,html body #page .row.row.row[data-y]:hover .ri,html body #page .row.row.row[data-y]:focus-visible .ri{width:128px;height:100%;min-height:120px;border-radius:0!important;object-fit:cover;background:none!important;align-self:stretch}
+html body #page .row.row.row[data-y] .ri,html body #page .row.row.row[data-y]:hover .ri,html body #page .row.row.row[data-y]:focus-visible .ri{width:128px;height:100%;min-height:120px;border-radius:24px!important;object-fit:cover;background:none!important;align-self:stretch}
 html body #page .row.row.row[data-y]>span{margin:12px 0 0}
 html body #page .row.row.row[data-y]>b{margin:12px 18px 0 0;justify-self:end;text-align:right}
 html body #page .row.row.row[data-y]>small{grid-column:3;grid-row:2;justify-self:end;align-self:end;margin:0 18px 12px 0;text-align:right}
@@ -802,11 +802,22 @@ if(!list.length)return;
 var box=document.createElement('section');box.className='recs';
 box.innerHTML='<h3>Рекомендовані пропозиції</h3><div class="rg">'+list.map(function(it,k){
 var t,pr,im;if(it.a){t=it.a.t;pr=it.a.p;im=it.a.img}else{var q=products[it.p];t=q[0];pr=q[1];im=q[5]}
-return'<div class="rc click" role="button" tabindex="0" '+(it.a?'data-r="'+k+'"':'data-p="'+it.p+'"')+'>'+(im?'<img src="'+e(im)+'" alt="">':'<div class="ph0"></div>')+'<span>'+e(t)+'</span><b>'+m(pr)+'</b></div>'}).join('')+'</div>';
-box.addEventListener('click',function(ev){var c=ev.target.closest('[data-r]');if(!c)return;ev.stopPropagation();var it=list[+c.dataset.r];if(it&&window.yadOpen)window.yadOpen(it.a)});
+return'<article class="card rec click" role="button" tabindex="0" '+(it.a?'data-r="'+k+'"':'data-p="'+it.p+'"')+'><button type="button" class="fav" aria-label="В обране" aria-pressed="false">♡</button>'+(im?'<img src="'+e(im)+'" alt="'+e(t)+'">':'<div class="noimg">Без фото</div>')+'<h3>'+e(t)+'</h3><div class="price">'+m(pr)+'</div><div>Нове оголошення</div><button type="button" class="dark buy">Детальніше</button></article>'}).join('')+'</div>';
+box.addEventListener('click',function(ev){var f=ev.target.closest('.fav');if(f){ev.stopPropagation();var on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);f.textContent=on?'♥':'♡';return}var c=ev.target.closest('[data-r]');if(!c)return;ev.stopPropagation();var it=list[+c.dataset.r];if(it&&window.yadOpen)window.yadOpen(it.a)});
 box.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.dataset.r)ev.target.click()});
 adv.after(box)}
 new MutationObserver(build).observe(page,{childList:true});build()})();</script>
+<style id="card-full">
+html body :is(#grid,.recs) .card.card:not(.app){padding:0;gap:0;overflow:hidden;border:0;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22);position:relative;text-align:left}
+html body :is(#grid,.recs) .card.card:not(.app) img,html body :is(#grid,.recs) .card.card:not(.app) .noimg{width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin:0;padding:0;border-radius:0;display:block;background:#f4f4f5}
+html body :is(#grid,.recs) .card.card:not(.app)>:not(img):not(.noimg):not(.fav){margin-inline:14px}
+html body :is(#grid,.recs) .card.card:not(.app)>h3{margin-top:12px;font-size:15px}
+html body :is(#grid,.recs) .card.card:not(.app)>.price{margin-top:4px;font-size:18px;font-weight:700}
+html body :is(#grid,.recs) .card.card:not(.app)>.price+div{margin-top:4px;font-size:13px;color:#777}
+html body :is(#grid,.recs) .card.card:not(.app)>.buy{margin-top:12px;margin-bottom:14px}
+html body :is(#grid,.recs) .card.card:not(.app)>.fav{position:absolute;top:10px;right:10px;z-index:1;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:18px;line-height:1;cursor:pointer;color:#161616}
+#page .recs .rg{align-items:stretch}
+</style>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
