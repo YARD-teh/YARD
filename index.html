@@ -748,7 +748,66 @@ html body header>button.addad{flex:none;height:44px;padding:0 16px;border:1px so
 @media(max-width:900px){html body header .hs{flex-wrap:wrap}html body header .hs>button.go{flex:1 1 100%;width:100%}html body header>button.addad{order:10;flex:1 1 100%}}</style>
 <script id="hdr-actions-js">{const hs=document.querySelector('header .hs'),go=hs.querySelector('.go');go.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';go.setAttribute('aria-label','Пошук');go.title='Пошук';
 const b=document.createElement('button');b.type='button';b.className='addad';b.textContent='+ Додати оголошення';hs.after(b);
-b.onclick=e=>{e.stopPropagation();document.querySelector('header .dark').click();let n=0;const t=setInterval(()=>{const k=document.querySelector('#page [data-my=new]'),f=document.querySelector('#page .myform');if(f||k){clearInterval(t);if(!f)k.click();setTimeout(()=>document.querySelector('#page .myform')?.scrollIntoView({behavior:'smooth',block:'center'}),100)}else if(++n>15)clearInterval(t)},100)}}</script></body></html>
+b.onclick=e=>{e.stopPropagation();document.querySelector('header .dark').click();let n=0;const t=setInterval(()=>{const k=document.querySelector('#page [data-my=new]'),f=document.querySelector('#page .myform');if(f||k){clearInterval(t);if(!f)k.click();setTimeout(()=>document.querySelector('#page .myform')?.scrollIntoView({behavior:'smooth',block:'center'}),100)}else if(++n>15)clearInterval(t)},100)}}</script><style id="card-layout">
+html body #page .row.row.row[data-y]{position:relative;padding:0!important;overflow:hidden;gap:6px 16px;grid-template-columns:128px minmax(0,1fr) auto;min-height:120px;align-items:stretch}
+html body #page .row.row.row[data-y] .ri,html body #page .row.row.row[data-y]:hover .ri,html body #page .row.row.row[data-y]:focus-visible .ri{width:128px;height:100%;min-height:120px;border-radius:0!important;object-fit:cover;background:none!important;align-self:stretch}
+html body #page .row.row.row[data-y]>span{margin:12px 0 0}
+html body #page .row.row.row[data-y]>b{margin:12px 18px 0 0;justify-self:end;text-align:right}
+html body #page .row.row.row[data-y]>small{grid-column:3;grid-row:2;justify-self:end;align-self:end;margin:0 18px 12px 0;text-align:right}
+html body #page .row.row.row[data-y] .foot{grid-column:2;grid-row:2;justify-self:start;align-self:end;margin:0 0 12px}
+html body #page .row.row.row[data-y] .like{position:absolute;left:84px;top:8px;z-index:1}
+@media(max-width:600px){html body #page .row.row.row[data-y]{grid-template-columns:96px minmax(0,1fr)}html body #page .row.row.row[data-y] .ri{width:96px;min-height:96px}html body #page .row.row.row[data-y] .like{left:52px;top:6px}html body #page .row.row.row[data-y]>b{grid-column:2;grid-row:2;justify-self:start;margin:0 12px 0 0}html body #page .row.row.row[data-y] .foot{grid-column:1/-1;grid-row:3;margin:0 12px 12px}html body #page .row.row.row[data-y]>small{display:none}}
+html body #page.gridv .row.row.row[data-y]{grid-template-columns:1fr;width:220px;min-height:0}
+html body #page.gridv .row.row.row[data-y] .ri{width:100%;height:160px;min-height:0}
+html body #page.gridv .row.row.row[data-y]>span,html body #page.gridv .row.row.row[data-y]>b,html body #page.gridv .row.row.row[data-y]>small,html body #page.gridv .row.row.row[data-y] .foot{grid-column:1;grid-row:auto;justify-self:start;text-align:left;margin:0 12px}
+html body #page.gridv .row.row.row[data-y] .foot{margin-bottom:12px}
+html body #page.gridv .row.row.row[data-y] .like{left:auto;right:8px;top:8px}
+</style>
+<style id="adv-xl">
+html body #page>.adv.adv{max-width:1280px;width:100%;margin:16px auto;padding:32px;gap:40px;grid-template-columns:1.1fr 1fr;border-radius:28px;font-size:16px}
+html body #page>.adv.adv .pic{aspect-ratio:1.1;background:none;border-radius:22px}
+html body #page>.adv.adv .pic img{inset:0;width:100%;height:100%;object-fit:cover;border-radius:22px}
+html body #page>.adv.adv .heart{top:14px;right:14px;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:22px;line-height:1}
+html body #page>.adv.adv h3{margin:6px 0 10px;font-size:30px}
+html body #page>.adv.adv .sum{font-size:34px}
+html body #page>.adv.adv small{font-size:14px;margin:8px 0 16px}
+html body #page>.adv.adv ul{font-size:15px;padding:16px 20px;border-radius:16px}
+html body #page>.adv.adv .acts button{padding:16px;font-size:16px;border-radius:14px}
+html body #page>.adv.adv .acts{flex-direction:row}
+html body #page>.adv.adv .seller{padding:16px;font-size:15px}
+html body #page>.adv.adv .seller span{font-size:13px}
+html body #page>.adv.adv .about h4{font-size:22px}
+html body #page>.adv.adv .about p{font-size:16px}
+@media(max-width:800px){html body #page>.adv.adv{grid-template-columns:1fr;padding:16px;gap:20px;width:100%}html body #page>.adv.adv .acts{flex-direction:column}}
+#page .recs{max-width:1280px;width:100%;margin:32px auto 48px;text-align:left}
+#page .recs h3{margin:0 0 16px;font-size:24px}
+#page .recs .rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#page .recs .rc{display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22);cursor:pointer;color:#161616}
+#page .recs .rc img,#page .recs .rc .ph0{width:100%;aspect-ratio:1;object-fit:cover;background:#f4f4f5;display:block}
+#page .recs .rc span{padding:12px 14px 0;font-weight:500;overflow-wrap:anywhere}
+#page .recs .rc b{padding:4px 14px 14px;font-size:18px}
+@media(max-width:900px){#page .recs .rg{grid-template-columns:repeat(2,minmax(0,1fr))}#page .recs{width:100%}}
+html body #page:has(>.adv){max-width:1328px;box-sizing:border-box;padding-inline:24px}
+@media(max-width:800px){html body #page:has(>.adv){padding-inline:12px}}
+</style>
+<script>(function(){var page=document.getElementById('page');if(!page)return;
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function m(n){return(+n||0).toLocaleString('uk-UA')+' ₴'}
+function build(){var adv=page.querySelector(':scope>.adv');if(!adv||page.querySelector(':scope>.recs'))return;
+var cur=(adv.querySelector('h3')||{}).textContent,list=[],ads=[];
+try{ads=(window.yfeed||JSON.parse(localStorage.getItem('ya'))||[]).filter(function(a){return a&&!a.off&&a.t&&a.t!==cur})}catch(x){}
+ads.slice().sort(function(a,b){return(b.ts||0)-(a.ts||0)}).slice(0,4).forEach(function(a){list.push({a:a})});
+if(typeof products!=='undefined'){for(var i=0;i<products.length&&list.length<4;i++){if(products[i][0]!==cur)list.push({p:i})}}
+if(!list.length)return;
+var box=document.createElement('section');box.className='recs';
+box.innerHTML='<h3>Рекомендовані пропозиції</h3><div class="rg">'+list.map(function(it,k){
+var t,pr,im;if(it.a){t=it.a.t;pr=it.a.p;im=it.a.img}else{var q=products[it.p];t=q[0];pr=q[1];im=q[5]}
+return'<div class="rc click" role="button" tabindex="0" '+(it.a?'data-r="'+k+'"':'data-p="'+it.p+'"')+'>'+(im?'<img src="'+e(im)+'" alt="">':'<div class="ph0"></div>')+'<span>'+e(t)+'</span><b>'+m(pr)+'</b></div>'}).join('')+'</div>';
+box.addEventListener('click',function(ev){var c=ev.target.closest('[data-r]');if(!c)return;ev.stopPropagation();var it=list[+c.dataset.r];if(it&&window.yadOpen)window.yadOpen(it.a)});
+box.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.dataset.r)ev.target.click()});
+adv.after(box)}
+new MutationObserver(build).observe(page,{childList:true});build()})();</script>
+</body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
 #page .flt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#fff;border-radius:24px;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
