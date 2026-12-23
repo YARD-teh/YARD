@@ -1420,7 +1420,7 @@ html body .adv .pic .gal-t img{flex:0 0 100%;width:100%;height:100%;object-fit:c
 .gal .gn{position:absolute;top:50%;translate:0 -50%;width:38px;height:38px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:22px;cursor:pointer}.gal .gl{left:10px}.gal .gr{right:10px}
 .gal .gc{position:absolute;bottom:10px;left:50%;translate:-50% 0;background:rgba(0,0,0,.6);color:#fff;border-radius:99px;padding:3px 10px;font-size:12px}
 .adv-loc{margin:6px 0;color:#555;font-size:14px}
-.adv-spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 0}.adv-spec div{background:#f4f4f5;border-radius:12px;padding:10px 12px}.adv-spec dt{font-size:12px;color:#777}.adv-spec dd{margin:2px 0 0;font-weight:600}
+.adv-spec{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.adv-spec div{display:flex;gap:4px;align-items:baseline;background:#f4f4f5;border-radius:8px;padding:4px 8px;font-size:12px;line-height:1.4;max-width:100%}.adv-spec dt{color:#777}.adv-spec dt::after{content:":"}.adv-spec dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 #full{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000}#full .gal-t img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:start}
 .adv .pic .galw{position:absolute;inset:0;min-width:0}
 html body .adv .pic .gal-t img,html body #page>.adv.adv .pic .gal-t img{position:static;inset:auto;width:100%;height:100%;object-fit:contain;border-radius:0}
@@ -1445,8 +1445,8 @@ window.yextra=(box,a,list)=>{box.querySelector('.adv ul')?.remove();const pic=bo
 const heart=pic.querySelector('.heart'),paint=l=>{if(!l.length)return;let w=pic.querySelector('.galw');if(!w){pic.querySelectorAll(':scope>img').forEach(x=>x.remove());[...pic.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});w=document.createElement('div');w.className='galw';w.style.cssText='width:100%;height:100%';pic.prepend(w)}gallery(w,l,k=>openFull(l,k));if(heart)pic.append(heart)};
 paint(list);if(a.id&&!a.imgs)remote(a.id).then(l=>{if(l.length&&box.isConnected)paint(l)});
 if(a.loc&&!box.querySelector('.adv-loc')){const p=document.createElement('div');p.className='adv-loc';p.textContent='📍 '+a.loc;box.querySelector('.sum')?.after(p)}
-const rows=[['Категорія',a.c],['Розділ',a.sub],...Object.entries(a.f||{})].filter(r=>r[1]),about=box.querySelector('.about');
-if(about&&rows.length){about.querySelector('.tag')?.remove();about.insertAdjacentHTML('beforeend',`<dl class="adv-spec">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`)}};
+const rows=[['Категорія',a.c],['Розділ',a.sub],...Object.entries(a.f||{})].filter(r=>r[1]),seller=box.querySelector('.seller');
+if(seller&&rows.length){box.querySelector('.tag')?.remove();box.querySelector('.adv-spec')?.remove();seller.insertAdjacentHTML('afterend',`<dl class="adv-spec">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`)}};
 const prevOpen=window.yadOpen;window.yadOpen=a=>{prevOpen(a);const box=page.querySelector('.adv');if(box)window.yextra(box,a,local(a))};
 /* вибір фото у формі */
 const read=f=>new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};im.onerror=rej;im.src=u});
