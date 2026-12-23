@@ -1188,7 +1188,7 @@ let drag=null,dragged=false;
 const moving=c=>c&&S.cover;
 document.addEventListener('pointerdown',e=>{dragged=false;const c=e.target.closest('.sh-cover');if(!moving(c)||e.target.closest('.sh-pen,.sh-pop'))return;e.preventDefault();drag={c,y:e.clientY,p:S.pos??50}});
 document.addEventListener('pointermove',e=>{if(!drag)return;const d=e.clientY-drag.y;if(Math.abs(d)>2)dragged=true;S.pos=Math.round(Math.max(0,Math.min(100,drag.p-d*.5)));drag.c.style.backgroundPosition='center '+S.pos+'%'});
-const push=()=>{if(!S.cover)return;const m=new Image();m.onload=()=>{const c=document.createElement('canvas'),w=m.width,h=Math.min(m.height,Math.round(w/6.1));c.width=w;c.height=h;c.getContext('2d').drawImage(m,0,-(m.height-h)*(S.pos??50)/100);S.sent=c.toDataURL('image/jpeg',.82);keep();window.yshopPush?.({banner:S.sent})};m.src=S.cover};
+const push=()=>{if(!S.cover)return;const m=new Image();m.onload=()=>{const c=document.createElement('canvas'),w=m.width,h=Math.min(m.height,Math.round(w/3));c.width=w;c.height=h;c.getContext('2d').drawImage(m,0,-(m.height-h)*(S.pos??50)/100);S.sent=c.toDataURL('image/jpeg',.82);keep();window.yshopPush?.({banner:S.sent})};m.src=S.cover};
 const drop=()=>{if(drag){drag=null;keep();if(dragged)push()}};document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
 document.addEventListener('click',e=>{if(dragged){dragged=false;return}if(!e.target.isConnected||e.target.closest('.sh'))return;const sh=document.querySelector('.sh');if(!sh)return;
 const q=sh.querySelector('.sh-pop'),f=sh.querySelector('.sh-form');if(q&&!q.hidden){keep();q.hidden=true}if(f&&!f.hidden){f.querySelector('[data-sh=save]').click();const n=document.querySelector('.sh .sh-form');if(n)n.hidden=true}},true);
@@ -1200,7 +1200,7 @@ if(a==='color'){S.color=b.dataset.c;S.cover='';keep();root.querySelector('.sh-co
 if(a==='save'){for(const k of['name','city','about'])S[k]=f.querySelector(`[name=${k}]`).value.trim()||S[k];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}render();window.yshopPush?.({name:S.name})}
 if(a==='color')window.yshopPush?.({})});
 document.addEventListener('change',e=>{const n=e.target.name;if((n!=='ava'&&n!=='cover')||!e.target.closest('.sh'))return;const file=e.target.files[0];if(!file)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),w=n==='ava'?240:Math.min(1200,img.width),h=n==='ava'?240:Math.min(900,Math.round(img.height*w/img.width)),k=Math.max(w/img.width,h/img.height);c.width=w;c.height=h;c.getContext('2d').drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k);S[n]=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(img.src);if(n==='cover')S.pos=50;keep();render();if(n==='ava')window.yshopPush?.({});if(n==='cover'){push();const q=document.querySelector('.sh .sh-pop');if(q)q.hidden=false}};img.src=URL.createObjectURL(file)});
-window.yshopCard={info:()=>({city:S.city,about:S.about,ava:S.ava||'',color:S.color}),get:()=>({name:S.name,banner:S.cover||''}),set:(name,banner)=>{S.name=name;if(!banner||banner!==S.sent){if(banner!==S.cover)S.pos=50;S.cover=banner}keep();if(document.querySelector('#page .sh'))window.yshop()}};
+window.yshopCard={repush:()=>{if(S.sent&&S.cover!==S.sent)push()},info:()=>({city:S.city,about:S.about,ava:S.ava||'',color:S.color}),get:()=>({name:S.name,banner:S.cover||''}),set:(name,banner)=>{S.name=name;if(!banner||banner!==S.sent){if(banner!==S.cover)S.pos=50;S.cover=banner}keep();if(document.querySelector('#page .sh'))window.yshop()}};
 const prev=product;product=function(i){prev(i);const s=document.querySelector('#page .pd-seller, #db .pd-seller');if(!s)return;s.querySelector('b').textContent=S.name;s.querySelector('i').textContent=S.name[0];s.querySelector('small').textContent='Перевірений продавець · '+S.city;s.onclick=e=>{e.stopPropagation();render()};s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();render()}}}}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -1576,7 +1576,7 @@ try{until=admin?Date.now()+365*864e5:Number((await db.collection('business').doc
 state.active=until>Date.now();let personal=false;try{personal=localStorage.getItem('yard-mode-'+u.uid)==='personal'}catch(x){}state.on=state.active&&!personal;{const h=document.querySelector('header .dark');if(h)h.textContent=state.on?'Бізнес':'Профіль'}
 loaded='';if(state.active)try{const d=(await db.collection('shops').doc(u.uid).get()).data();if(d)shop={...shop,...d};loaded=u.uid;const card=window.yshopCard;
 if(shop.name)card?.set(shop.name,shop.banner||'');else if(admin&&card){const c=card.get();await window.yshopPush({name:c.name,banner:c.banner||shop.banner||''})}else card?.set(String(u.displayName||'Мій магазин').slice(0,40),shop.banner||'');
-const inf=card?.info?.();if(inf&&Object.entries(inf).some(([k,v])=>(shop[k]||'')!==v))await window.yshopPush({})}catch(x){}
+const inf=card?.info?.();if(inf&&Object.entries(inf).some(([k,v])=>(shop[k]||'')!==v))await window.yshopPush({});card?.repush?.()}catch(x){}
 if(document.body.classList.contains('page')&&page.querySelector(':scope>h2')?.textContent==='Мій кабінет')document.querySelector('header .dark').click()});
 const wipe=window.ywipe;window.ywipe=async()=>{if(me())await db?.collection('shops').doc(me().uid).delete().catch(()=>{});await wipe?.()};
 }</script>
@@ -1853,4 +1853,12 @@ html body .card.vad.vad .vfx.flip>img{transform:rotateY(90deg)}html body .card.v
 html body #page#page .bizbox .sw{display:flex;flex-wrap:wrap;gap:8px}
 .bizbox .sw .own{width:28px;height:28px;border-radius:50%;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}.bizbox .sw .own input{width:100%;height:100%;opacity:0;cursor:pointer}
 html body #page#page .bizbox .vad-f button.pub,html body #page#page .bizbox .vad-f [data-pv]{align-self:center;width:auto;padding:7px 18px;font-size:12px}
+</style>
+
+<style id="big-banner">
+html body #page#page .sh .sh-cover,html body #db .sh .sh-cover{height:auto;aspect-ratio:3/1}
+html body #page#page .vend .vsh .vban{height:auto;aspect-ratio:3/1}
+html body #page#page .sh .sh-ava,html body #page#page .vend .vsh .top>i{width:128px;height:128px;margin-top:-64px;font-size:44px}
+@media(max-width:600px){html body #page#page .sh .sh-cover,html body #page#page .vend .vsh .vban{height:auto;aspect-ratio:2.2/1}
+html body #page#page .sh .sh-ava,html body #page#page .vend .vsh .top>i{width:92px;height:92px;margin-top:-44px;font-size:32px}}
 </style>
