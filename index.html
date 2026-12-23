@@ -637,7 +637,7 @@ const html=D('Профіль',I('name','Ім’я та прізвище')+I('pho
 const isOwner=()=>{try{const u=firebase.auth().currentUser;return !!u&&u.emailVerified&&u.email.toLowerCase()==='mykhayloarch@gmail.com'}catch{return false}};
 let keep=[],again=false;page.addEventListener('click',e=>{if(e.target.closest('[data-sh=save]')&&page.querySelector('.cabbox'))again=true},true);
 const fields=b=>b.querySelectorAll('[name]');
-const bind=()=>{const h=page.querySelector('h2');if(h?.textContent==='Мій кабінет'&&!page.querySelector('.sh')&&window.yshop&&isOwner()){keep=[];for(let n=h.nextSibling;n;n=n.nextSibling)if(!n.classList?.contains('cabbox')&&n.textContent!=='Налаштування')keep.push(n);again=true;window.yshop()}if(again&&page.querySelector('.sh')){again=false;page.querySelector('h2').textContent='Мій кабінет';page.append(...keep)}if(page.querySelector('h2')?.textContent!=='Мій кабінет')return;let b=page.querySelector('.cabbox');if(b&&b.ok)return;if(!b){b=document.createElement('div');b.className='cabbox';const t=document.createElement('h3');t.textContent='Налаштування';page.append(t,b)}b.ok=1;b.innerHTML=html;const say=t=>b.querySelector('[role=status]').textContent=t;
+const bind=()=>{const h=page.querySelector('h2');if(h?.textContent==='Мій кабінет'&&!page.querySelector('.sh')&&window.yshop&&window.ybiz?.on){keep=[];for(let n=h.nextSibling;n;n=n.nextSibling)if(!n.classList?.contains('cabbox')&&n.textContent!=='Налаштування')keep.push(n);again=true;window.yshop()}if(again&&page.querySelector('.sh')){again=false;page.querySelector('h2').textContent='Мій кабінет';page.append(...keep)}if(page.querySelector('h2')?.textContent!=='Мій кабінет')return;let b=page.querySelector('.cabbox');if(b&&b.ok)return;if(!b){b=document.createElement('div');b.className='cabbox';const t=document.createElement('h3');t.textContent='Налаштування';page.append(t,b)}b.ok=1;b.innerHTML=html;const say=t=>b.querySelector('[role=status]').textContent=t;
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');fields(b).forEach(f=>{if(f.name in d)f.type==='checkbox'?f.checked=d[f.name]:f.value=d[f.name]})}catch{}
 let u=null;try{u=firebase.auth().currentUser}catch{}const nm=b.querySelector('[name=name]'),em=b.querySelector('[name=email]');if(u){if(!nm.value)nm.value=u.displayName||'';if(!em.value)em.value=u.email||''}
 const card=document.createElement('div');card.className='cabcard';const who=document.createElement('div');who.className='cabwho';const strong=document.createElement('b'),small=document.createElement('small');strong.textContent=nm.value||u?.displayName||'';small.textContent=u?.email||em.value;who.append(strong,small);
@@ -1274,11 +1274,10 @@ const run=()=>{if(page.querySelector(':scope>h2')?.textContent!=='Мій каб�
 const who=page.querySelector('.cabwho'),out=page.querySelector('[data-go=logout]:not(.cabrow *)');
 if(who&&out){let row=who.querySelector('.cabrow');if(!row){row=document.createElement('div');row.className='cabrow';const sw=who.querySelector('.devsw');sw?sw.before(row):who.append(row);if(sw)row.append(sw)}
 row.querySelector('.cabout')?.remove();const acts=document.createElement('div');acts.className='cabout';const del=out.parentElement.querySelector('.delprof');acts.append(out);if(del)acts.append(del);row.append(acts)}
-const isBiz=()=>{try{return localStorage.getItem('yard-biz')==='1'}catch(e){return false}};
+const isBiz=()=>!!window.ybiz?.on;
 const title=page.querySelector(':scope>h2'),name=()=>title.dataset.title=isBiz()?'Бізнес':'Профіль';name();title.setAttribute('aria-label',title.dataset.title);
 const line=page.querySelector('.cabwho .cabrow');
-if(line&&!line.querySelector('.bizsw')){const l=document.createElement('label');l.className='devsw bizsw';l.innerHTML='Бізнес<input type="checkbox" role="switch">';const c=l.firstElementChild;c.checked=isBiz();
-c.onchange=()=>{try{localStorage.setItem('yard-biz',c.checked?'1':'0')}catch(e){}name();title.setAttribute('aria-label',title.dataset.title)};line.querySelector('.cabout').before(l)}
+if(line&&!isBiz()&&!line.querySelector('.bizgo')){const b=document.createElement('button');b.type='button';b.className='bizgo';b.textContent='Перейти на бізнес';b.onclick=()=>window.ybiz?.offer();line.querySelector('.cabout').before(b)}
 const root=page.querySelector(':scope>.cabcard')||page,heads=[...root.querySelectorAll(':scope>h3')].filter(h=>T.some(t=>t[0]===h.textContent.trim()));
 if(!heads.length)return;
 let nav=root.querySelector(':scope>.cabtabs');
@@ -1314,3 +1313,57 @@ html body .sh .sh-colors button[aria-pressed=true]{box-shadow:0 0 0 2px #161616}
 .sh .sh-file{position:relative;padding:8px;text-align:center;font-size:13px;border:1px solid #d6d6da;border-radius:10px;cursor:pointer}
 .sh-form select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d6d6da;border-radius:12px;background:#fff;font:inherit}
 </style>
+
+<style id="biz-css">#page .bizgo{padding:9px 14px;border:0;border-radius:10px;background:#161616;color:#fff;font-weight:600}
+#page .bizbox{max-width:860px;margin:24px auto;padding:20px;background:#fff;border:1px solid #e8e8ea;border-radius:18px}
+.bizbox h3{margin:0 0 12px}.bizbox h3~h3{margin-top:28px}.bizrow{display:flex;gap:8px;align-items:center}#page .bizrow input{flex:1;margin:0}#page .bizrow .dark{margin:0}
+.biztags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.biztags button{padding:8px 12px;border-radius:10px;background:#f2f2f3}
+.bizbox img,.bizad img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;border-radius:12px}
+#bizads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px;margin-top:14px}
+.bizad{position:relative;padding:0;text-align:left}.bizad b{display:block;margin-top:6px}.bizad small{position:absolute;top:8px;left:8px;background:#fff;border-radius:6px;padding:2px 8px}
+.bizprice{font-size:28px;font-weight:700}</style>
+<script id="biz-js">{
+/* НАЛАШТУВАННЯ: ціна та посилання на сторінку оплати (monobank, LiqPay, WayForPay тощо) */
+const PRICE='299 ₴ на місяць', PAY_URL='';
+const ADMIN='mykhayloarch@gmail.com', page=document.getElementById('page');
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const pic=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'';
+const fb=window.firebase?.firestore&&firebase.apps.length?firebase:null, db=fb?.firestore();
+let shop={cats:[],adTitle:'',adImg:'',adUntil:0}, until=0;
+const me=()=>fb?.auth().currentUser;
+const state=window.ybiz={on:false,offer(){open_('Бізнес-профіль',`<p class="bizprice">${esc(PRICE)}</p><p>Власний банер магазину, свої категорії товарів і реклама на головній сторінці.</p>${PAY_URL?`<p><a class="dark" href="${esc(PAY_URL)}" target="_blank" rel="noopener">Оплатити</a></p><p>Після оплати надішліть нам свій код, і ми увімкнемо бізнес-профіль.</p>`:'<p>Оплату ще не підключено.</p>'}<p>Ваш код: <b>${esc(me()?.uid)}</b></p>`)}};
+
+const home=document.createElement('div');home.id='bizads';document.querySelector('.promo').after(home);
+let promos=[];
+const drawHome=()=>{home.innerHTML=promos.map((p,i)=>`<button type="button" class="bizad" data-ad="${i}"><img src="${p.adImg}" alt=""><small>Реклама</small><b>${esc(p.adTitle)}</b></button>`).join('')};
+home.onclick=async e=>{const b=e.target.closest('[data-ad]');if(!b)return;const p=promos[b.dataset.ad];let items=[];try{items=await window.yby(p.id)}catch(x){}
+open_(esc(p.adTitle),`<img src="${p.adImg}" alt="" style="width:100%;border-radius:12px">${items.map((a,i)=>`<button type="button" class="row" data-item="${i}"><span>${esc(a.t)}</span><b>${fmt(a.p)}</b></button>`).join('')||'<p>Продавець ще не додав товарів.</p>'}`);
+page.querySelectorAll('[data-item]').forEach(x=>x.onclick=()=>window.yadOpen?.(items[x.dataset.item]))};
+db?.collection('shops').where('adUntil','>',Date.now()).limit(6).onSnapshot(s=>{promos=s.docs.map(d=>({id:d.id,adTitle:String(d.data().adTitle||'').slice(0,60),adImg:pic(d.data().adImg)})).filter(p=>p.adImg);drawHome()},()=>{});
+
+const save=async patch=>{const next={...shop,...patch};await db.collection('shops').doc(me().uid).set(next);shop=next};
+const box=()=>{const h=page.querySelector(':scope>h2');let el=page.querySelector(':scope>.bizbox');
+if(h?.textContent!=='Мій кабінет'||!state.on){el?.remove();return}
+if(el)return;el=document.createElement('section');el.className='bizbox';page.append(el);render(el)};
+const render=(el,msg='')=>{const live=shop.adUntil>Date.now();el.innerHTML=`<h3>Мої категорії</h3><div class="bizrow"><input name="cat" maxlength="50" placeholder="Нова категорія" aria-label="Нова категорія"><button type="button" class="dark" data-b="add">Додати</button></div><div class="biztags">${shop.cats.map((c,i)=>`<button type="button" data-b="del" data-i="${i}" aria-label="Видалити ${esc(c)}">${esc(c)} ✕</button>`).join('')}</div>
+<h3>Реклама на головній</h3>${shop.adImg?`<img src="${pic(shop.adImg)}" alt="">`:''}<input name="adtitle" maxlength="60" placeholder="Текст реклами" aria-label="Текст реклами" value="${esc(shop.adTitle)}"><label>Зображення банера<input name="adfile" type="file" accept="image/*"></label><button type="button" class="dark" data-b="publish">Опублікувати</button> ${live?'<button type="button" class="mini" data-b="stop">Зняти з головної</button>':''}<p role="status">${esc(msg)}</p>`};
+const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const c=document.createElement('canvas');c.width=1200;c.height=400;const k=Math.max(1200/im.width,400/im.height);c.getContext('2d').drawImage(im,(1200-im.width*k)/2,(400-im.height*k)/2,im.width*k,im.height*k);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=no;im.src=u});
+page.addEventListener('click',async e=>{const b=e.target.closest('[data-b]');if(!b)return;const el=b.closest('.bizbox'),k=b.dataset.b;let msg='';
+try{if(k==='add'){const v=el.querySelector('[name=cat]').value.trim();if(v&&!shop.cats.includes(v))await save({cats:[...shop.cats,v]})}
+if(k==='del')await save({cats:shop.cats.filter((_,i)=>i!==+b.dataset.i)});
+if(k==='publish'){const t=el.querySelector('[name=adtitle]').value.trim(),f=el.querySelector('[name=adfile]').files[0],img=f?await shrink(f):shop.adImg;
+if(!t||!img){el.querySelector('[role=status]').textContent='Додайте текст і зображення.';return}
+await save({adTitle:t,adImg:img,adUntil:Math.min(until,Date.now()+30*864e5)});msg='Рекламу опубліковано.'}
+if(k==='stop'){await save({adUntil:0});msg='Рекламу знято.'}}catch(x){msg='Не вдалося зберегти. Перевірте інтернет і правила Firestore.'}
+render(el,msg)});
+/* свої категорії у формі нового оголошення */
+new MutationObserver(()=>{box();const d=page.querySelector('.myform datalist#cats');if(d&&state.on)shop.cats.forEach(c=>{if(![...d.options].some(o=>o.value===c))d.append(new Option('',c))})}).observe(page,{childList:true,subtree:true});
+
+fb?.auth().onAuthStateChanged(async u=>{state.on=false;until=0;shop={cats:[],adTitle:'',adImg:'',adUntil:0};if(!u)return;
+const admin=u.emailVerified&&u.email?.toLowerCase()===ADMIN;
+try{until=admin?Date.now()+365*864e5:Number((await db.collection('business').doc(u.uid).get()).data()?.until)||0}catch(x){}
+state.on=until>Date.now();
+if(state.on)try{const d=(await db.collection('shops').doc(u.uid).get()).data();if(d)shop={...shop,...d}}catch(x){}
+if(document.body.classList.contains('page')&&page.querySelector(':scope>h2')?.textContent==='Мій кабінет')document.querySelector('header .dark').click()});
+const wipe=window.ywipe;window.ywipe=async()=>{if(me())await db?.collection('shops').doc(me().uid).delete().catch(()=>{});await wipe?.()};
+}</script>
