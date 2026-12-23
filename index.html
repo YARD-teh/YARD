@@ -706,7 +706,7 @@ f.onclick=()=>{const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('
 c.onclick=e=>{e.stopPropagation();if(!e.target.closest('.fav'))show(a)};
 c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();e.stopPropagation();show(a)}};
 c.append(f,i,el('h3','',a.t),el('div','price',money(a.p)),el('div','','Нове оголошення'),b);return c}));
-if(q.value)q.dispatchEvent(new Event('input',{bubbles:true}))};
+if(q.value&&!document.body.classList.contains('page'))q.dispatchEvent(new Event('input',{bubbles:true}))};
 addEventListener('yads',render);addEventListener('storage',e=>{if(e.key==='ya')render()});render()}</script>
 <style>#grid .card.mine .noimg{display:grid;place-items:center;aspect-ratio:1;background:#f1f1f2;border-radius:8px;color:#777;font-size:13px}</style><style id="popular-show">body:not(.shop):not(.page) #popular{display:block!important;margin:40px 0 16px;font-size:20px}</style><style id="adv">.adv{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;max-width:860px;margin:12px auto;padding:20px;background:#fff;border:1px solid #e8e8ea;border-radius:22px;box-shadow:0 8px 30px rgba(0,0,0,.07);text-align:left;color:#161616}
 .adv .pic{position:relative;aspect-ratio:1.15;background:#f4f4f5;border-radius:18px;display:grid;place-items:center;overflow:hidden;color:#777}.adv .pic img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain}
@@ -928,18 +928,35 @@ addEventListener('click',guard,true);addEventListener('keydown',guard,true)}</sc
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script id="cloud-ads">{if(window.firebase?.firestore&&firebase.apps.length&&window.ymine){
-const db=firebase.firestore(),col=db.collection('ads'),M=window.ymine,ads=M.ads;let stop=null;
+const db=firebase.firestore(),col=db.collection('ads'),pics=db.collection('adPhotos'),M=window.ymine,ads=M.ads,q=document.getElementById('q'),grid=document.getElementById('grid');let stop=null,stopFeed=null,size=24,latest=[],hits=[],asked='',timer;
 const toast=t=>{let e=document.getElementById('ytoast');if(!e){e=document.createElement('div');e.id='ytoast';e.setAttribute('role','alert');e.style.cssText='position:fixed;left:50%;translate:-50%;bottom:70px;z-index:999;max-width:90vw;padding:12px 18px;border-radius:12px;background:#161616;color:#fff;font-size:14px';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,6000)};
 const str=(v,n)=>String(v??'').slice(0,n),photo=v=>typeof v==='string'&&v.length<900000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'';
-const clean=x=>{const a=x.data();return{id:x.id,uid:str(a.uid,128),seller:str(a.seller,80),t:str(a.t,80),p:Number(a.p)||0,d:str(a.d,5000),c:str(a.c,50),img:photo(a.img),off:!!a.off,ts:Number(a.ts)||0}};
-const newest=(a,b)=>b.ts-a.ts,changed=()=>{M.keep();M.draw()};
-window.yput=a=>{const u=firebase.auth().currentUser;if(!u||!a)return;a.id=a.id||col.doc().id;a.uid=u.uid;a.ts=a.ts||Date.now();
-col.doc(a.id).set({uid:u.uid,seller:str(u.displayName||'Продавець',80),t:str(a.t,80),p:Number(a.p)||0,d:str(a.d,5000),c:str(a.c,50),img:photo(a.img),off:!!a.off,ts:a.ts}).then(()=>{const m=ads.find(x=>x.id===a.id);if(m&&!m.synced){m.synced=true;M.keep()}}).catch(()=>toast('Оголошення не збережено в спільній базі, його бачите тільки ви.'))};
-window.ydel=a=>{if(a?.id&&firebase.auth().currentUser)col.doc(a.id).delete().catch(()=>toast('Не вдалося видалити оголошення зі спільної бази.'))};
-window.ywipe=async()=>{const u=firebase.auth().currentUser;if(!u)return;const q=await col.where('uid','==',u.uid).get();await Promise.all(q.docs.map(x=>x.ref.delete()))};
-col.where('off','==',false).onSnapshot(q=>{window.yfeed=q.docs.map(clean).sort((a,b)=>a.ts-b.ts);dispatchEvent(new Event('yads'))},()=>toast('Спільні оголошення зараз недоступні.'));
+const words=t=>String(t??'').toLowerCase().replace(/['’ʼ`]/g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const keys=t=>{const s=new Set();words(t).forEach(w=>{w=w.slice(0,15);for(let i=1;i<=w.length;i++)s.add(w.slice(0,i))});return[...s].slice(0,200)};
+const clean=x=>{const a=x.data(),th=photo(a.th);return{id:x.id,uid:str(a.uid,128),seller:str(a.seller,80),t:str(a.t,80),p:Number(a.p)||0,d:str(a.d,5000),c:str(a.c,50),img:photo(a.img)||th,th,off:!!a.off,ts:Number(a.ts)||0,old:a.pub===undefined}};
+const thumb=src=>new Promise(res=>{if(!src)return res('');const i=new Image();i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};i.onerror=()=>res('');i.src=src});
+const redraw=()=>{const m=new Map([...latest,...hits].map(a=>[a.id,a]));window.yfeed=[...m.values()].sort((a,b)=>a.ts-b.ts);dispatchEvent(new Event('yads'))};
+window.yput=async a=>{const u=firebase.auth().currentUser;if(!u||!a)return;a.id=a.id||col.doc().id;a.uid=u.uid;a.ts=a.ts||Date.now();
+try{const img=photo(a.img),full=img&&img!==a.th,th=full?await thumb(img):img,b=db.batch();
+b.set(col.doc(a.id),{uid:u.uid,seller:str(u.displayName||'Продавець',80),t:str(a.t,80),p:Number(a.p)||0,d:str(a.d,5000),c:str(a.c,50),th,off:!!a.off,ts:a.ts,pub:a.off?0:a.ts,k:keys(str(a.t,80)+' '+str(a.c,50))});
+if(full)b.set(pics.doc(a.id),{uid:u.uid,img});else if(!img)b.delete(pics.doc(a.id));
+await b.commit();const m=ads.find(x=>x.id===a.id);if(m){m.synced=true;m.th=th;M.keep()}asked='';search()}catch(e){toast('Оголошення не збережено в спільній базі, його бачите тільки ви.')}};
+const erase=id=>{const b=db.batch();b.delete(col.doc(id));b.delete(pics.doc(id));return b.commit()};
+window.ydel=a=>{if(a?.id&&firebase.auth().currentUser){hits=hits.filter(x=>x.id!==a.id);erase(a.id).catch(()=>toast('Не вдалося видалити оголошення зі спільної бази.'))}};
+window.ywipe=async()=>{const u=firebase.auth().currentUser;if(!u)return;const s=await col.where('uid','==',u.uid).get();await Promise.all(s.docs.map(x=>erase(x.id)))};
+const more=document.createElement('button');more.type='button';more.id='ymore';more.textContent='Показати ще';more.hidden=true;more.style.cssText='display:block;margin:16px auto;padding:12px 24px;border:1px solid #161616;border-radius:12px;background:#fff;color:#161616;font-weight:600;cursor:pointer';grid.after(more);
+const listen=()=>{stopFeed?.();stopFeed=col.where('pub','>',0).orderBy('pub','desc').limit(size).onSnapshot(s=>{latest=s.docs.map(clean);more.hidden=s.docs.length<size;redraw()},()=>toast('Спільні оголошення зараз недоступні.'))};
+more.onclick=e=>{e.stopPropagation();size+=24;listen()};listen();
+const match=(title,w)=>{const have=words(title);return w.every(x=>have.some(h=>h.startsWith(x)))};
+const filter=()=>{const w=words(q.value);more.style.display=w.length?'none':'block';if(!w.length)return;const cat=new Map((window.yfeed||[]).map(a=>[a.t,a.c]));grid.querySelectorAll('.card.mine').forEach(c=>{const t=c.querySelector('h3').textContent;c.hidden=!match(t+' '+(cat.get(t)||''),w)})};
+function search(){const w=words(q.value),key=w.join(' ');if(key===asked)return;asked=key;clearTimeout(timer);if(!key){hits=[];redraw();return}
+timer=setTimeout(async()=>{const main=[...w].sort((a,b)=>b.length-a.length)[0].slice(0,15);try{const s=await col.where('off','==',false).where('k','array-contains',main).limit(100).get();if(key!==asked)return;hits=s.docs.map(clean).filter(a=>match(a.t+' '+a.c,w));redraw();filter()}catch(e){asked='';toast('Пошук по спільній базі зараз недоступний.')}},350)}
+q.addEventListener('input',()=>{filter();search()});
+const open=window.yadOpen;window.yadOpen=a=>{open(a);if(!a.id)return;const shown=document.querySelector('#page>.adv .pic img');pics.doc(a.id).get().then(d=>{const img=d.exists&&photo(d.data().img);if(img&&shown?.isConnected)shown.src=img}).catch(()=>{})};
 firebase.auth().onAuthStateChanged(u=>{stop?.();stop=null;if(!u)return;let first=true;
-stop=col.where('uid','==',u.uid).onSnapshot(q=>{if(q.metadata.fromCache)return;const far=q.docs.map(clean),ids=new Set(far.map(a=>a.id));
+stop=col.where('uid','==',u.uid).onSnapshot(s=>{if(s.metadata.fromCache)return;const far=s.docs.map(clean).sort((a,b)=>a.ts-b.ts),ids=new Set(far.map(a=>a.id)),mine=new Map(ads.map(a=>[a.id,a]));
 const waiting=ads.filter(a=>!ids.has(a.id)&&(!a.uid||(a.uid===u.uid&&!a.synced)));
-const next=[...far.sort(newest).reverse().map(a=>({...a,synced:true})),...waiting];ads.length=0;ads.push(...next);
-if(first){first=false;waiting.forEach(window.yput)}changed()},()=>toast('Не вдалося завантажити ваші оголошення.'))})}}</script>
+const next=far.map(({old,...a})=>{const l=mine.get(a.id);if(l?.img&&l.img!==l.th)a.img=l.img;return{...a,synced:true}});next.push(...waiting);ads.length=0;ads.push(...next);
+if(first){first=false;waiting.forEach(window.yput);far.filter(a=>a.old).forEach(a=>window.yput(ads.find(x=>x.id===a.id)))}
+ads.filter(a=>a.th&&a.img===a.th).forEach(a=>pics.doc(a.id).get().then(d=>{const img=d.exists&&photo(d.data().img);if(img){a.img=img;M.keep();M.draw()}}).catch(()=>{}));
+M.keep();M.draw()},()=>toast('Не вдалося завантажити ваші оголошення.'))})}}</script>
