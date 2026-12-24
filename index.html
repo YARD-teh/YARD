@@ -792,9 +792,9 @@ addEventListener('yads',render);addEventListener('storage',e=>{if(e.key==='ya')r
 <script>{const page=document.getElementById('page'),h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),money=n=>(+n||0).toLocaleString('uk-UA')+' ₴';
 const seller=()=>{try{return JSON.parse(localStorage.getItem('yu'))||'Продавець'}catch(e){return'Продавець'}};
 const view=a=>{const n=String(a.uid?a.seller||'Продавець':seller());return '<div class="adv"><div class="pic">'+(a.img?'<img src="'+h(a.img)+'" alt="'+h(a.t)+'">':'Без фото')+'<button type="button" class="heart" aria-label="В обране" aria-pressed="false">♡</button></div><div><h3>'+h(a.t||'Назва товару')+'</h3><div class="sum">'+money(a.p)+'</div><small>Опубліковано '+new Date(a.ts||Date.now()).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'})+'</small><div class="acts"><button type="button" class="dark" data-adv="cart">У кошик</button><button type="button" data-adv="msg">Написати продавцю</button><button type="button" data-adv="tel">Показати телефон</button></div><p role="status"></p><div class="seller" data-su="'+h(a.uid||window.yme?.()||'')+'"><i>'+h(n.charAt(0).toUpperCase())+'</i><div><b>'+h(n)+'</b><span>Приватний продавець</span><span class="srate"><i aria-hidden="true">★★★★★</i> Ще немає відгуків</span></div></div></div><div class="about"><h4>Опис</h4><p>'+h(a.d||'Без опису')+'</p>'+(a.c?'<span class="tag">'+h(a.c)+'</span>':'')+'</div></div>'};
-window.yadOpen=a=>{open_('',view(a));const box=page.querySelector('.adv');box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();const say=x=>box.querySelector('[role=status]').textContent=x;
+window.yadOpen=a=>{open_('',view(a));const box=page.querySelector('.adv');const own=()=>!a.uid||a.uid===window.yme?.();if(own())box.querySelector('[data-adv=cart]')?.remove();box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();const say=x=>box.querySelector('[role=status]').textContent=x;
 if(t.matches('.heart')){const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);t.textContent=on?'♥':'♡'}
-else if(t.dataset.adv==='cart'){const name=h(a.t);let i=products.findIndex(p=>p[0]===name&&p[1]===+a.p);if(i<0)i=products.push([name,+a.p,'',0,0,a.img||''])-1;basket.push(i);window.ycount();say('Додано в кошик.')}
+else if(t.dataset.adv==='cart'){if(own()){t.remove();return say('Це ваше оголошення.')}const name=h(a.t);let i=products.findIndex(p=>p[0]===name&&p[1]===+a.p);if(i<0)i=products.push([name,+a.p,'',0,0,a.img||''])-1;basket.push(i);window.ycount();say('Додано в кошик.')}
 else if(t.dataset.adv==='tel')window.yphone?.(a,t,say);
 else window.ychat?window.ychat(a.uid||window.yme?.()||'',a.seller||'Продавець',a.t||'',say):say('Переписка ще завантажується.')})};
 const dlg=document.createElement('dialog');dlg.id='prevdlg';dlg.setAttribute('aria-label','Передогляд оголошення');document.body.append(dlg);
@@ -1530,7 +1530,8 @@ const T=[['Налаштування','Налаштування','<circle cx="12"
 ['Мої оголошення','Активні','<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>'],
 ['Архів','Архів','<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>']];
 const B=[['Реклама','Реклама','<path d="M3 10v4h4l10 5V5L7 10zM7 14l2 6h3l-2-5M20 9v6"/>']];
-let cur=T[3][0];
+let cur='';
+document.querySelector('header .dark')?.addEventListener('click',()=>{cur=''},true);
 const run=()=>{if(page.querySelector(':scope>h2')?.textContent!=='Мій кабінет')return;
 const who=page.querySelector('.cabwho'),out=page.querySelector('[data-go=logout]:not(.cabrow *)');
 if(who&&out){let row=who.querySelector('.cabrow');if(!row){row=document.createElement('div');row.className='cabrow';const sw=who.querySelector('.devsw');sw?sw.before(row):who.append(row);if(sw)row.append(sw)}
@@ -1543,7 +1544,7 @@ const root=page.querySelector(':scope>.cabcard')||page,heads=[...root.querySelec
 if(!heads.length)return;
 let nav=root.querySelector(':scope>.cabtabs');
 const biz=isBiz()?'1':'0';if(nav&&nav.dataset.biz!==biz){nav.remove();nav=null}
-if(biz==='0'&&B.some(t=>t[0]===cur))cur=T[3][0];page.dataset.biztab=B.some(t=>t[0]===cur)?cur:'';
+if(biz==='0'&&B.some(t=>t[0]===cur))cur='';page.dataset.biztab=B.some(t=>t[0]===cur)?cur:'';
 if(!nav){nav=document.createElement('nav');nav.className='cabtabs';nav.dataset.biz=biz;nav.innerHTML=(biz==='1'?T.concat(B):T).map(t=>`<button type="button" data-k="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg><span>${t[1]}</span></button>`).join('');
 nav.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();cur=cur===b.dataset.k?'':b.dataset.k;run()};heads[0].before(nav)}
 nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===cur)));
