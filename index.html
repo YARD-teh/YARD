@@ -1298,6 +1298,14 @@ const show=()=>{box.replaceChildren(...(region?[row('‹ '+full(region),()=>{reg
 btn.onclick=e=>{e.preventDefault();e.stopPropagation();box.hidden=!box.hidden;if(!box.hidden)show()};
 inp.addEventListener('change',name);inp.hidden=true;name();(inp.closest('label')||inp).after(btn,box)});
 new MutationObserver(add).observe(page,{childList:true,subtree:true});add()}</script>
+<style id="crow-css">html body #page .chats button.crow{gap:14px;padding:12px}
+.chats .crow .who{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;padding-right:12px;border-right:1px solid #e8e8ea}
+.chats .crow .who b{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+.chats .crow .who i{overflow:hidden}.chats .crow .who i img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.chats .crow .lpic{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#eee}.chats .crow .lpic img{width:100%;height:100%;object-fit:cover}
+.chats .crow .linfo{flex:1;min-width:0;display:grid;gap:2px;text-align:left}.chats .crow .linfo>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chats .crow .linfo strong{font-size:14px}.chats .crow .linfo strong:empty{display:none}
+@media(max-width:480px){.chats .crow .who{width:64px;padding-right:8px}.chats .crow .lpic{width:52px;height:52px}}</style>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
@@ -2198,7 +2206,16 @@ const tabs=()=>{const w=el('div','ctabs');for(const[k,text]of[['buy','Мої п�
 /* ті самі вкладки над відкритою перепискою */
 const topTabs=()=>{const box=page.querySelector('.talk');if(!box||!me())return;const w=tabs();w.classList.add('in-talk');w.querySelectorAll('button').forEach((b,i)=>b.onclick=e=>{e.stopPropagation();tab=i?'sell':'buy';window.ychatList()});const old=page.querySelector('.ctabs.in-talk');if(old)old.replaceWith(w);else box.before(w)};
 const paint=()=>{badge.textContent=me()?chats.filter(unread).length:0;if(me())page.querySelectorAll('.talk .kind').forEach(k=>k.textContent=isSale({ad:k.dataset.ad})?'Мої продажі':'Мої покупки');topTabs();const box=page.querySelector('.chats');if(!box||!me())return;
-const list=chats.filter(c=>isSale(c)===(tab==='sell'));box.replaceChildren(tabs(),...(list.length?list.map(c=>{const name=c.names?.[peer(c)]||'Користувач',b=el('button'),t=el('span');b.type='button';t.append(el('b','',name),el('small','',(c.ad?c.ad+' · ':'')+c.last));const av=el('i');b.append(av,t);const lab=t.querySelector('b');person(av,lab,peer(c),name,c.id,tab==='sell',c.photos||{});if(unread(c))b.append(el('em'));b.onclick=e=>{e.stopPropagation();talk(peer(c),lab.textContent,c.ad||'',c.id)};return b}):[el('p','',failed||(tab==='sell'?'Повідомлень про ваші продажі поки немає.':'Повідомлень про ваші покупки поки немає.'))]))};
+const list=chats.filter(c=>isSale(c)===(tab==='sell'));box.replaceChildren(tabs(),...(list.length?list.map(c=>{const name=c.names?.[peer(c)]||'Користувач',b=el('button'),who=el('div','who'),av=el('i'),lab=el('b','',name),pic=el('div','lpic'),info=el('div','linfo'),price=el('strong');b.type='button';b.className='crow';
+who.append(av,lab);info.append(el('b','',c.ad||'Без оголошення'),price,el('small','',String(c.last||'').startsWith('yfile|')?'📎 Файл':c.last));b.append(who,pic,info);
+person(av,lab,peer(c),name,c.id,tab==='sell',c.photos||{});if(unread(c))b.append(el('em'));lot(tab==='sell'?me().uid:peer(c),c.ad,pic,price,tab==='sell');
+b.onclick=e=>{e.stopPropagation();talk(peer(c),lab.textContent,c.ad||'',c.id)};return b}):[el('p','',failed||(tab==='sell'?'Повідомлень про ваші продажі поки немає.':'Повідомлень про ваші покупки поки немає.'))]))};
+/* фото й ціна оголошення для рядка чату */
+const lots=new Map,ofUser=uid=>{let c=lots.get(uid);if(!c||Date.now()-c.t>60000){c={t:Date.now(),p:Promise.resolve().then(()=>window.yby?.(uid)).then(x=>x||[]).catch(()=>{lots.delete(uid);return[]})};lots.set(uid,c)}return c.p};
+const lot=async(uid,ad,pic,price,own)=>{const t=String(ad||'').trim();if(!t)return;const same=x=>String(x.t||'').trim().slice(0,120)===t;
+const a=(own&&window.ymine?.ads.find(same))||(await ofUser(uid)).find(same);if(!a)return;if(a.p)price.textContent=Number(a.p).toLocaleString('uk-UA')+' ₴';
+const show=src=>{if(!src)return false;const i=new Image;i.alt='';i.src=src;pic.replaceChildren(i);return true};
+if(!show(a.th||a.img)&&a.id)try{const v=(await db().collection('adPhotos').doc(a.id).get()).data()?.img;if(okSrc(v))show(v)}catch(e){}};
 const close=()=>{stops.forEach(f=>f());stops=[]};
 new MutationObserver(()=>{if(stops.length&&!page.querySelector('.talk'))close()}).observe(page,{childList:true});
 window.ychatList=()=>{close();open_('Чат','<div class="chats"></div>');if(me())loadMine();paint()};
