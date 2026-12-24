@@ -1061,13 +1061,81 @@ const load=async()=>{try{const list=(await db.collection('reviews').where('selle
 const w=({one:'відгук',few:'відгуки'})[new Intl.PluralRules('uk').select(n)]||'відгуків';
 line.innerHTML='<span aria-hidden="true">'+stars(avg)+'</span> '+(n?avg.toFixed(1)+' ('+n+' '+w+')':'Ще немає відгуків');
 const mine=list.find(r=>r.from===me()?.uid)?.stars||0;row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.star<=mine))}catch(e){line.textContent='Рейтинг тимчасово недоступний';row.remove()}};
-if(me()?.uid!==uid){card.after(row);row.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button'),u=me();if(!b)return;if(!u)return say('Увійдіть, щоб оцінити продавця.');
+if(me()?.uid!==uid){const hint=document.createElement('div');hint.className='rate';hint.textContent='Оцінити продавця можна після підтвердженої покупки (кнопка «Купити товар» у чаті).';card.after(hint);
+if(me())db.collection('deals').doc(uid+'_'+me().uid).get().then(d=>{if(d.data()?.status==='confirmed')hint.replaceWith(row)}).catch(()=>{});
+row.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button'),u=me();if(!b)return;if(!u)return say('Увійдіть, щоб оцінити продавця.');
 try{await db.collection('reviews').doc(uid+'_'+u.uid).set({seller:uid,from:u.uid,stars:+b.dataset.star,ts:Date.now()});await load();say('Дякуємо, оцінку збережено.')}catch(x){say('Не вдалося зберегти оцінку.')}}}
 load()};
 const open=window.yadOpen;window.yadOpen=a=>{open(a);const box=page.querySelector(':scope>.adv');if(!box)return;
 const small=box.querySelector('.sum')?.parentNode.querySelector(':scope>small');if(small)small.textContent=a.ts?'Опубліковано '+date(a.ts,{day:'numeric',month:'long',year:'numeric'}):'Дата публікації невідома';
 trust(box,a)};
 }</script>
+
+<script id="sound-js">{let ctx=null,stop=null;
+/* браузер дозволяє звук лише після першої дії на сторінці */
+const unlock=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=ctx||new A();if(ctx.state!=='running')ctx.resume()};
+addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
+/* дві тихі ноти: мі → ля */
+const chime=()=>{if(!ctx||ctx.state!=='running')return;[[659.25,0],[880,.11]].forEach(([f,d])=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.5)})};
+try{firebase.auth().onAuthStateChanged(u=>{stop?.();stop=null;if(!u)return;const last=new Map;let ready=false;
+stop=firebase.firestore().collection('chats').where('users','array-contains',u.uid).onSnapshot(q=>{let ring=false;
+q.docChanges().forEach(c=>{const x=c.doc.data(),id=c.doc.id;if(c.type==='removed')return;if(ready&&x.from!==u.uid&&x.ts>(last.get(id)||0))ring=true;last.set(id,Math.max(x.ts||0,last.get(id)||0))});
+ready=true;if(ring)chime()},e=>console.warn('sound',e))})}catch(e){}}
+</script>
+
+<style id="prate-css">.prate{display:block;margin-top:4px;font-size:14px;color:#555}.prate .pstars{display:inline-block;letter-spacing:2px;background:linear-gradient(90deg,#f5a400 var(--r),#d9d9de var(--r));-webkit-background-clip:text;background-clip:text;color:transparent}</style>
+<script id="prate-js">{const page=document.getElementById('page'),cache=new Map;let vendor='';
+const me=()=>{try{return firebase.auth().currentUser?.uid||''}catch(e){return''}};
+document.addEventListener('click',e=>{const s=e.target.closest?.('.adv .seller');if(s)vendor=s.dataset.uid||s.dataset.su||''},true);
+document.addEventListener('keydown',e=>{const s=e.target.closest?.('.adv .seller');if(s&&e.key==='Enter')vendor=s.dataset.uid||s.dataset.su||''},true);
+const get=uid=>{const c=cache.get(uid);if(c&&Date.now()-c.at<15000)return c.p;const p=firebase.firestore().collection('reviews').where('seller','==',uid).get().then(q=>q.docs.map(d=>d.data().stars));cache.set(uid,{at:Date.now(),p});p.catch(()=>cache.delete(uid));return p};
+const put=(host,uid,after)=>{if(!host||!uid||host.querySelector('.prate')||!window.firebase?.firestore||!firebase.apps.length)return;
+const n=document.createElement('span');n.className='prate';after?after.after(n):host.append(n);
+get(uid).then(l=>{const k=l.length,a=k?l.reduce((s,x)=>s+x,0)/k:0,w=({one:'відгук',few:'відгуки'})[new Intl.PluralRules('uk').select(k)]||'відгуків';
+n.innerHTML='<span class="pstars" style="--r:'+a*20+'%" aria-hidden="true">★★★★★</span> '+(k?a.toFixed(1)+' · '+k+' '+w:'Ще немає відгуків')}).catch(()=>{n.textContent='Рейтинг тимчасово недоступний'})};
+const paint=()=>{
+put(page.querySelector('.vend .top h3')?.parentNode,vendor);
+put(page.querySelector('.cabwho'),me());
+/* на сторінці магазину замість демо-рейтингу */
+const old=page.querySelector('.sh .sh-name .sh-rate');if(old){old.style.display='none';put(old.parentNode,me(),old)}};
+new MutationObserver(paint).observe(page,{childList:true,subtree:true});
+try{firebase.auth().onAuthStateChanged(paint)}catch(e){}}
+</script>
+
+<style id="deal-css">.deal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:12px;background:#fff;border:1px solid #e8e8ea;border-radius:16px;font-size:14px}.deal[hidden]{display:none}.deal small{flex-basis:100%}
+html body #page .deal button.act{all:unset;cursor:pointer;padding:10px 16px;border-radius:12px;background:#161616;color:#fff;font-weight:600}
+html body #page .deal button.star{all:unset;cursor:pointer;font-size:26px;padding:0 3px;color:#d4d4d9}html body #page .deal button.star.on{color:#f5a400}
+html body #page .deal button:focus-visible{outline:2px solid #f5a400}</style>
+<script id="deal-js">{const fs=()=>firebase.firestore();
+window.ydeal=(box,peer,ad)=>{let u=null;try{u=firebase.auth().currentUser}catch(e){}if(!u||!box)return;
+const bar=document.createElement('div');bar.className='deal';bar.setAttribute('aria-live','polite');box.querySelector('.msgs').before(bar);
+const bought=fs().collection('deals').doc(peer+'_'+u.uid),sold=fs().collection('deals').doc(u.uid+'_'+peer),chatId=[u.uid,peer].sort().join('_');
+let buy,sale,sells=false,note='',busy=false,offs=[];
+const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;if(tag==='button')n.type='button';return n};
+/* повідомлення в чат, щоб друга сторона отримала значок і звук */
+const tell=async text=>{const ref=fs().collection('chats').doc(chatId),ts=Date.now(),name=String(box.closest('#page,#db')?.querySelector('.peer b')?.textContent||'Користувач').slice(0,80);
+await ref.set({users:[u.uid,peer].sort(),names:{[u.uid]:(u.displayName||'Користувач').slice(0,80),[peer]:name},ad:String(ad||'').slice(0,120),last:text.slice(0,200),from:u.uid,ts},{merge:true});
+await ref.collection('messages').add({from:u.uid,text,ts})};
+const run=async fn=>{if(busy)return;busy=true;note='';draw();try{await fn()}catch(e){note='Не вдалося. Перевірте інтернет і правила Firestore.'}busy=false;draw()};
+const button=(text,fn,cls)=>{const b=el('button',text,cls||'act');b.disabled=busy;b.onclick=e=>{e.stopPropagation();run(fn)};return b};
+const rate=async()=>{const ref=fs().collection('reviews').doc(peer+'_'+u.uid),old=(await ref.get().catch(()=>null))?.data()?.stars||0;
+const row=el('div','','dstars');for(let i=1;i<=5;i++){const b=button('★',async()=>{await ref.set({seller:peer,from:u.uid,stars:i,ts:Date.now()});note='Дякуємо, оцінку збережено.'},'star'+(i<=old?' on':''));b.setAttribute('aria-label','Оцінити на '+i+' з 5');row.append(b)}return row};
+let turn=0;
+const draw=async()=>{const t=++turn,out=[];
+if(sale?.status==='requested')out.push(el('span','Покупець хоче купити'+(sale.ad?' «'+sale.ad+'»':'')),button('Підтвердити продаж',async()=>{await sold.update({status:'confirmed'});await tell('✅ Продаж підтверджено. Тепер ви можете оцінити продавця.')}));
+else if(sale?.status==='confirmed')out.push(el('span','Ви підтвердили продаж.'));
+if(buy?.status==='requested')out.push(el('span','Чекаємо, поки продавець підтвердить продаж.'));
+else if(buy?.status==='confirmed')out.push(el('span','Покупку підтверджено. Оцініть продавця:'),await rate());
+else if(buy===null&&sells&&!sale)out.push(button('Купити товар',async()=>{await tell('🛒 Хочу купити'+(ad?': '+ad:' товар'));await bought.set({seller:peer,buyer:u.uid,ad:String(ad||'').slice(0,120),status:'requested',ts:Date.now()})}));
+if(note)out.push(el('small',note));
+if(t===turn){bar.replaceChildren(...out);bar.hidden=!out.length}};
+const stop=()=>offs.forEach(f=>f());
+const watch=(ref,set)=>offs.push(ref.onSnapshot(d=>{if(!bar.isConnected)return stop();set(d.exists?d.data():null);draw()},()=>{note='Покупки тимчасово недоступні.';draw()}));
+watch(bought,x=>buy=x);watch(sold,x=>sale=x);
+const own=!!ad&&!!window.ymine?.ads.some(a=>a.t===ad&&(!a.uid||a.uid===u.uid));
+if(!own)fs().collection('ads').where('off','==',false).where('uid','==',peer).limit(1).get().then(q=>{sells=q.docs.length>0;draw()}).catch(()=>{});
+draw()}}
+</script>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
@@ -1977,7 +2045,7 @@ if(kind==='img')show();else{const b=el('button','',(kind==='video'?'▶ ':'📎 
 const talk=(to,name,ad)=>{close();const peerName=name;const u=me(),id=[u.uid,to].sort().join('_'),ref=db().collection('chats').doc(id);
 open_(name,'<div class="talk"><div class="msgs" aria-live="polite"></div><div class="send"><label class="clip" title="Прикріпити фото, відео чи файл"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg><input type="file" aria-label="Прикріпити фото, відео чи файл"></label><input class="txt" maxlength="1000" placeholder="Повідомлення" aria-label="Повідомлення"><button type="button">Надіслати</button></div><p role="status"></p></div>');
 const box=page.querySelector('.talk'),list=box.querySelector('.msgs'),input=box.querySelector('.txt'),btn=box.querySelector('.send button'),say=x=>box.querySelector('[role=status]').textContent=x;
-face(box,to,name,id);
+face(box,to,name,id);window.ydeal?.(box,to,ad);
 let listening=false;
 const listen=()=>{if(listening)return;listening=true;stops.push(ref.collection('messages').orderBy('ts','desc').limit(100).onSnapshot(q=>{if(!box.isConnected)return close();const m=q.docs.map(d=>d.data()).reverse();list.replaceChildren(...m.map(x=>bubble(ref,x.from===u.uid?'me':'',String(x.text))));list.scrollTop=list.scrollHeight;if(m.length){mark(id,m[m.length-1].ts);paint()}},e=>{listening=false;say(why(e))}))};
 stops.push(ref.onSnapshot(d=>{if(d.exists&&!d.metadata.hasPendingWrites)listen()},e=>say(why(e))));
