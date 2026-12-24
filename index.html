@@ -824,7 +824,7 @@ html body header>button.addad{flex:none;height:44px;padding:0 16px;border:1px so
 @media(max-width:900px){html body header .hs{flex-wrap:wrap}html body header .hs>button.go{flex:1 1 100%;width:100%}html body header>button.addad{order:10;flex:1 1 100%}}</style>
 <script id="hdr-actions-js">{const hs=document.querySelector('header .hs'),go=hs.querySelector('.go');go.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';go.setAttribute('aria-label','Пошук');go.title='Пошук';
 const b=document.createElement('button');b.type='button';b.className='addad';b.textContent='+ Додати оголошення';hs.after(b);
-b.onclick=e=>{e.stopPropagation();document.querySelector('header .dark').click();let n=0;const t=setInterval(()=>{const k=document.querySelector('#page [data-my=new]'),f=document.querySelector('#page .myform');if(f||k){clearInterval(t);if(!f)k.click();setTimeout(()=>document.querySelector('#page .myform')?.scrollIntoView({behavior:'smooth',block:'center'}),100)}else if(++n>15)clearInterval(t)},100)}}</script><style id="card-layout">
+b.onclick=e=>{e.stopPropagation();document.querySelector('header .dark').click();let n=0;const t=setInterval(()=>{const k=document.querySelector('#page [data-my=new]'),f=document.querySelector('#page .myform');if(f||k){clearInterval(t);const tab=document.querySelector('#page .cabtabs [data-k="Мої оголошення"]');if(tab&&tab.getAttribute('aria-pressed')!=='true')tab.click();if(!f)k.click();setTimeout(()=>document.querySelector('#page .myform')?.scrollIntoView({behavior:'smooth',block:'center'}),100)}else if(++n>15)clearInterval(t)},100)}}</script><style id="card-layout">
 html body #page .row.row.row[data-y]{position:relative;padding:0!important;overflow:hidden;gap:6px 16px;grid-template-columns:128px minmax(0,1fr) auto;min-height:120px;align-items:stretch}
 html body #page .row.row.row[data-y] .ri,html body #page .row.row.row[data-y]:hover .ri,html body #page .row.row.row[data-y]:focus-visible .ri{width:128px;height:100%;min-height:120px;border-radius:24px!important;object-fit:cover;background:none!important;align-self:stretch}
 html body #page .row.row.row[data-y]>span{margin:12px 0 0}
@@ -1563,8 +1563,8 @@ html body #page [data-sh=edit]{padding:10px}
 </style>
 <script>(()=>{const page=document.getElementById('page');if(!page)return;
 const T=[['Налаштування','Налаштування','<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/>'],
-['Мої замовлення','Замовлення','<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>'],
-['Мої покупки','Покупки','<path d="M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4"/>'],
+['Мої замовлення','Мої продажі','<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>'],
+['Мої покупки','Мої покупки','<path d="M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4"/>'],
 ['Мої оголошення','Активні','<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>'],
 ['Архів','Архів','<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>']];
 const B=[['Реклама','Реклама','<path d="M3 10v4h4l10 5V5L7 10zM7 14l2 6h3l-2-5M20 9v6"/>']];
@@ -2073,7 +2073,7 @@ let tab='buy',mine=new Set,mineFor='';
 const isSale=c=>!!c.ad&&(mine.has(c.ad)||!!window.ymine?.ads.some(a=>String(a.t).slice(0,120)===c.ad&&(!a.uid||a.uid===me().uid)));
 const loadMine=()=>{const u=me().uid;if(mineFor===u)return;mineFor=u;mine=new Set;db().collection('ads').where('uid','==',u).get().then(q=>{q.docs.forEach(d=>mine.add(String(d.data().t).slice(0,120)));paint()}).catch(()=>{mineFor=''})};
 const tabs=()=>{const w=el('div','ctabs');for(const[k,text]of[['buy','Мої покупки'],['sell','Мої продажі']]){const n=chats.filter(c=>isSale(c)===(k==='sell')&&unread(c)).length,b=el('button','',text+(n?' ('+n+')':''));b.type='button';b.setAttribute('aria-pressed',tab===k);b.onclick=e=>{e.stopPropagation();tab=k;paint()};w.append(b)}return w};
-const paint=()=>{badge.textContent=me()?chats.filter(unread).length:0;const box=page.querySelector('.chats');if(!box||!me())return;
+const paint=()=>{badge.textContent=me()?chats.filter(unread).length:0;if(me())page.querySelectorAll('.talk .kind').forEach(k=>k.textContent=isSale({ad:k.dataset.ad})?'Мої продажі':'Мої покупки');const box=page.querySelector('.chats');if(!box||!me())return;
 const list=chats.filter(c=>isSale(c)===(tab==='sell'));box.replaceChildren(tabs(),...(list.length?list.map(c=>{const name=c.names?.[peer(c)]||'Користувач',b=el('button'),t=el('span');b.type='button';t.append(el('b','',name),el('small','',(c.ad?c.ad+' · ':'')+c.last));b.append(el('i','',name[0].toUpperCase()),t);let cur=name;window.ypname(peer(c)).then(n=>{if(!n)return;cur=n;t.querySelector('b').textContent=n;const i=b.querySelector(':scope>i');if(i&&!i.querySelector('img'))i.textContent=n.charAt(0).toUpperCase()});if(unread(c))b.append(el('em'));b.onclick=e=>{e.stopPropagation();talk(peer(c),cur,c.ad||'',c.id)};return b}):[el('p','',failed||(tab==='sell'?'Повідомлень про ваші продажі поки немає.':'Повідомлень про ваші покупки поки немає.'))]))};
 const close=()=>{stops.forEach(f=>f());stops=[]};
 window.ychatList=()=>{close();open_('Чат','<div class="chats"></div>');if(me())loadMine();paint()};
@@ -2081,7 +2081,7 @@ const cache=new Map;
 const full=document.createElement('dialog');full.className='full';full.append(new Image,el('button','','✕'));full.lastChild.type='button';full.lastChild.setAttribute('aria-label','Закрити');full.onclick=e=>{e.stopPropagation();full.close()};document.body.append(full);
 const face=(box,to,name,id)=>{const head=el('div','peer'),ava=el('i','',String(name).charAt(0).toUpperCase());head.append(ava,el('b','',name));box.prepend(head);window.ypname(to).then(n=>{if(!n)return;head.querySelector('b').textContent=n;if(!ava.querySelector('img'))ava.textContent=n.charAt(0).toUpperCase()});
 const show=src=>{if(!/^(https:\/\/[\w.-]+\.googleusercontent\.com\/|data:image\/(jpeg|png|webp);base64,)/.test(src||''))return false;const i=new Image;i.referrerPolicy='no-referrer';i.alt='';i.onload=()=>ava.replaceChildren(i);i.src=src;return true};
-db().collection('chats').doc(id).get().then(d=>{if(!show(d.data()?.photos?.[to]))return db().collection('shops').doc(to).get().then(x=>show(x.data()?.ava))}).catch(()=>{})};
+db().collection('shops').doc(to).get().then(x=>show(x.data()?.ava),()=>false).then(ok=>ok||db().collection('chats').doc(id).get().then(d=>show(d.data()?.photos?.[to]))).catch(()=>{})};
 const loadFile=(ref,fid,n,type)=>{const key=ref.path+'/'+fid;if(!cache.has(key)){const p=Promise.all(Array.from({length:n},(_,i)=>ref.collection('files').doc(fid+'_'+i).get())).then(l=>{const b=atob(l.map(x=>x.data().d).join(''));return URL.createObjectURL(new Blob([Uint8Array.from(b,c=>c.charCodeAt(0))],{type}))});p.catch(()=>cache.delete(key));cache.set(key,p)}return cache.get(key)};
 const bubble=(ref,cls,text)=>{const m=text.match(/^yfile\|(img|video|file)\|([\w.+\/-]{0,100})\|([^|]*)\|([\w-]{1,40})\|([1-9]|1\d)$/);if(!m)return el('p',cls,text);const[,kind,mime,enc,fid,n]=m,p=el('p',(cls+' att').trim());let name='файл';try{name=decodeURIComponent(enc)}catch(e){}
 const type=kind==='img'&&/^image\/(jpeg|png|gif|webp)$/.test(mime)?mime:kind==='video'&&/^video\/(mp4|webm|quicktime|ogg)$/.test(mime)?mime:'application/octet-stream';
@@ -2091,7 +2091,7 @@ const chatKey=(to,ad)=>{const pair=[me().uid,to].sort().join('_'),t=String(ad||'
 const talk=(to,name,ad,cid)=>{close();const peerName=name;const u=me(),id=cid||chatKey(to,ad),ref=db().collection('chats').doc(id);
 open_(name,'<div class="talk"><div class="msgs" aria-live="polite"></div><div class="send"><label class="clip" title="Прикріпити фото, відео чи файл"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg><input type="file" aria-label="Прикріпити фото, відео чи файл"></label><input class="txt" maxlength="1000" placeholder="Повідомлення" aria-label="Повідомлення"><button type="button">Надіслати</button></div><p role="status"></p></div>');
 const box=page.querySelector('.talk'),list=box.querySelector('.msgs'),input=box.querySelector('.txt'),btn=box.querySelector('.send button'),say=x=>box.querySelector('[role=status]').textContent=x;
-face(box,to,name,id);box.dataset.chat=id;window.ydeal?.(box,to,ad);
+face(box,to,name,id);box.dataset.chat=id;const kind=el('span','kind');kind.dataset.ad=String(ad).slice(0,120);box.prepend(kind);loadMine();paint();window.ydeal?.(box,to,ad);
 let listening=false;
 const listen=()=>{if(listening)return;listening=true;stops.push(ref.collection('messages').orderBy('ts','desc').limit(100).onSnapshot(q=>{if(!box.isConnected)return close();const m=q.docs.map(d=>d.data()).reverse();list.replaceChildren(...m.map(x=>bubble(ref,x.from===u.uid?'me':'',String(x.text))));list.scrollTop=list.scrollHeight;if(m.length){mark(id,m[m.length-1].ts);paint()}},e=>{listening=false;say(why(e))}))};
 stops.push(ref.onSnapshot(d=>{if(d.exists&&!d.metadata.hasPendingWrites)listen()},e=>say(why(e))));
@@ -2112,6 +2112,7 @@ window.ychat=(to,name,ad,note)=>{const u=me();if(!u)return note?.('Увійді�
 try{firebase.auth().onAuthStateChanged(u=>{stopList?.();stopList=null;close();chats=[];failed='';paint();if(!u)return;
 stopList=db().collection('chats').where('users','array-contains',u.uid).onSnapshot(q=>{chats=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.ts-a.ts);paint()},e=>{failed=why(e);paint()})})}catch(e){}}</script>
 
+<style>#page .talk .kind{display:block;width:fit-content;justify-self:start;align-self:flex-start;margin:0 0 10px;padding:7px 14px;border-radius:10px;background:#161616;color:#fff;font-size:13px;font-weight:600}</style>
 <style id="tel-css">#page .adv .acts{flex-wrap:wrap}#page .adv .acts>*{flex:1 1 140px}#page .adv .acts .tel{padding:12px;border:1px solid #161616;border-radius:12px;color:#161616;font-weight:600;text-align:center;text-decoration:none}</style>
 <script id="tel-js">{const col=()=>window.firebase?.firestore?.().collection('adPhones'),user=()=>{try{const u=firebase.auth().currentUser;return u&&!u.isAnonymous?u:null}catch(e){return null}};
 const mine=()=>{try{return String(JSON.parse(localStorage.getItem('yard-cab'))?.phone||'').trim()}catch(e){return''}};
