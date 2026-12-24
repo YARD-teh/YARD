@@ -824,7 +824,7 @@ html body header>button.addad{flex:none;height:44px;padding:0 16px;border:1px so
 @media(max-width:900px){html body header .hs{flex-wrap:wrap}html body header .hs>button.go{flex:1 1 100%;width:100%}html body header>button.addad{order:10;flex:1 1 100%}}</style>
 <script id="hdr-actions-js">{const hs=document.querySelector('header .hs'),go=hs.querySelector('.go');go.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';go.setAttribute('aria-label','Пошук');go.title='Пошук';
 const b=document.createElement('button');b.type='button';b.className='addad';b.textContent='+ Додати оголошення';hs.after(b);
-b.onclick=e=>{e.stopPropagation();document.querySelector('header .dark').click();let n=0;const t=setInterval(()=>{const k=document.querySelector('#page [data-my=new]'),f=document.querySelector('#page .myform');if(f||k){clearInterval(t);const tab=document.querySelector('#page .cabtabs [data-k="Мої оголошення"]');if(tab&&tab.getAttribute('aria-pressed')!=='true')tab.click();if(!f)k.click();setTimeout(()=>document.querySelector('#page .myform')?.scrollIntoView({behavior:'smooth',block:'center'}),100)}else if(++n>15)clearInterval(t)},100)}}</script><style id="card-layout">
+b.onclick=e=>{e.stopPropagation();document.querySelector('header .dark').click();let n=0;const t=setInterval(()=>{const k=document.querySelector('#page [data-my=new]'),f=document.querySelector('#page .myform');if(f||k){clearInterval(t);const tab=document.querySelector('#page .cabtabs [data-k="Мої оголошення"]');if(tab&&tab.getAttribute('aria-pressed')!=='true')tab.click();if(!f)k.click();window.yaddOnly?.();setTimeout(()=>scrollTo(0,0),100)}else if(++n>15)clearInterval(t)},100)}}</script><style id="card-layout">
 html body #page .row.row.row[data-y]{position:relative;padding:0!important;overflow:hidden;gap:6px 16px;grid-template-columns:128px minmax(0,1fr) auto;min-height:120px;align-items:stretch}
 html body #page .row.row.row[data-y] .ri,html body #page .row.row.row[data-y]:hover .ri,html body #page .row.row.row[data-y]:focus-visible .ri{width:128px;height:100%;min-height:120px;border-radius:24px!important;object-fit:cover;background:none!important;align-self:stretch}
 html body #page .row.row.row[data-y]>span{margin:12px 0 0}
@@ -2113,6 +2113,12 @@ try{firebase.auth().onAuthStateChanged(u=>{stopList?.();stopList=null;close();ch
 stopList=db().collection('chats').where('users','array-contains',u.uid).onSnapshot(q=>{chats=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.ts-a.ts);paint()},e=>{failed=why(e);paint()})})}catch(e){}}</script>
 
 <style>#page .talk .kind{display:block;width:fit-content;justify-self:start;align-self:flex-start;margin:0 0 10px;padding:7px 14px;border-radius:10px;background:#161616;color:#fff;font-size:13px;font-weight:600}</style>
+<style>#page[data-addonly] :not(:has(.myform)):not(.myform):not(.myform *){display:none!important}#page[data-addonly]::before{content:"Нове оголошення";display:block;margin:8px 0 16px;font-size:28px;font-weight:700}</style>
+<script>{const page=document.getElementById('page');
+const off=()=>delete page.dataset.addonly;
+window.yaddOnly=()=>{if(page.querySelector('.myform')){page.dataset.addonly='1';scrollTo(0,0)}};
+new MutationObserver(()=>{if(page.dataset.addonly&&!page.querySelector('.myform'))off()}).observe(page,{childList:true,subtree:true});
+addEventListener('click',e=>{if(page.dataset.addonly&&e.target.closest?.('#page [data-my=cancel]'))setTimeout(()=>{off();document.querySelector('.logo')?.click()})},true)}</script>
 <style id="tel-css">#page .adv .acts{flex-wrap:wrap}#page .adv .acts>*{flex:1 1 140px}#page .adv .acts .tel{padding:12px;border:1px solid #161616;border-radius:12px;color:#161616;font-weight:600;text-align:center;text-decoration:none}</style>
 <script id="tel-js">{const col=()=>window.firebase?.firestore?.().collection('adPhones'),user=()=>{try{const u=firebase.auth().currentUser;return u&&!u.isAnonymous?u:null}catch(e){return null}};
 const mine=()=>{try{return String(JSON.parse(localStorage.getItem('yard-cab'))?.phone||'').trim()}catch(e){return''}};
