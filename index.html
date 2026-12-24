@@ -1105,32 +1105,58 @@ try{firebase.auth().onAuthStateChanged(paint)}catch(e){}}
 html body #page .deal button.act{all:unset;cursor:pointer;padding:10px 16px;border-radius:12px;background:#161616;color:#fff;font-weight:600}
 html body #page .deal button.star{all:unset;cursor:pointer;font-size:26px;padding:0 3px;color:#d4d4d9}html body #page .deal button.star.on{color:#f5a400}
 html body #page .deal button:focus-visible{outline:2px solid #f5a400}</style>
-<script id="deal-js">{const fs=()=>firebase.firestore();
+<script id="deal-js">{const fs=()=>firebase.firestore(),KEY='yard-cab',TAG='📦 Замовлення YARD #';
+const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;if(tag==='button')n.type='button';return n};
+const FIELDS=[['name','Отримувач'],['phone','Телефон'],['city','Місто'],['ship','Доставка'],['street','Відділення / адреса'],['pay','Оплата']];
+const SHIP=['Нова пошта','Укрпошта','Кур’єр','Самовивіз'],PAY=['При отриманні','Карткою онлайн','Apple Pay / Google Pay'];
+const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const pack=d=>Object.fromEntries(FIELDS.map(([k])=>[k,String(d[k]||'').trim().slice(0,200)]));
+const full=o=>FIELDS.every(([k])=>o[k]||(k==='street'&&o.ship==='Самовивіз'));
 window.ydeal=(box,peer,ad)=>{let u=null;try{u=firebase.auth().currentUser}catch(e){}if(!u||!box)return;
-const bar=document.createElement('div');bar.className='deal';bar.setAttribute('aria-live','polite');box.querySelector('.msgs').before(bar);
-const bought=fs().collection('deals').doc(peer+'_'+u.uid),sold=fs().collection('deals').doc(u.uid+'_'+peer),chatId=box.dataset.chat||[u.uid,peer].sort().join('_');
-let buy,sale,sells=false,note='',busy=false,offs=[];
-const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;if(tag==='button')n.type='button';return n};
+const bar=el('div','','deal'),msgs=box.querySelector('.msgs');bar.setAttribute('aria-live','polite');msgs.before(bar);
+const bought=fs().collection('deals').doc(peer+'_'+u.uid),sold=fs().collection('deals').doc(u.uid+'_'+peer),chatId=box.dataset.chat||[u.uid,peer].sort().join('_'),title=String(ad||'').slice(0,120);
+let buy,sale,rawBuy,sells=false,note='',busy=false,form=false,offs=[];
 /* повідомлення в чат, щоб друга сторона отримала значок і звук */
-const tell=async text=>{const ref=fs().collection('chats').doc(chatId),ts=Date.now(),name=String(box.closest('#page,#db')?.querySelector('.peer b')?.textContent||'Користувач').slice(0,80);
-await ref.set({users:[u.uid,peer].sort(),names:{[u.uid]:(u.displayName||'Користувач').slice(0,80),[peer]:name},ad:String(ad||'').slice(0,120),last:text.slice(0,200),from:u.uid,ts},{merge:true});
+const tell=async(text,chat=chatId)=>{const ref=fs().collection('chats').doc(chat),ts=Date.now(),name=String(box.closest('#page,#db')?.querySelector('.peer b')?.textContent||'Користувач').slice(0,80);
+await ref.set({users:[u.uid,peer].sort(),names:{[u.uid]:(u.displayName||'Користувач').slice(0,80),[peer]:name},ad:title,last:text.startsWith(TAG)?'📦 Нове замовлення':text.slice(0,200),from:u.uid,ts},{merge:true});
 await ref.collection('messages').add({from:u.uid,text,ts})};
-const run=async fn=>{if(busy)return;busy=true;note='';draw();try{await fn()}catch(e){note='Не вдалося. Перевірте інтернет і правила Firestore.'}busy=false;draw()};
+const run=async fn=>{if(busy)return;busy=true;note='';draw();try{await fn()}catch(e){console.warn('deal',e);note='Не вдалося. Перевірте інтернет і правила Firestore.'}busy=false;draw()};
 const button=(text,fn,cls)=>{const b=el('button',text,cls||'act');b.disabled=busy;b.onclick=e=>{e.stopPropagation();run(fn)};return b};
+const send=async order=>{const id=Date.now();await tell(TAG+id);const data={seller:peer,buyer:u.uid,ad:title,status:'requested',ts:id,chat:chatId,order},both=fs().batch();both.set(bought,data);both.set(fs().collection('orders').doc(peer+'_'+u.uid+'_'+id),data);await both.commit();form=false};
+const answer=status=>async()=>{const chat=sale.chat||chatId;const ts=sale.ts;await sold.update({status});await fs().collection('orders').doc(u.uid+'_'+peer+'_'+ts).update({status}).catch(e=>console.warn('history',e));await tell(status==='confirmed'?'✅ Продаж підтверджено. Тепер ви можете оцінити продавця.':'✖ Замовлення відхилено. Перевірте дані та надішліть ще раз.',chat)};
+/* форма, якщо в кабінеті ще не заповнені дані доставки */
+let draft=null;
+const orderForm=()=>{const w=el('div','','oform');draft=draft||pack({name:u.displayName,ship:SHIP[0],pay:PAY[0],...saved()});
+for(const[k,text]of FIELDS){const l=el('label',text),list=k==='ship'?SHIP:k==='pay'?PAY:null,i=document.createElement(list?'select':'input');
+if(list)list.forEach(v=>i.append(el('option',v)));i.value=draft[k]||(list?list[0]:'');i.oninput=i.onchange=()=>draft[k]=i.value;l.append(i);w.append(l)}
+w.append(button('Надіслати замовлення',async()=>{const o=pack(draft);if(!full(o)){note='Заповніть усі поля.';return}try{localStorage.setItem(KEY,JSON.stringify({...saved(),...o}))}catch(e){}await send(o)}));return w};
+/* офіційна картка малюється лише з угоди в базі, тому текстом її не підробити */
+const cards=()=>msgs.querySelectorAll(':scope>p').forEach(p=>{if(!p.dataset.order){if(!p.textContent.startsWith(TAG))return;p.dataset.order=p.textContent.slice(TAG.length)}
+const mine=p.classList.contains('me'),d=mine?buy:sale;if(!d?.order||String(d.ts)!==p.dataset.order){p.classList.remove('ocard');p.textContent=TAG+p.dataset.order;return}
+p.classList.add('ocard');const head=el('div','','ohead');head.append(el('b','YARD ✓'),el('span','Офіційне повідомлення маркетплейсу'));
+const list=el('dl');for(const[k,text]of FIELDS)if(d.order[k])list.append(el('dt',text),el('dd',d.order[k]));
+const state={requested:mine?'Чекаємо, поки продавець перевірить і підтвердить.':'Звірте дані та підтвердіть замовлення.',confirmed:'✓ Продавець підтвердив замовлення',declined:'✖ Продавець відхилив замовлення'}[d.status];
+p.replaceChildren(head,el('strong','Замовлення'+(d.ad?': '+d.ad:'')),list,el('div',state,'ostate '+d.status));
+if(!mine&&d.status==='requested'){const row=el('div','','obtns');row.append(button('Підтвердити',answer('confirmed')),button('Відхилити',answer('declined'),'no'));p.append(row)}});
 const rate=async()=>{const ref=fs().collection('reviews').doc(peer+'_'+u.uid),old=(await ref.get().catch(()=>null))?.data()?.stars||0;
 const row=el('div','','dstars');for(let i=1;i<=5;i++){const b=button('★',async()=>{await ref.set({seller:peer,from:u.uid,stars:i,ts:Date.now()});note='Дякуємо, оцінку збережено.'},'star'+(i<=old?' on':''));b.setAttribute('aria-label','Оцінити на '+i+' з 5');row.append(b)}return row};
 let turn=0;
-const draw=async()=>{const t=++turn,out=[];
-if(!own&&(sells||ad)&&(!sale||buy)){const b=button('Купити товар',async()=>{await tell('🛒 Хочу купити'+(ad?': '+ad:' товар'));await bought.set({seller:peer,buyer:u.uid,ad:String(ad||'').slice(0,120),status:'requested',ts:Date.now(),chat:chatId})});b.disabled=busy||buy!==null;if(buy?.status==='confirmed'){b.textContent='✓ Покупку підтверджено';b.className='act done'}out.push(b)}
-if(sale?.status==='requested')out.push(el('span','Покупець хоче купити'+(sale.ad?' «'+sale.ad+'»':'')),button('Підтвердити продаж',async()=>{await sold.update({status:'confirmed'});await tell('✅ Продаж підтверджено. Тепер ви можете оцінити продавця.')}));
+const draw=async()=>{const t=++turn,out=[];cards();
+if(!own&&(sells||ad)&&(!sale||buy)){const pending=rawBuy?.status==='requested',b=button('Купити товар',async()=>{const o=pack({name:u.displayName,...saved()});if(full(o)&&buy?.status!=='declined')await send(o);else form=true});
+b.disabled=busy||buy===undefined||pending;if(buy?.status==='confirmed'){b.textContent='✓ Покупку підтверджено';b.className='act done';b.disabled=true}out.push(b);
+if(pending&&!buy)out.push(el('span','Ваше інше замовлення в цього продавця ще чекає підтвердження.'));
+if(form&&!pending)out.push(orderForm())}
+if(sale?.status==='requested'){if(sale.order)out.push(el('span','Нове замовлення: перевірте картку в переписці.'));else out.push(el('span','Покупець хоче купити'+(sale.ad?' «'+sale.ad+'»':'')),button('Підтвердити продаж',answer('confirmed')))}
 else if(sale?.status==='confirmed')out.push(el('span','Ви підтвердили продаж.'));
-if(buy?.status==='requested')out.push(el('span','Чекаємо, поки продавець підтвердить продаж.'));
+if(buy?.status==='requested')out.push(el('span','Замовлення надіслано.'));
+else if(buy?.status==='declined')out.push(el('span','Продавець відхилив замовлення.'));
 else if(buy?.status==='confirmed')out.push(el('span','Оцініть продавця:'),await rate());
 if(note)out.push(el('small',note));
 if(t===turn){bar.replaceChildren(...out);bar.hidden=!out.length}};
 const stop=()=>offs.forEach(f=>f());
-const watch=(ref,set)=>offs.push(ref.onSnapshot(d=>{if(!bar.isConnected)return stop();const x=d.exists?d.data():null;set(x&&(x.ad||'')===String(ad||'').slice(0,120)?x:null);draw()},()=>{note='Покупки тимчасово недоступні.';draw()}));
-watch(bought,x=>buy=x);watch(sold,x=>sale=x);
+const watch=(ref,set)=>offs.push(ref.onSnapshot(d=>{if(!bar.isConnected)return stop();const x=d.exists?d.data():null;set(x&&(x.ad||'')===title?x:null,x);draw()},()=>{note='Покупки тимчасово недоступні.';draw()}));
+new MutationObserver(cards).observe(msgs,{childList:true});
+watch(bought,(x,raw)=>{buy=x;rawBuy=raw});watch(sold,x=>sale=x);
 const own=!!ad&&!!window.ymine?.ads.some(a=>a.t===ad&&(!a.uid||a.uid===u.uid));
 if(!own)fs().collection('ads').where('off','==',false).where('uid','==',peer).limit(1).get().then(q=>{sells=q.docs.length>0;draw()}).catch(()=>{});
 draw()}}
@@ -1178,36 +1204,52 @@ find(peer).then(async a=>{a=a||local||(me&&await find(me));if(a)show(a)}).catch(
 <style>html body .chats>button>i{overflow:hidden;flex:none}html body .chats>button>i img{width:100%;height:100%;object-fit:cover}</style><style>html body #page .chats>button>i{overflow:hidden;flex:none}html body #page .chats>button>i img,html body #page .talk .peer i img{width:100%;height:100%;object-fit:cover;border-radius:50%}</style><style>.drow{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px 14px;border:1px solid #e8e8ea;border-radius:12px;background:#fff;color:#161616;text-align:left;font-size:14px}.drow span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.drow small{color:#777}.drow em{flex:none;font-style:normal;font-size:12px;padding:5px 9px;border-radius:8px;background:#f4f4f5}.drow em.ok{background:#e3f4e6;color:#1d6b2f}</style>
 <script>{const page=document.getElementById('page');
 const el=(t,x,c)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n};
-const fill=async box=>{box.done=true;const side=box.dataset.deals,sale=side==='seller';let u=null;try{u=firebase.auth().currentUser}catch(e){}if(!u)return;box.replaceChildren(el('p','Завантаження…'));
-try{const q=await firebase.firestore().collection('deals').where(side,'==',u.uid).get(),list=q.docs.map(d=>d.data()).sort((a,b)=>b.ts-a.ts);
-if(!list.length)return box.replaceChildren(el('p',sale?'Продажів ще немає.':'Покупок із чатів ще немає.'));
-box.replaceChildren(...list.map(d=>{const peer=sale?d.buyer:d.seller,ok=d.status==='confirmed',b=el('button',null,'drow'),t=el('span'),who=el('small',(sale?'Покупець':'Продавець')+' · '+new Date(d.ts).toLocaleDateString('uk-UA'));b.type='button';t.append(el('b',d.ad||'Товар'),who);b.append(t,el('em',ok?'Підтверджено':'Очікує підтвердження',ok?'ok':''));let name='Користувач';
-window.ypname?.(peer).then(n=>{if(n){name=n;who.textContent=n+' · '+new Date(d.ts).toLocaleDateString('uk-UA')}});b.onclick=e=>{e.stopPropagation();window.ychat?.(peer,name,d.ad||'')};return b}))}
-catch(e){box.replaceChildren(el('p',e?.code==='permission-denied'?'База не дозволяє показати список: додайте правило для deals.':'Не вдалося завантажити. Перевірте інтернет.'))}};
-new MutationObserver(()=>page.querySelectorAll('[data-deals]').forEach(b=>{if(!b.done)fill(b)})).observe(page,{childList:true,subtree:true});}</script>
+const STATUS={requested:'Очікує підтвердження',confirmed:'Підтверджено',declined:'Відхилено'};
+const fill=box=>{box.done=true;const side=box.dataset.deals,sale=side==='seller';let u=null;try{u=firebase.auth().currentUser}catch(e){}if(!u)return;box.replaceChildren(el('p','Завантаження…'));
+/* orders тримає всю історію, deals лише останню угоду кожної пари */
+const got={orders:null,deals:null},offs=[];let shown=false;
+const draw=error=>{if(box.isConnected)shown=true;else if(shown)return offs.forEach(f=>f());
+if(got.orders===null||got.deals===null)return;
+const all=new Map([...got.orders,...got.deals].map(d=>[d.seller+'_'+d.buyer+'_'+d.ts,d])),list=[...all.values()].sort((a,b)=>b.ts-a.ts);
+if(!list.length)return box.replaceChildren(el('p',error||(sale?'Продажів ще немає.':'Покупок із чатів ще немає.')));
+box.replaceChildren(...list.map(d=>{const peer=sale?d.buyer:d.seller,b=el('button',null,'drow'),t=el('span'),date=new Date(d.ts).toLocaleDateString('uk-UA'),who=el('small',(sale?'Покупець':'Продавець')+' · '+date);b.type='button';t.append(el('b',d.ad||'Товар'),who);
+const o=d.order;if(o)t.append(el('small',[o.ship,o.city,o.street].filter(Boolean).join(' · ')));
+b.append(t,el('em',STATUS[d.status]||'',d.status==='confirmed'?'ok':''));let name='Користувач';
+window.ypname?.(peer)?.then(n=>{if(n){name=n;who.textContent=n+' · '+date}});b.onclick=e=>{e.stopPropagation();window.ychat?.(peer,name,d.ad||'')};return b}),...(error?[el('p',error)]:[]))};
+let error='';
+for(const name of['orders','deals'])offs.push(firebase.firestore().collection(name).where(side,'==',u.uid).onSnapshot(q=>{got[name]=q.docs.map(d=>d.data());draw(error)},e=>{got[name]=[];error=e?.code==='permission-denied'?'База не дозволяє показати список: опублікуйте нові правила Firestore.':'Не вдалося завантажити. Перевірте інтернет.';draw(error)}))};
+new MutationObserver(()=>page.querySelectorAll('[data-deals]').forEach(b=>{if(!b.done)fill(b)})).observe(page,{childList:true,subtree:true});}
+</script>
 
-<style id="ship-css">.cabbox label[hidden]{display:none!important}.branches{max-height:240px;overflow:auto;margin:4px 0 10px}.branches small{color:#666}html body #page .cabbox .branches button{display:block;width:100%;margin:0 0 4px;padding:10px 12px;text-align:left;border:1px solid #e8e8ea;border-radius:10px;background:#fff;color:#161616;cursor:pointer}</style>
+<style id="ship-css">.cabbox label[hidden]{display:none!important}.cities,.branches{max-height:240px;overflow:auto;margin:4px 0 10px}.cities:empty,.branches:empty{margin:0}.branches small{color:#666}html body #page .cabbox :is(.cities,.branches) button{display:block;width:100%;margin:0 0 4px;padding:10px 12px;text-align:left;border:1px solid #e8e8ea;border-radius:10px;background:#fff;color:#161616;cursor:pointer}</style>
 <script id="ship-js">{const page=document.getElementById('page');
 /* ключ із кабінету Нової пошти (Налаштування → Безпека); можна спробувати і без нього */
 const NP_KEY='';
-let timer,turn=0;
+/* запасний список, якщо Нова пошта не відповідає */
+const CITIES='Київ|Харків|Одеса|Дніпро|Львів|Запоріжжя|Кривий Ріг|Миколаїв|Вінниця|Полтава|Чернігів|Черкаси|Хмельницький|Чернівці|Житомир|Суми|Рівне|Івано-Франківськ|Тернопіль|Луцьк|Ужгород|Кропивницький|Херсон|Кременчук|Біла Церква|Мукачево|Дрогобич|Стрий|Червоноград|Кам’янець-Подільський|Бровари|Бориспіль|Ірпінь|Буча|Умань|Ковель|Коломия|Павлоград|Нікополь|Кам’янське|Краматорськ|Ніжин|Конотоп|Шептицький|Самбір|Трускавець|Хуст|Берегове|Калуш|Бердичів'.split('|');
+const call=async(calledMethod,methodProperties)=>{const r=await(await fetch('https://api.novaposhta.ua/v2.0/json/',{method:'POST',body:JSON.stringify({apiKey:NP_KEY,modelName:'AddressGeneral',calledMethod,methodProperties})})).json();if(!r.success)throw Error(r.errors?.join(', '));return r.data};
+let timer,ctimer,turn=0,cturn=0,picked={name:'',ref:''};
 const q=n=>page.querySelector('.cabbox [name='+n+']');
-const parts=()=>{const s=q('ship'),a=q('street'),c=q('city');if(!s||!a||!c)return null;let box=page.querySelector('.cabbox .branches');
-if(!box){box=document.createElement('div');box.className='branches';box.setAttribute('aria-live','polite');a.closest('label').after(box);a.autocomplete='off'}return{s,a,c,box}};
-const MODE={'Нова пошта':['Відділення або поштомат Нової пошти','Почніть вводити номер або вулицю'],'Укрпошта':['Відділення Укрпошти','Введіть індекс відділення та адресу'],'Кур’єр':['Адреса доставки','Вулиця, будинок, квартира']};
-const label=p=>{const m=MODE[p.s.value],l=p.a.closest('label');l.hidden=!m;if(!m){p.box.textContent='';return}l.firstChild.textContent=m[0];p.a.placeholder=m[1]};
-const note=(p,text)=>{const n=document.createElement('small');n.textContent=text;p.box.replaceChildren(n)};
-const search=find=>{clearTimeout(timer);const t=++turn;timer=setTimeout(async()=>{const p=parts();if(!p||p.s.value!=='Нова пошта')return;const city=p.c.value.trim();if(!city)return note(p,'Спочатку вкажіть місто.');note(p,'Шукаємо відділення…');
-try{const r=await(await fetch('https://api.novaposhta.ua/v2.0/json/',{method:'POST',body:JSON.stringify({apiKey:NP_KEY,modelName:'AddressGeneral',calledMethod:'getWarehouses',methodProperties:{CityName:city,FindByString:find,Limit:'50',Page:'1'}})})).json();
-if(t!==turn)return;if(!r.success)throw Error(r.errors?.join(', '));if(!r.data.length)return note(p,'Нічого не знайдено. Перевірте місто або номер.');
-p.box.replaceChildren(...r.data.map(w=>{const b=document.createElement('button');b.type='button';b.textContent=w.Description;b.onclick=e=>{e.preventDefault();e.stopPropagation();p.a.value=w.Description;p.box.textContent=''};return b}))}
-catch(e){console.warn('nova poshta',e);if(t===turn)note(p,'Список відділень не завантажився. Впишіть відділення вручну.')}},350)};
+const holder=(input,cls)=>{let box=page.querySelector('.cabbox .'+cls);if(!box){box=document.createElement('div');box.className=cls;box.setAttribute('aria-live','polite');input.closest('label').after(box);input.autocomplete='off'}return box};
+const parts=()=>{const s=q('ship'),a=q('street'),c=q('city');return s&&a&&c?{s,a,c,cbox:holder(c,'cities'),box:holder(a,'branches')}:null};
+const MODE={'Нова пошта':['Відділення або поштомат Нової пошти','Виберіть зі списку або введіть номер'],'Укрпошта':['Відділення Укрпошти','Введіть індекс відділення та адресу'],'Кур’єр':['Адреса доставки','Вулиця, будинок, квартира']};
+const label=p=>{const m=MODE[p.s.value],l=p.a.closest('label');l.hidden=!m;if(!m){p.box.textContent='';return}l.firstChild.textContent=m[0];p.a.placeholder=m[1];p.c.placeholder='Виберіть місто зі списку'};
+const note=(box,text)=>{const n=document.createElement('small');n.textContent=text;box.replaceChildren(n)};
+const option=(text,pick)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=e=>{e.preventDefault();e.stopPropagation();pick()};return b};
+const search=find=>{clearTimeout(timer);const t=++turn;timer=setTimeout(async()=>{const p=parts();if(!p||p.s.value!=='Нова пошта')return;const city=p.c.value.trim();if(!city)return note(p.box,'Спочатку виберіть місто.');note(p.box,'Шукаємо відділення…');
+try{const data=await call('getWarehouses',{...(picked.name===city&&picked.ref?{CityRef:picked.ref}:{CityName:city}),FindByString:find,Limit:'100',Page:'1'});if(t!==turn)return;if(!data.length)return note(p.box,'Нічого не знайдено. Перевірте місто або номер.');
+p.box.replaceChildren(...data.map(w=>option(w.Description,()=>{p.a.value=w.Description;p.box.textContent=''})))}
+catch(e){console.warn('nova poshta',e);if(t===turn)note(p.box,'Список відділень не завантажився. Впишіть відділення вручну.')}},350)};
+const cities=find=>{clearTimeout(ctimer);const t=++cturn;ctimer=setTimeout(async()=>{const p=parts();if(!p)return;const low=find.toLowerCase();
+const show=list=>{if(t===cturn)p.cbox.replaceChildren(...list.map(x=>option(x.name+(x.area?', '+x.area+' обл.':''),()=>{picked=x;p.c.value=x.name;cturn++;p.cbox.textContent='';p.c.dispatchEvent(new Event('change',{bubbles:true}))})))};
+const local=CITIES.filter(n=>n.toLowerCase().startsWith(low)).map(name=>({name,ref:''}));show(local);if(!find)return;
+try{const data=await call('getCities',{FindByString:find,Limit:'20',Page:'1'});if(data.length)show(data.map(c=>({name:c.Description,ref:c.Ref,area:c.AreaDescription})))}catch(e){console.warn('nova poshta',e)}},250)};
 let was='';
 const sync=()=>{const p=parts();if(!p){was='';return}const now=p.s.value+'|'+p.c.value.trim();label(p);if(was&&was!==now){p.a.value='';p.box.textContent='';turn++;if(p.s.value==='Нова пошта'&&p.c.value.trim())search('')}was=now};
 page.addEventListener('change',sync);
-page.addEventListener('click',()=>setTimeout(sync,0));
-page.addEventListener('focusin',e=>{sync();if(e.target.name==='street'&&e.target.closest('.cabbox'))search(e.target.value.trim().length<4?e.target.value.trim():'')});
-page.addEventListener('input',e=>{if(e.target.name==='street'&&e.target.closest('.cabbox'))search(e.target.value.trim())});
+page.addEventListener('click',e=>{const p=parts();if(p&&e.target!==p.c&&!p.cbox.contains(e.target)){cturn++;p.cbox.textContent=''}setTimeout(sync,0)});
+page.addEventListener('focusin',e=>{sync();if(!e.target.closest('.cabbox'))return;if(e.target.name==='city')cities('');if(e.target.name==='street'){cturn++;const p=parts();if(p)p.cbox.textContent='';search(e.target.value.trim().length<4?e.target.value.trim():'')}});
+page.addEventListener('input',e=>{if(!e.target.closest('.cabbox'))return;if(e.target.name==='city')cities(e.target.value.trim());if(e.target.name==='street')search(e.target.value.trim())});
 new MutationObserver(()=>{if(page.querySelector('.cabbox [name=ship]')&&!page.querySelector('.cabbox .branches'))sync()}).observe(page,{childList:true,subtree:true})}
 </script>
 
@@ -1238,6 +1280,11 @@ else{const t=card.querySelector('h3').textContent;let left=[];try{left=(JSON.par
 const fc=document.getElementById('fc');if(fc)fc.textContent=left.length;const fav=card.closest('.favpage');card.remove();if(!fav.querySelector('.card'))fav.replaceWith(Object.assign(document.createElement('p'),{textContent:'Тут з’являться товари, які ви лайкнули.'}))}},true)}
 </script>
 <style id="talktabs-css">html body #page .ctabs.in-talk{display:flex;gap:8px;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto 12px}html body #page .ctabs.in-talk button{all:unset;box-sizing:border-box;flex:1;cursor:pointer;text-align:center;padding:11px;border:1px solid #d6d6da;border-radius:12px;background:#fff;color:#161616;font-weight:600}html body #page .ctabs.in-talk button[aria-pressed=true]{background:#161616;border-color:#161616;color:#fff}html body #page .ctabs.in-talk button:focus-visible{outline:2px solid #f5a400}</style>
+<style id="ocard-css">html body #page .talk .msgs p.ocard{width:min(360px,100%);box-sizing:border-box;background:#fff!important;color:#161616!important;border:2px solid #161616;border-radius:16px;padding:14px}
+.ocard .ohead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:#666}.ocard .ohead b{padding:3px 8px;border-radius:6px;background:#161616;color:#fff}.ocard strong{display:block;margin:10px 0}
+.ocard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.ocard dt{color:#777}.ocard dd{margin:0;overflow-wrap:anywhere}.ostate{margin-top:10px;font-size:13px;font-weight:600}.ostate.confirmed{color:#1d6b2f}.ostate.declined{color:#b3261e}.obtns{display:flex;gap:8px;margin-top:10px}
+html body #page .talk .obtns button,html body #page .talk .oform button.act{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:10px 16px;border-radius:12px;background:#161616;color:#fff;font-weight:600}html body #page .talk .obtns button.no{background:#fff;color:#161616;border:1px solid #ccc}
+.oform{flex-basis:100%;display:grid;gap:8px}.oform label{display:grid;gap:3px;font-size:13px;color:#666}html body #page .oform input,html body #page .oform select{margin:0;width:100%;box-sizing:border-box}</style>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
