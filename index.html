@@ -168,7 +168,7 @@ const close=()=>body.classList.remove('page');
 const input=(n,l,t='text',x='')=>`<input name="${n}" placeholder="${l}" aria-label="${l}" type="${t}" required ${x}>`;
 const phone=input('phone','Телефон','tel','pattern="[+0-9 ()\\-]{10,}"');
 const sum=()=>basket.reduce((s,i)=>s+products[i][1],0);
-showCart=()=>{const ids=[...new Set(basket)];open_('Кошик',ids.length?'<div class="cgrid">'+ids.map(i=>`<article class="ccard">${products[i][5]?`<img src="${products[i][5]}" alt="">`:'<div class="noimg">Без фото</div>'}<h3>${products[i][0]}</h3><div class="price">${fmt(products[i][1])}</div><div class="qty"><button class="mini" data-go="minus" data-i="${i}" aria-label="Менше">−</button><span>${basket.filter(x=>x===i).length}</span><button class="mini" data-go="plus" data-i="${i}" aria-label="Більше">+</button></div></article>`).join('')+'</div>'+`<p><b>Разом: ${fmt(sum())}</b></p><button class="dark" data-go="checkout">Оформити замовлення</button>`:'<p>Кошик порожній.</p><button class="dark" data-go="catalog">До каталогу</button>')};
+showCart=()=>{const ids=[...new Set(basket)];open_('Кошик',ids.length?'<div class="cgrid">'+ids.map(i=>`<article class="ccard">${products[i][5]?`<img src="${products[i][5]}" alt="">`:'<div class="noimg">Без фото</div>'}<h3>${products[i][0]}</h3><div class="price">${fmt(products[i][1])}</div><div class="qty"><button class="mini" data-go="minus" data-i="${i}" aria-label="Менше">−</button><span>${basket.filter(x=>x===i).length}</span><button class="mini" data-go="plus" data-i="${i}" aria-label="Більше">+</button></div></article>`).join('')+'</div>'+`<p><b>Разом: ${fmt(sum())}</b></p><button class="dark" data-go="checkout">Оформити замовлення</button>`:'<p>Кошик порожній.</p>')};
 const catalog=()=>open_('Каталог','<div class="chips">'+Object.keys(SUBS).map(c=>`<button class="chip" data-back="${c}">${c}</button>`).join('')+'</div>'+list(products.map((_,i)=>i)));
 const checkout=()=>basket.length?open_('Оформлення',`<form data-f="order">${input('name','Ім’я та прізвище')}${phone}${input('addr','Місто і відділення')}<select name="pay" aria-label="Оплата"><option>Оплата при отриманні</option></select><p><b>До сплати: ${fmt(sum())}</b></p><button class="dark">Підтвердити</button></form>`):showCart();
 const cap=t=>t.charAt(0).toLocaleUpperCase('uk-UA')+t.slice(1);
@@ -1138,6 +1138,38 @@ draw()}}
 </script>
 <script id="peer-name">{const cache=new Map();
 window.ypname=uid=>{let c=cache.get(uid);if(!c||Date.now()-c.t>30000){const db=firebase.firestore(),read=col=>db.collection(col).doc(uid).get().then(d=>d.data()?.name||'').catch(()=>'');c={t:Date.now(),p:read('shops').then(n=>n||read('users')).then(n=>String(n).slice(0,80))};cache.set(uid,c)}return c.p}}</script>
+<style id="chatprod-css">
+html body .talk .msgs p.me:not(.att){background:#48484d!important;color:#fff!important}
+.talk .peer .pstars{display:block;font-size:13px;color:#666}.talk .peer .pstars s{text-decoration:none;color:#d4d4d9}.talk .peer .pstars s.on{color:#f5a400}
+.talk .chead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px;padding:10px;background:#fff;border:1px solid #e8e8ea;border-radius:16px}
+.talk .chead:not(:has(.pcard)):not(:has(.deal>*)){display:none}
+html body #page .talk .chead .deal{margin:0;padding:0;border:0;background:none}
+.talk .chead .deal:empty{display:none}
+html body .talk .chead button.pcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex:1 1 220px;min-width:0;gap:10px;align-items:center}
+.pcard img,.pcard .noimg{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover;background:#f0f0f2}
+.pcard .pt{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.pcard .pt small,.pcard .pr small{display:block;color:#777;font-size:12px}
+.pcard .pr{text-align:right;white-space:nowrap}
+</style>
+<script id="chatprod-js">{
+const deal=window.ydeal;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const day=t=>{if(!t)return'';const d=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d===0?'Сьогодні':d===1?'Вчора':new Date(t).toLocaleDateString('uk-UA',{day:'numeric',month:'short'})};
+window.ydeal=(box,peer,ad)=>{deal?.(box,peer,ad);if(!box)return;
+let db=null,me='';try{db=firebase.firestore();me=firebase.auth().currentUser?.uid||''}catch(e){}
+const msgs=box.querySelector('.msgs'),head=el('div','chead'),bar=box.querySelector('.deal');msgs.before(head);if(bar)head.append(bar);
+const name=box.querySelector('.peer b');
+if(name&&db){const w=el('div'),r=el('span','pstars');name.replaceWith(w);w.append(name,r);
+db.collection('reviews').where('seller','==',peer).get().then(q=>{const l=q.docs.map(d=>d.data()),n=l.length,avg=n?l.reduce((s,x)=>s+x.stars,0)/n:0;
+for(let i=1;i<=5;i++)r.append(el('s',i<=Math.round(avg)?'on':'','★'));r.append(' '+(n?avg.toFixed(1)+' ('+n+')':'Ще немає відгуків'))}).catch(()=>{})}
+if(!ad)return;
+const show=a=>{const c=el('button','pcard');c.type='button';
+let pic;if(/^(data:image\/|https:\/\/)/.test(a.img||'')){pic=el('img');pic.src=a.img;pic.alt=''}else pic=el('span','noimg');
+const t=el('span','pt'),p=el('span','pr');t.append(el('b','',a.t),el('small','',a.loc?'📍 '+a.loc:''));p.append(el('b','',Number(a.p).toLocaleString('uk-UA')+' ₴'),el('small','',day(a.ts)));
+c.append(pic,t,p);c.onclick=e=>{e.stopPropagation();window.yadOpen?.(a)};head.append(c)};
+const local=window.ymine?.ads.find(a=>a.t===ad&&(!a.uid||a.uid===me));
+const find=uid=>db.collection('ads').where('off','==',false).where('uid','==',uid).get().then(q=>q.docs.map(d=>({id:d.id,...d.data()})).find(a=>a.t===ad));
+if(!db){if(local)show(local);return}
+find(peer).then(async a=>{a=a||local||(me&&await find(me));if(a)show(a)}).catch(()=>{if(local)show(local)})}}</script>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
