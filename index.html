@@ -93,7 +93,7 @@ dialog input{display:block;width:100%;margin:8px 0}dialog .row{display:flex;just
 const dlg=$('dlg'),basket=[];
 function open_(title,html){$('dt').textContent=title;$('db').innerHTML=html;if(!dlg.open)dlg.showModal()}
 const row=(p,i)=>`<div class="row click" role="button" tabindex="0" data-p="${i}"><img class="ri" src="${p[5]}" alt=""><span>${p[0]}</span><b>${fmt(p[1])}</b><small>Львів · Сьогодні</small></div>`;
-const list=ids=>(ids=ids.filter(i=>products[i])).length?ids.map(i=>row(products[i],i)).join(''):'<p>Тут поки немає товарів. Перегляньте інші категорії.</p>';
+const list=()=>'<p>Тут поки немає товарів. Перегляньте інші категорії.</p>';
 const SUBS={
 'Електроніка':'Смартфони|Ноутбуки|Планшети|Телевізори|Навушники|Фото і відео',
 'Меблі і інтер’єр':'Дивани і крісла|Ліжка і матраци|Столи і стільці|Шафи і комоди|Освітлення|Декор',
@@ -111,7 +111,7 @@ const SUBP={'Смартфони':[0],'Навушники':[1],'Дивани і �
 function openCat(c){open_(c,'<div class="chips">'+SUBS[c].split('|').map(x=>`<button class="chip" data-c="${c}" data-s="${x}">${x}</button>`).join('')+'</div>')}
 const cats={'Електроніка':[0,1],'Ноутбуки':[],'Смартфони':[0],'Навушники':[1],'Меблі':[2],'Дім':[2,4],'Для дому':[4],'Одяг':[3],'Спорт':[],'Технології':[0,1],'Стиль':[3]};
 const info={'Швидка':'Доставка від 1 дня. Вартість залежить від міста й перевізника.','Гарантія':'Строк гарантії вказує продавець у картці товару.','Повернення':'Повернути товар можна протягом 14 днів, якщо збережено його вигляд і чек.','Підтримка':'Напишіть нам у будь-який час. Контакти додамо перед запуском.'};
-const form=(fields,btn)=>`<form>${fields.map(f=>`<input required placeholder="${f}" aria-label="${f}" type="${f==='Пароль'?'password':'text'}">`).join('')}<button class="dark">${btn}</button></form>`;
+const form=(fields,btn)=>`<form>${fields.map(f=>`<input required placeholder="${f}" aria-label="${f}" type="text">`).join('')}<button class="dark">${btn}</button></form>`;
 function showCart(){open_('Кошик',basket.length?basket.map(i=>row(products[i],i)).join('')+`<p><b>Разом: ${fmt(basket.reduce((s,i)=>s+products[i][1],0))}</b></p><button class="dark" data-a="order">Оформити замовлення</button>`:'<p>Кошик порожній. Додайте товар кнопкою «У кошик».</p>')}
 function product(i){const p=products[i];open_(p[0],`<img src="${p[5]}" alt="" style="width:100%;height:220px;object-fit:contain"><p class="price">${fmt(p[1])}</p><p>★ ${p[3]} (${p[4]} відгуків)</p><button class="dark" data-a="add" data-i="${i}">Додати в кошик</button>`)}
 const cards=[...$('grid').children];
@@ -141,7 +141,6 @@ document.addEventListener('click',e=>{
   if(n.includes('♡'))return open_('Обране',list(cards.flatMap((c,i)=>c.querySelector('[aria-pressed=true]')?[i]:[])));
   if(n.includes('🛒'))return showCart();
   return open_(el.getAttribute('aria-label'),`<p>${info[el.dataset.k]}</p>`)}
- if(el=has('header .dark'))return open_('Вхід',form(['Телефон або email','Пароль'],'Увійти'));
  if(has('.services .dark'))return open_('Стати продавцем',form(['Назва магазину','Телефон','Що продаєте'],'Надіслати заявку'));
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button],.card')){e.preventDefault();e.target.click()}});
@@ -214,7 +213,6 @@ document.addEventListener('click',e=>{const t=e.target;
 document.querySelector('.logo').addEventListener('click',e=>{if(body.classList.contains('page')){e.stopImmediatePropagation();e.preventDefault();close()}},true);
 $('q').addEventListener('input',e=>{if(e.target.value)close()});
 page.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f,d=Object.fromEntries(new FormData(e.target));
- if(f==='login'){user=d.login;save('yu',user);account()}
  if(f==='ad'){ads.push(d);save('ya',ads);open_('Оголошення додано','<p>Воно є у вашому кабінеті. Публікація для інших покупців запрацює після підключення сервера.</p>')}
  if(f==='order'){const o={n:1001+orders.length,d:new Date().toLocaleDateString('uk-UA'),s:sum()};orders.push(o);save('yo',orders);basket.length=0;count();open_('Дякуємо!',`<p>Замовлення №${o.n} на ${fmt(o.s)} збережено. Це демо: продавцю воно поки не надсилається.</p>`)}});}
 </script>
@@ -519,11 +517,15 @@ const F={...FX,shoe:{'Розмір':'36|37|38|39|40|41|42|43|44|45','Матер�
 wear:{'Розмір':'XS|S|M|L|XL|XXL','Матеріал':'Бавовна|Вовна|Льон|Шкіра|Синтетика','Сезон':'Зима|Весна / осінь|Літо'},
 tech:{'Бренд':'Apple|Samsung|Sony|Xiaomi|LG|Bosch','Колір':'Чорний|Білий|Сірий|Синій','Гарантія':'Є|Немає'},
 home:{'Матеріал':'Дерево|Метал|Тканина|Шкіра|Скло','Колір':'Білий|Бежевий|Сірий|Чорний|Коричневий'},other:{'Колір':'Чорний|Білий|Сірий|Бежевий|Інший'}};
-window.yfields=n=>{const[,subs,k,lab,br]=T.find(t=>t[0].test(n)),a=[[lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs]];if(br)a.push(['Марка',br]);a.push(['Стан','Нове|Вживане']);Object.entries(F[k]).forEach(([l,v])=>{if(!(br&&l==='Бренд'))a.push([l,v.replace(/^~/,'')])});if(k==='shoe'||k==='wear')a.push(['Бренд','Nike|Adidas|Puma|Zara|Reserved']);return a.map(([l,v])=>[l,v.split('|')])};
+window.yext=(n,list)=>{
+const C='Чорний|Білий|Сірий|Графітовий|Сріблястий|Золотий|Рожеве золото|Бежевий|Кремовий|Коричневий|Червоний|Бордовий|Рожевий|Помаранчевий|Жовтий|Салатовий|Зелений|Хакі|Бірюзовий|М’ятний|Блакитний|Синій|Темно-синій|Фіолетовий|Бузковий|Прозорий|Різнокольоровий|Інший';
+const D={'Смартфони':'До 5″|5–5,9″|6–6,4″|6,5–6,9″|7″ і більше','Планшети':'До 8″|8–8,9″|9–10,9″|11–12,9″|13″ і більше','Ноутбуки':'До 12″|13″|14″|15–15,6″|16″|17″ і більше','Телевізори':'До 32″|32″|40–43″|48–50″|55″|65″|75″|77–85″|Понад 85″','Монітори':'До 22″|23–24″|25–27″|28–32″|34″ і більше','Смарт-годинники':'До 1,2″|1,2–1,4″|1,5–1,7″|1,8″ і більше'};
+const out=list.map(([l,v])=>[l,l==='Колір'?C:v]);if(D[n])out.unshift(['Діагональ екрана',D[n]]);return out};
+window.yfields=n=>{const[,subs,k,lab,br]=T.find(t=>t[0].test(n)),a=[[lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs]];if(br)a.push(['Марка',br]);a.push(['Стан','Нове|Вживане']);window.yext(n,Object.entries(F[k])).forEach(([l,v])=>{if(!(br&&l==='Бренд'))a.push([l,v.replace(/^~/,'')])});if(k==='shoe'||k==='wear')a.push(['Бренд','Nike|Adidas|Puma|Zara|Reserved']);return a.map(([l,v])=>[l,v.split('|')])};
 const sel=(l,v)=>`<label><select aria-label="${l}"><option>${l}</option>${v.split('|').map(o=>`<option>${o}</option>`).join('')}</select></label>`;
 const add=()=>{const h=page.querySelector('h2');if(!h||!seen.has(h.textContent.trim()))return;const old=page.querySelector('.flt');if((old&&old.ok)||page.querySelector('.chips'))return;if(old){old.remove();page.querySelector('.srt')?.remove()}last=h.textContent.trim();
 const[,subs,k,lab,br]=T.find(t=>t[0].test(last)),box=document.createElement('div');box.className='flt';
-box.innerHTML='<h3>Фільтри</h3>'+sel(lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs)+(br?sel('Марка',br):'')+sel('Стан','Нове|Вживане')+'<label><span class="pr"><input type="number" min="0" aria-label="Ціна від" placeholder="Ціна від, ₴"><input type="number" min="0" aria-label="Ціна до" placeholder="до"></span></label>'+Object.entries(F[k]).filter(([l])=>!(br&&l==='Бренд')).map(([l,v])=>v[0]==='~'?sel(l+': від',v.slice(1))+sel(l+': до',v.slice(1)):sel(l,v)).join('')+(k==='shoe'||k==='wear'?sel('Бренд','Nike|Adidas|Puma|Zara|Reserved'):'')+'<button type="button">Скинути фільтри</button>';
+box.innerHTML='<h3>Фільтри</h3>'+sel(lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs)+(br?sel('Марка',br):'')+sel('Стан','Нове|Вживане')+'<label><span class="pr"><input type="number" min="0" aria-label="Ціна від" placeholder="Ціна від, ₴"><input type="number" min="0" aria-label="Ціна до" placeholder="до"></span></label>'+window.yext(last,Object.entries(F[k])).filter(([l])=>!(br&&l==='Бренд')).map(([l,v])=>v[0]==='~'?sel(l+': від',v.slice(1))+sel(l+': до',v.slice(1)):sel(l,v)).join('')+(k==='shoe'||k==='wear'?sel('Бренд','Nike|Adidas|Puma|Zara|Reserved'):'')+'<button type="button">Скинути фільтри</button>';
 h.after(box);box.ok=1;const bar=document.createElement('div');bar.className='srt';bar.innerHTML='<label>Сортувати за: <select><option>Рекомендоване вам</option><option>Спочатку дешевші</option><option>Спочатку дорожчі</option></select></label><span role="group" aria-label="Тип розміщення"><button type="button" data-view="list" class="on" aria-label="Списком">☰</button><button type="button" data-view="grid" aria-label="Плиткою">⊞</button></span><span>Валюта: <button type="button" data-cur="грн" class="on">грн</button><button type="button" data-cur="$">$</button><button type="button" data-cur="€">€</button></span><small></small>';box.after(bar);page.classList.remove('gridv');const rows=()=>[...page.querySelectorAll('.row[data-p]')],uah=r=>+(r.dataset.v||=r.querySelector('b').textContent.replace(/\D/g,''));rows().forEach(r=>{if(r.dataset.v)r.querySelector('b').textContent=(+r.dataset.v).toLocaleString('uk-UA')+' ₴'});bar.querySelector('select').onchange=e=>{const i=e.target.selectedIndex,l=rows();if(!l.length)return;const mark=document.createComment('');page.append(mark);l.sort((x,y)=>i===1?uah(x)-uah(y):i===2?uah(y)-uah(x):x.dataset.p-y.dataset.p).forEach(r=>mark.before(r));mark.remove()};bar.onclick=e=>{const t=e.target.closest('button');if(!t)return;t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));if(t.dataset.view)page.classList.toggle('gridv',t.dataset.view==='grid');else{const c=t.dataset.cur,k={'$':45.24,'€':48.40}[c];rows().forEach(r=>{const v=uah(r);r.querySelector('b').textContent=k?Math.round(v/k).toLocaleString('uk-UA')+' '+c:v.toLocaleString('uk-UA')+' ₴'});bar.querySelector('small').textContent=k?'Курс НБУ на 22.12.2026: 1 '+c+' = '+k.toFixed(2)+' грн':''}};const[a,b]=box.querySelectorAll('input');
 box.oninput=()=>page.querySelectorAll('.row[data-p]').forEach(r=>{const p=+(r.dataset.v||r.querySelector('b').textContent.replace(/\D/g,''));const q=box.querySelector('.q')?.value.trim().toLowerCase()||'';r.style.display=(q&&!r.querySelector('span').textContent.toLowerCase().includes(q))||(a.value&&p<+a.value)||(b.value&&p>+b.value)?'none':''});
 box.querySelector('button').onclick=()=>{box.querySelectorAll('select').forEach(x=>x.selectedIndex=0);a.value=b.value='';box.querySelectorAll('.sb input').forEach(x=>x.value='');box.oninput()};const sb=document.createElement('div');sb.className='sb';sb.innerHTML='<input class="q" type="search" placeholder="Що шукаєте?" aria-label="Що шукаєте?"><select aria-label="Область"><option>Уся Україна</option>'+'м. Київ|Вінницька|Волинська|Дніпропетровська|Донецька|Житомирська|Закарпатська|Запорізька|Івано-Франківська|Київська|Кіровоградська|Луганська|Львівська|Миколаївська|Одеська|Полтавська|Рівненська|Сумська|Тернопільська|Харківська|Херсонська|Хмельницька|Черкаська|Чернівецька|Чернігівська|АР Крим'.split('|').map(o=>'<option>'+o+(o.endsWith('ка')?' область':'')+'</option>').join('')+'</select><input class="town" placeholder="Місто, село чи район" aria-label="Місто, село чи район"><button type="button">Пошук</button>';box.querySelector('h3').before(sb);const run=()=>{box.oninput();const t=sb.querySelector('.town').value.trim(),o=sb.querySelector('select');document.querySelector('.city').textContent='⌖ '+(t||o.value)};sb.querySelector('button').onclick=run;sb.onkeydown=e=>{if(e.key==='Enter')run()}};
@@ -639,10 +641,7 @@ if(e.target.closest('[data-a=msg]'))open_('Написати продавцю',fo
 <script>{const page=document.getElementById('page'),KEY='yard-cab';
 const I=(n,l,t='text')=>`<label>${l}<input name="${n}" type="${t}"></label>`,S=(n,l,v)=>`<label>${l}<select name="${n}">${v.split('|').map(o=>`<option>${o}</option>`).join('')}</select></label>`,C=(n,l)=>`<label class="c">${l}<input name="${n}" type="checkbox"></label>`,D=(t,h,o)=>`<details${o?' open':''}><summary>${t}</summary><div class="in">${h}</div></details>`;
 const html=D('Профіль',I('name','Ім’я та прізвище')+I('phone','Телефон','tel')+I('email','Email','email'),1)
-+D('Доставка',I('city','Місто')+I('street','Адреса або відділення')+S('ship','Спосіб доставки','Нова пошта|Укрпошта|Кур’єр|Самовивіз'))
-+D('Оплата',S('pay','Спосіб оплати','Карткою онлайн|При отриманні|Apple Pay / Google Pay'))
-+D('Сповіщення',C('nsms','SMS про замовлення')+C('nmail','Листи на email')+C('nsale','Акції та знижки'))
-+D('Мова та валюта',S('lang','Мова','Українська|English')+S('cur','Валюта','грн|$|€'))
++D('Доставка',I('city','Місто')+S('ship','Спосіб доставки','Нова пошта|Укрпошта|Кур’єр|Самовивіз')+I('street','Адреса або відділення')+S('pay','Спосіб оплати','Карткою онлайн|При отриманні|Apple Pay / Google Pay'))
 +D('Безпека','<p>Вхід виконується через Google, тому пароль змінюється у вашому Google-акаунті.</p>')
 +'<p><button type="button" class="save">Зберегти</button><button type="button" class="clear">Очистити дані</button><span role="status"></span></p>';
 const isOwner=()=>{try{const u=firebase.auth().currentUser;return !!u&&u.emailVerified&&u.email.toLowerCase()==='mykhayloarch@gmail.com'}catch{return false}};
@@ -873,7 +872,7 @@ function build(){var adv=page.querySelector(':scope>.adv');if(!adv||page.querySe
 var cur=(adv.querySelector('h3')||{}).textContent,list=[],ads=[];
 try{ads=(window.yfeed||JSON.parse(localStorage.getItem('ya'))||[]).filter(function(a){return a&&!a.off&&a.t&&a.t!==cur})}catch(x){}
 ads.slice().sort(function(a,b){return(b.ts||0)-(a.ts||0)}).slice(0,4).forEach(function(a){list.push({a:a})});
-if(typeof products!=='undefined'){for(var i=0;i<products.length&&list.length<4;i++){if(products[i][0]!==cur)list.push({p:i})}}
+if(typeof products!=='undefined'){}
 if(!list.length)return;
 var box=document.createElement('section');box.className='recs';
 box.innerHTML='<h3>Рекомендовані пропозиції</h3><div class="rg">'+list.map(function(it,k){
@@ -1185,7 +1184,61 @@ if(!list.length)return box.replaceChildren(el('p',sale?'Продажів ще н
 box.replaceChildren(...list.map(d=>{const peer=sale?d.buyer:d.seller,ok=d.status==='confirmed',b=el('button',null,'drow'),t=el('span'),who=el('small',(sale?'Покупець':'Продавець')+' · '+new Date(d.ts).toLocaleDateString('uk-UA'));b.type='button';t.append(el('b',d.ad||'Товар'),who);b.append(t,el('em',ok?'Підтверджено':'Очікує підтвердження',ok?'ok':''));let name='Користувач';
 window.ypname?.(peer).then(n=>{if(n){name=n;who.textContent=n+' · '+new Date(d.ts).toLocaleDateString('uk-UA')}});b.onclick=e=>{e.stopPropagation();window.ychat?.(peer,name,d.ad||'')};return b}))}
 catch(e){box.replaceChildren(el('p',e?.code==='permission-denied'?'База не дозволяє показати список: додайте правило для deals.':'Не вдалося завантажити. Перевірте інтернет.'))}};
-new MutationObserver(()=>page.querySelectorAll('[data-deals]').forEach(b=>{if(!b.done)fill(b)})).observe(page,{childList:true,subtree:true});}</script></body></html>
+new MutationObserver(()=>page.querySelectorAll('[data-deals]').forEach(b=>{if(!b.done)fill(b)})).observe(page,{childList:true,subtree:true});}</script>
+
+<style id="ship-css">.cabbox label[hidden]{display:none!important}.branches{max-height:240px;overflow:auto;margin:4px 0 10px}.branches small{color:#666}html body #page .cabbox .branches button{display:block;width:100%;margin:0 0 4px;padding:10px 12px;text-align:left;border:1px solid #e8e8ea;border-radius:10px;background:#fff;color:#161616;cursor:pointer}</style>
+<script id="ship-js">{const page=document.getElementById('page');
+/* ключ із кабінету Нової пошти (Налаштування → Безпека); можна спробувати і без нього */
+const NP_KEY='';
+let timer,turn=0;
+const q=n=>page.querySelector('.cabbox [name='+n+']');
+const parts=()=>{const s=q('ship'),a=q('street'),c=q('city');if(!s||!a||!c)return null;let box=page.querySelector('.cabbox .branches');
+if(!box){box=document.createElement('div');box.className='branches';box.setAttribute('aria-live','polite');a.closest('label').after(box);a.autocomplete='off'}return{s,a,c,box}};
+const MODE={'Нова пошта':['Відділення або поштомат Нової пошти','Почніть вводити номер або вулицю'],'Укрпошта':['Відділення Укрпошти','Введіть індекс відділення та адресу'],'Кур’єр':['Адреса доставки','Вулиця, будинок, квартира']};
+const label=p=>{const m=MODE[p.s.value],l=p.a.closest('label');l.hidden=!m;if(!m){p.box.textContent='';return}l.firstChild.textContent=m[0];p.a.placeholder=m[1]};
+const note=(p,text)=>{const n=document.createElement('small');n.textContent=text;p.box.replaceChildren(n)};
+const search=find=>{clearTimeout(timer);const t=++turn;timer=setTimeout(async()=>{const p=parts();if(!p||p.s.value!=='Нова пошта')return;const city=p.c.value.trim();if(!city)return note(p,'Спочатку вкажіть місто.');note(p,'Шукаємо відділення…');
+try{const r=await(await fetch('https://api.novaposhta.ua/v2.0/json/',{method:'POST',body:JSON.stringify({apiKey:NP_KEY,modelName:'AddressGeneral',calledMethod:'getWarehouses',methodProperties:{CityName:city,FindByString:find,Limit:'50',Page:'1'}})})).json();
+if(t!==turn)return;if(!r.success)throw Error(r.errors?.join(', '));if(!r.data.length)return note(p,'Нічого не знайдено. Перевірте місто або номер.');
+p.box.replaceChildren(...r.data.map(w=>{const b=document.createElement('button');b.type='button';b.textContent=w.Description;b.onclick=e=>{e.preventDefault();e.stopPropagation();p.a.value=w.Description;p.box.textContent=''};return b}))}
+catch(e){console.warn('nova poshta',e);if(t===turn)note(p,'Список відділень не завантажився. Впишіть відділення вручну.')}},350)};
+let was='';
+const sync=()=>{const p=parts();if(!p){was='';return}const now=p.s.value+'|'+p.c.value.trim();label(p);if(was&&was!==now){p.a.value='';p.box.textContent='';turn++;if(p.s.value==='Нова пошта'&&p.c.value.trim())search('')}was=now};
+page.addEventListener('change',sync);
+page.addEventListener('click',()=>setTimeout(sync,0));
+page.addEventListener('focusin',e=>{sync();if(e.target.name==='street'&&e.target.closest('.cabbox'))search(e.target.value.trim().length<4?e.target.value.trim():'')});
+page.addEventListener('input',e=>{if(e.target.name==='street'&&e.target.closest('.cabbox'))search(e.target.value.trim())});
+new MutationObserver(()=>{if(page.querySelector('.cabbox [name=ship]')&&!page.querySelector('.cabbox .branches'))sync()}).observe(page,{childList:true,subtree:true})}
+</script>
+
+<style id="gone-css">html body #page :is(.ccard,.card).gone{background:transparent!important;border:2px dashed #c4c4c9!important;box-shadow:none!important;cursor:default}#page .gone>:not(.gone-box){display:none!important}.gone-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:260px;height:100%;padding:16px;text-align:center}.gone-box span{color:#777;font-size:14px}html body #page .gone .gone-x{padding:9px 16px;border:1px solid #ccc;border-radius:12px;background:#fff;color:#161616;cursor:pointer}</style>
+<script id="gone-js">{const page=document.getElementById('page'),cache=new Map,TEXT='Продавець видалив оголошення';
+const raw=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
+/* true лише коли сервер відповів, що активного оголошення з такою назвою немає */
+const isGone=t=>{const c=cache.get(t);if(c&&Date.now()-c.at<30000)return c.p;
+const p=window.firebase?.firestore&&firebase.apps.length?firebase.firestore().collection('ads').where('off','==',false).where('t','==',t).limit(1).get({source:'server'}).then(q=>q.empty&&!window.ymine?.ads.some(a=>a.t===t&&!a.off)).catch(()=>{cache.delete(t);return false}):Promise.resolve(false);
+cache.set(t,{at:Date.now(),p});return p};
+const total=()=>{const out=[...page.querySelectorAll('.cgrid>.ccard.gone')].map(c=>+c.dataset.i);const b=[...page.querySelectorAll('.cgrid~p b, .cgrid+p b')][0];
+if(b)b.textContent='Разом: '+fmt(basket.filter(i=>!out.includes(i)).reduce((s,i)=>s+products[i][1],0))};
+const mark=async card=>{card.dataset.chk=1;const t=card.querySelector('h3')?.textContent;if(!t||!await isGone(t)||!card.isConnected)return;
+card.classList.add('gone');const box=document.createElement('div'),b=document.createElement('button');box.className='gone-box';b.type='button';b.textContent='Прибрати';b.className='gone-x';
+box.append(Object.assign(document.createElement('b'),{textContent:TEXT}),Object.assign(document.createElement('span'),{textContent:t}),b);card.append(box);if(card.matches('.ccard'))total()};
+const scan=()=>page.querySelectorAll('.cgrid>.ccard:not([data-chk]),.favpage .card:not([data-chk])').forEach(c=>{
+if(c.matches('.ccard')){const i=c.querySelector('[data-i]')?.dataset.i;if(i===undefined)return;c.dataset.i=i}mark(c)});
+new MutationObserver(scan).observe(page,{childList:true,subtree:true});
+const drop=i=>{for(let n=basket.length-1;n>=0;n--)if(basket[n]===i)basket.splice(n,1)};
+/* window, щоб спрацювати раніше за обробники сторінки */
+addEventListener('click',e=>{
+if(e.target.closest?.('[data-go=checkout]')){const dead=page.querySelectorAll('.ccard.gone');if(dead.length){dead.forEach(c=>drop(+c.dataset.i));window.ycount();if(!basket.length){e.preventDefault();e.stopImmediatePropagation();showCart()}}return}
+const card=e.target.closest?.('.ccard.gone,.favpage .card.gone');if(!card||!e.isTrusted&&e.target.closest('.fav'))return;
+const x=e.target.closest('.gone-x');if(!x){if(!e.target.closest('.fav')){e.preventDefault();e.stopImmediatePropagation()}return}
+e.preventDefault();e.stopImmediatePropagation();
+if(card.matches('.ccard')){drop(+card.dataset.i);window.ycount();card.remove();if(page.querySelector('.cgrid>.ccard'))total();else showCart()}
+else{const t=card.querySelector('h3').textContent;let left=[];try{left=(JSON.parse(localStorage.getItem('yfav2'))||[]).filter(f=>f.t!==t);localStorage.setItem('yfav2',JSON.stringify(left))}catch(x){}
+const fc=document.getElementById('fc');if(fc)fc.textContent=left.length;const fav=card.closest('.favpage');card.remove();if(!fav.querySelector('.card'))fav.replaceWith(Object.assign(document.createElement('p'),{textContent:'Тут з’являться товари, які ви лайкнули.'}))}},true)}
+</script>
+<style id="talktabs-css">html body #page .ctabs.in-talk{display:flex;gap:8px;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto 12px}html body #page .ctabs.in-talk button{all:unset;box-sizing:border-box;flex:1;cursor:pointer;text-align:center;padding:11px;border:1px solid #d6d6da;border-radius:12px;background:#fff;color:#161616;font-weight:600}html body #page .ctabs.in-talk button[aria-pressed=true]{background:#161616;border-color:#161616;color:#fff}html body #page .ctabs.in-talk button:focus-visible{outline:2px solid #f5a400}</style>
+</body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
 #page .flt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:#fff;border-radius:24px;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
@@ -1312,7 +1365,7 @@ box.addEventListener('click',e=>{const d=e.target.dataset;if(d.d)go((at()+ +d.d+
 <style>#page:has(.pd)>h2{display:none!important}</style>
 <style>html body #page#page:has(.pd) h2{display:none!important}</style>
 <style>#page .pd-seller{cursor:pointer;transition:background .2s}#page .pd-seller:hover{background:#f4f4f5}#page .pd-seller::after{content:"›";margin-left:auto;font-size:26px;color:#777}</style>
-<script>{const open=()=>open_('YARD Shop',`<p>Перевірений продавець · Львів</p><div class="sg yseller">${products.map((p,i)=>`<div class="yseller-item click" role="button" tabindex="0" data-p="${i}"><img src="${p[5]}" alt=""><span>${p[0]}</span><b>${fmt(p[1])}</b></div>`).join('')}</div>`);
+<script>{const open=()=>open_('YARD Shop',`<p>Перевірений продавець · Львів</p>`);
 const prev=product;product=function(i){prev(i);const s=document.querySelector('#page .pd-seller, #db .pd-seller');if(!s)return;s.tabIndex=0;s.setAttribute('role','button');s.onclick=e=>{e.stopPropagation();open()};s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}}}</script>
 <style>#page .sg,#db .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.sg .yseller-item{display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;border:1px solid #e9e9eb;border-radius:18px;transition:box-shadow .2s}.sg .yseller-item:hover{box-shadow:0 10px 24px -10px rgba(0,0,0,.2)}.sg img{width:100%;height:150px;object-fit:contain}.sg span{font-size:14px;flex:1}.sg b{font-size:17px}</style>
 <script>document.addEventListener('click',e=>{const t=e.target,p=document.getElementById('page');if(!document.body.classList.contains('page')||!p.querySelector('.pd'))return;if(t===p||t===document.body||t===document.documentElement||t.classList.contains('wrap')){const b=p.querySelector('[data-go=back]');b?b.click():document.body.classList.remove('page')}});</script>
@@ -2081,8 +2134,10 @@ const unread=c=>c.from!==me().uid&&c.ts>(seen()[c.id]||0);
 let tab='buy',mine=new Set,mineFor='';
 const isSale=c=>!!c.ad&&(mine.has(c.ad)||!!window.ymine?.ads.some(a=>String(a.t).slice(0,120)===c.ad&&(!a.uid||a.uid===me().uid)));
 const loadMine=()=>{const u=me().uid;if(mineFor===u)return;mineFor=u;mine=new Set;db().collection('ads').where('uid','==',u).get().then(q=>{q.docs.forEach(d=>mine.add(String(d.data().t).slice(0,120)));paint()}).catch(()=>{mineFor=''})};
-const tabs=()=>{const w=el('div','ctabs');for(const[k,text]of[['buy','Мої покупки'],['sell','Мої продажі']]){const n=chats.filter(c=>isSale(c)===(k==='sell')&&unread(c)).length,b=el('button','',text+(n?' ('+n+')':''));b.type='button';b.setAttribute('aria-pressed',tab===k);b.onclick=e=>{e.stopPropagation();tab=k;paint()};w.append(b)}return w};
-const paint=()=>{badge.textContent=me()?chats.filter(unread).length:0;if(me())page.querySelectorAll('.talk .kind').forEach(k=>k.textContent=isSale({ad:k.dataset.ad})?'Мої продажі':'Мої покупки');const box=page.querySelector('.chats');if(!box||!me())return;
+const tabs=()=>{const w=el('div','ctabs');for(const[k,text]of[['buy','Мої покупки'],['sell','Мої продажі']]){const n=chats.filter(c=>isSale(c)===(k==='sell')&&unread(c)).length,b=el('button','',text+(n?' ('+n+')':''));b.type='button';b.setAttribute('aria-pressed',tab===k);b.onclick=e=>{e.stopPropagation();tab=k;if(page.querySelector('.chats'))paint();else window.ychatList()};w.append(b)}return w};
+/* ті самі вкладки над відкритою перепискою */
+const topTabs=()=>{const box=page.querySelector('.talk');if(!box||!me())return;const w=tabs();w.classList.add('in-talk');w.querySelectorAll('button').forEach((b,i)=>b.onclick=e=>{e.stopPropagation();tab=i?'sell':'buy';window.ychatList()});const old=page.querySelector('.ctabs.in-talk');if(old)old.replaceWith(w);else box.before(w)};
+const paint=()=>{badge.textContent=me()?chats.filter(unread).length:0;if(me())page.querySelectorAll('.talk .kind').forEach(k=>k.textContent=isSale({ad:k.dataset.ad})?'Мої продажі':'Мої покупки');topTabs();const box=page.querySelector('.chats');if(!box||!me())return;
 const list=chats.filter(c=>isSale(c)===(tab==='sell'));box.replaceChildren(tabs(),...(list.length?list.map(c=>{const name=c.names?.[peer(c)]||'Користувач',b=el('button'),t=el('span');b.type='button';t.append(el('b','',name),el('small','',(c.ad?c.ad+' · ':'')+c.last));const av=el('i');b.append(av,t);const lab=t.querySelector('b');person(av,lab,peer(c),name,c.id,tab==='sell',c.photos||{});if(unread(c))b.append(el('em'));b.onclick=e=>{e.stopPropagation();talk(peer(c),lab.textContent,c.ad||'',c.id)};return b}):[el('p','',failed||(tab==='sell'?'Повідомлень про ваші продажі поки немає.':'Повідомлень про ваші покупки поки немає.'))]))};
 const close=()=>{stops.forEach(f=>f());stops=[]};
 new MutationObserver(()=>{if(stops.length&&!page.querySelector('.talk'))close()}).observe(page,{childList:true});
@@ -2105,7 +2160,7 @@ const chatKey=(to,ad)=>{const pair=[me().uid,to].sort().join('_'),t=String(ad||'
 const talk=(to,name,ad,cid)=>{close();const peerName=name;const u=me(),id=cid||chatKey(to,ad),ref=db().collection('chats').doc(id);
 open_(name,'<div class="talk"><div class="msgs" aria-live="polite"></div><div class="send"><label class="clip" title="Прикріпити фото, відео чи файл"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg><input type="file" aria-label="Прикріпити фото, відео чи файл"></label><input class="txt" maxlength="1000" placeholder="Повідомлення" aria-label="Повідомлення"><button type="button">Надіслати</button></div><p role="status"></p></div>');
 const box=page.querySelector('.talk'),list=box.querySelector('.msgs'),input=box.querySelector('.txt'),btn=box.querySelector('.send button'),say=x=>box.querySelector('[role=status]').textContent=x;
-face(box,to,name,id,ad);box.dataset.chat=id;const kind=el('span','kind');kind.dataset.ad=String(ad).slice(0,120);box.prepend(kind);loadMine();paint();window.ydeal?.(box,to,ad);
+face(box,to,name,id,ad);box.dataset.chat=id;loadMine();paint();window.ydeal?.(box,to,ad);tab=isSale({ad})?'sell':'buy';loadMine();topTabs();
 let listening=false;
 const listen=()=>{if(listening)return;listening=true;stops.push(ref.collection('messages').orderBy('ts','desc').limit(100).onSnapshot(q=>{if(!box.isConnected)return close();const m=q.docs.map(d=>d.data()).reverse();list.replaceChildren(...m.map(x=>bubble(ref,x.from===u.uid?'me':'',String(x.text))));list.scrollTop=list.scrollHeight;if(m.length){mark(id,m[m.length-1].ts);paint()}},e=>{listening=false;say(why(e))}))};
 stops.push(ref.onSnapshot(d=>{if(d.exists&&!d.metadata.hasPendingWrites)listen()},e=>say(why(e))));
