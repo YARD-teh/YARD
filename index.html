@@ -1122,11 +1122,11 @@ const rate=async()=>{const ref=fs().collection('reviews').doc(peer+'_'+u.uid),ol
 const row=el('div','','dstars');for(let i=1;i<=5;i++){const b=button('★',async()=>{await ref.set({seller:peer,from:u.uid,stars:i,ts:Date.now()});note='Дякуємо, оцінку збережено.'},'star'+(i<=old?' on':''));b.setAttribute('aria-label','Оцінити на '+i+' з 5');row.append(b)}return row};
 let turn=0;
 const draw=async()=>{const t=++turn,out=[];
+if(!own&&(sells||ad)&&(!sale||buy)){const b=button('Купити товар',async()=>{await tell('🛒 Хочу купити'+(ad?': '+ad:' товар'));await bought.set({seller:peer,buyer:u.uid,ad:String(ad||'').slice(0,120),status:'requested',ts:Date.now()})});b.disabled=busy||buy!==null;out.push(b)}
 if(sale?.status==='requested')out.push(el('span','Покупець хоче купити'+(sale.ad?' «'+sale.ad+'»':'')),button('Підтвердити продаж',async()=>{await sold.update({status:'confirmed'});await tell('✅ Продаж підтверджено. Тепер ви можете оцінити продавця.')}));
 else if(sale?.status==='confirmed')out.push(el('span','Ви підтвердили продаж.'));
 if(buy?.status==='requested')out.push(el('span','Чекаємо, поки продавець підтвердить продаж.'));
 else if(buy?.status==='confirmed')out.push(el('span','Покупку підтверджено. Оцініть продавця:'),await rate());
-else if(buy===null&&sells&&!sale)out.push(button('Купити товар',async()=>{await tell('🛒 Хочу купити'+(ad?': '+ad:' товар'));await bought.set({seller:peer,buyer:u.uid,ad:String(ad||'').slice(0,120),status:'requested',ts:Date.now()})}));
 if(note)out.push(el('small',note));
 if(t===turn){bar.replaceChildren(...out);bar.hidden=!out.length}};
 const stop=()=>offs.forEach(f=>f());
@@ -1139,7 +1139,8 @@ draw()}}
 <script id="peer-name">{const cache=new Map();
 window.ypname=uid=>{let c=cache.get(uid);if(!c||Date.now()-c.t>30000){const db=firebase.firestore(),read=col=>db.collection(col).doc(uid).get().then(d=>d.data()?.name||'').catch(()=>'');c={t:Date.now(),p:read('shops').then(n=>n||read('users')).then(n=>String(n).slice(0,80))};cache.set(uid,c)}return c.p}}</script>
 <style id="chatprod-css">
-html body .talk .msgs p.me:not(.att){background:#48484d!important;color:#fff!important}
+html body .talk .msgs p.me:not(.att){background:#d9d9de!important;color:#161616!important}
+html body #page .deal button.act:disabled{opacity:.5;cursor:default}
 .talk .peer .pstars{display:block;font-size:13px;color:#666}.talk .peer .pstars s{text-decoration:none;color:#d4d4d9}.talk .peer .pstars s.on{color:#f5a400}
 .talk .chead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px;padding:10px;background:#fff;border:1px solid #e8e8ea;border-radius:16px}
 .talk .chead:not(:has(.pcard)):not(:has(.deal>*)){display:none}
