@@ -1942,8 +1942,14 @@ stopList=db().collection('chats').where('users','array-contains',u.uid).onSnapsh
 
 <style id="tel-css">#page .adv .acts{flex-wrap:wrap}#page .adv .acts>*{flex:1 1 140px}#page .adv .acts .tel{padding:12px;border:1px solid #161616;border-radius:12px;color:#161616;font-weight:600;text-align:center;text-decoration:none}</style>
 <script id="tel-js">{const col=()=>window.firebase?.firestore?.().collection('adPhones'),user=()=>{try{const u=firebase.auth().currentUser;return u&&!u.isAnonymous?u:null}catch(e){return null}};
+const mine=()=>{try{return String(JSON.parse(localStorage.getItem('yard-cab'))?.phone||'').trim()}catch(e){return''}};
+/* номер із профілю переноситься в усі мої оголошення */
+const sync=async(all,n=mine())=>{const u=user();if(!u||!/^\+?[\d ()-]{10,20}$/.test(n))return;try{const q=await firebase.firestore().collection('ads').where('uid','==',u.uid).get();
+await Promise.all(q.docs.map(async d=>{const r=col().doc(d.id);if(all||!(await r.get()).data()?.phone)await r.set({uid:u.uid,phone:n})}))}catch(e){console.warn('phone sync',e)}};
+document.addEventListener('click',e=>{const b=e.target.closest('.cabbox .save');if(!b)return;const i=b.closest('.cabbox').querySelector('[name=phone]');if(i)sync(true,i.value.trim())},true);
+try{firebase.auth().onAuthStateChanged(u=>{if(u)sync(false)})}catch(e){}
 window.yphone=async(a,btn,say)=>{const u=user();if(!u)return say('Увійдіть, щоб побачити номер.');btn.disabled=true;
-try{let n=a.phone;if(!n&&a.id)n=(await col().doc(a.id).get()).data()?.phone;n=String(n||'');if(!/^\+?[\d ()-]{10,20}$/.test(n)){btn.disabled=false;return say('Продавець не вказав номер.')}
+try{let n=a.phone;if(!n&&a.id)n=(await col().doc(a.id).get()).data()?.phone;if(!n&&(!a.uid||a.uid===u.uid))n=mine();n=String(n||'');if(!/^\+?[\d ()-]{10,20}$/.test(n)){btn.disabled=false;return say('Продавець не вказав номер.')}
 const l=document.createElement('a');l.className='tel';l.href='tel:'+n.replace(/[^+\d]/g,'');l.textContent=n;btn.replaceWith(l);say('')}catch(e){btn.disabled=false;say('Не вдалося отримати номер.')}};
 const put=window.yput;if(put)window.yput=async a=>{await put(a);const u=user();if(u&&a?.id&&a.phone)try{await col().doc(a.id).set({uid:u.uid,phone:a.phone})}catch(e){}};
 const del=window.ydel;if(del)window.ydel=a=>{if(user()&&a?.id)col().doc(a.id).delete().catch(()=>{});del(a)};
