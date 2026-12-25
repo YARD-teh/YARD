@@ -1786,6 +1786,13 @@ html body #page .yshare-pop>a:hover,html body #page .yshare-pop>button:hover{bac
 .yshare-pop i{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;color:#fff}
 .yshare-pop small{display:block;margin:0;padding:0 8px;overflow-wrap:anywhere}
 .ypin{background:none;border:0}.ypin svg{display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}.ymap{background:#f2f3f0}.ymap.ygray .leaflet-tile-pane{filter:grayscale(1) brightness(1.08) contrast(.92)}.ythumb:not(.big) .leaflet-control-attribution{font-size:7px}
+.ycredit{position:absolute;right:4px;bottom:4px;z-index:1000;display:flex;align-items:center;gap:4px;font-size:9px;color:#777}.ycredit span{background:rgba(255,255,255,.85);border-radius:6px;padding:1px 5px}.ycredit span[hidden]{display:none}html body #page .ycredit button,.ycredit button{width:auto;margin:0;padding:0 2px;border:0;background:none;color:#999;font-size:12px;line-height:1;cursor:pointer}
+html body #page .ypicwrap{position:relative;align-self:start;min-width:0}
+html body #page .ypicwrap>.yshare{position:absolute;top:14px;right:66px;z-index:30}
+html body #page .ypicwrap .yshare-btn{height:42px}
+html body #page>.adv.adv .pic{aspect-ratio:4/3;width:100%}
+html body #page>.adv.adv .pic .gal-t img{object-fit:cover!important}
+@media(min-width:900px){html body #page>.adv.adv{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;padding:20px}}
 </style>
 <script id="four-features">{const page=document.getElementById('page'),q=document.getElementById('q');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -1812,9 +1819,11 @@ let gl;const whiteLib=()=>gl||(gl=new Promise((ok,no)=>{const C='https://cdn.jsd
 const load=(src,next)=>{const j=el('script');j.src=C+src;j.onload=next;j.onerror=()=>{gl=null;j.remove();no()};document.head.append(j)};
 load('maplibre-gl@5.24.0/dist/maplibre-gl.js',()=>load('@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js',ok))}));
 const draw=async(box,center,zoom)=>{const L=await leaflet();let white=true;try{await whiteLib()}catch(e){white=false}
-const m=L.map(box,{maxZoom:19}).setView(center,zoom),by='© OpenStreetMap';
-if(white)try{L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron'}).addTo(m);m.attributionControl.addAttribution('OpenFreeMap © OpenMapTiles '+by)}catch(e){white=false}
+const m=L.map(box,{maxZoom:19,zoomControl:false,attributionControl:false}).setView(center,zoom),by='© OpenStreetMap';
+if(white)try{L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron'}).addTo(m)}catch(e){white=false}
 if(!white){box.classList.add('ygray');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:by}).addTo(m)}
+/* авторство карти: 5 секунд текстом, далі лише значок ⓘ */
+const credit=el('div','ycredit'),txt=el('span','',(white?'OpenFreeMap © OpenMapTiles ':'')+by),info=btn('','ⓘ',()=>{txt.hidden=!txt.hidden});info.setAttribute('aria-label','Автори карти');credit.append(txt,info);box.append(credit);L.DomEvent.disableClickPropagation(credit);setTimeout(()=>txt.hidden=true,5000);
 setTimeout(()=>m.invalidateSize(),100);return{L,m}};
 /* темна мітка */
 const dark=L=>L.divIcon({className:'ypin',iconSize:[30,40],iconAnchor:[15,39],popupAnchor:[0,-36],html:'<svg viewBox="0 0 30 40" width="30" height="40"><path d="M15 1C7.300 1 1 7.200 1 14.900 1 25 15 39 15 39s14-14 14-24.100C29 7.200 22.700 1 15 1z" fill="#161616" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>'});
@@ -1839,7 +1848,7 @@ const url=location.href.split('#')[0]+'#ad='+a.id,U=encodeURIComponent(url),T=en
 const item=(name,color,icon,node)=>{const i=el('i');i.style.background=color;i.innerHTML=svg(icon);node.append(i,el('span','',name));pop.append(node)};
 if(!a.id||!a.uid){pop.append(el('small','','Це оголошення збережене лише в цьому браузері. Увійдіть і збережіть його ще раз, щоб ним можна було ділитися.'))}else{
 const link=(name,color,icon,href)=>{const l=el('a');l.href=href;if(href.startsWith('http')){l.target='_blank';l.rel='noopener noreferrer'}l.onclick=()=>setTimeout(()=>toggle(false));item(name,color,icon,l)};
-link('Telegram','#229ed9','<path d="M21 4L3 11l6 2 2 6 3-4 4 3z"/><path d="M9 13l8-6"/>','https://t.me/share/url?url='+U+'&text='+T);
+link('Telegram','#229ed9','<path d="M21 4L3 11l6 2 2 6 3-4 4 3z"/><path d="M9 13l8-6"/>','tg://msg_url?url='+U+'&text='+T);
 link('WhatsApp','#1faf53','<path d="M3 21l1.600-4.500A9 9 0 1 1 8 19.500z"/>','https://wa.me/?text='+T+'%20'+U);
 link('Viber','#7360f2',PHONE,'viber://forward?text='+T+'%20'+U);
 link('Facebook','#1877f2','<path d="M15 3h-2a4 4 0 0 0-4 4v14M6 12h8"/>','https://www.facebook.com/sharer/sharer.php?u='+U);
@@ -1854,7 +1863,7 @@ pop.append(say);wrap.append(open,pop);return wrap};
 const open=window.yadOpen;
 window.yadOpen=a=>{open(a);const box=page.querySelector(':scope>.adv');if(!box)return;current=box;setHash(a.id&&a.uid?a.id:'');
 const sec=el('div','ysec'),note=el('small');note.setAttribute('role','status');
-box.prepend(shareMenu(a));sec.append(note);
+const pic=box.querySelector('.pic');if(pic){const w=el('div','ypicwrap');pic.before(w);w.append(pic,shareMenu(a))}sec.append(note);
 if(!window.ylive(a))note.textContent='Термін дії цього оголошення минув.';
 const p=isHome(a)&&point(a);
 if(p)thumbMap(sec,p);
