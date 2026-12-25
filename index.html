@@ -1785,6 +1785,7 @@ html body #page .yshare-pop>a,html body #page .yshare-pop>button{display:flex;al
 html body #page .yshare-pop>a:hover,html body #page .yshare-pop>button:hover{background:#f4f4f5}
 .yshare-pop i{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;color:#fff}
 .yshare-pop small{display:block;margin:0;padding:0 8px;overflow-wrap:anywhere}
+.ypin{background:none;border:0}.ypin svg{display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}.ymap{background:#f2f3f0}.ymap.ygray .leaflet-tile-pane{filter:grayscale(1) brightness(1.08) contrast(.92)}.ythumb:not(.big) .leaflet-control-attribution{font-size:7px}
 </style>
 <script id="four-features">{const page=document.getElementById('page'),q=document.getElementById('q');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -1806,9 +1807,18 @@ try{if(navigator.share)return await navigator.share({title:a.t,url});await navig
 let lib;const leaflet=()=>lib||(lib=new Promise((ok,no)=>{const c=el('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
 const j=el('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=()=>ok(window.L);j.onerror=()=>{lib=null;j.remove();no()};document.head.append(c,j)}));
 const point=a=>{const g=String(a.f?._geo||'').split(',').map(Number);if(g.length===2&&g.every(Number.isFinite))return{at:g,exact:true};const c=window.yxy?.(a.loc);return c?{at:c,exact:false}:null};
-const draw=async(box,center,zoom)=>{const L=await leaflet(),m=L.map(box).setView(center,zoom);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);setTimeout(()=>m.invalidateSize(),100);return{L,m}};
-const pin=(L,m,p)=>L.circleMarker(p.at,{radius:p.exact?9:14,color:'#161616',weight:2,fillOpacity:p.exact?.8:.2}).addTo(m);
+/* біла карта OpenFreeMap (безкоштовна, без ключа); якщо не завантажиться, то сіра OSM */
+let gl;const whiteLib=()=>gl||(gl=new Promise((ok,no)=>{const C='https://cdn.jsdelivr.net/npm/',c=el('link');c.rel='stylesheet';c.href=C+'maplibre-gl@5.24.0/dist/maplibre-gl.css';document.head.append(c);
+const load=(src,next)=>{const j=el('script');j.src=C+src;j.onload=next;j.onerror=()=>{gl=null;j.remove();no()};document.head.append(j)};
+load('maplibre-gl@5.24.0/dist/maplibre-gl.js',()=>load('@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js',ok))}));
+const draw=async(box,center,zoom)=>{const L=await leaflet();let white=true;try{await whiteLib()}catch(e){white=false}
+const m=L.map(box,{maxZoom:19}).setView(center,zoom),by='© OpenStreetMap';
+if(white)try{L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron'}).addTo(m);m.attributionControl.addAttribution('OpenFreeMap © OpenMapTiles '+by)}catch(e){white=false}
+if(!white){box.classList.add('ygray');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:by}).addTo(m)}
+setTimeout(()=>m.invalidateSize(),100);return{L,m}};
+/* темна мітка */
+const dark=L=>L.divIcon({className:'ypin',iconSize:[30,40],iconAnchor:[15,39],popupAnchor:[0,-36],html:'<svg viewBox="0 0 30 40" width="30" height="40"><path d="M15 1C7.300 1 1 7.200 1 14.900 1 25 15 39 15 39s14-14 14-24.100C29 7.200 22.700 1 15 1z" fill="#161616" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>'});
+const pin=(L,m,p)=>(p.exact?L.marker(p.at,{icon:dark(L)}):L.circleMarker(p.at,{radius:14,color:'#161616',weight:2,fillOpacity:.2})).addTo(m);
 const mapButton=(host,label,build)=>host.append(btn('ymapbtn',label,async b=>{b.disabled=true;const box=el('div','ymap');b.after(box);try{await build(box);b.hidden=true}catch(e){box.remove();b.disabled=false;b.textContent='Карта не завантажилась. Спробувати ще раз'}}));
 
 /* мініатюра карти: натиск розгортає, кнопка згортає */
@@ -1871,7 +1881,7 @@ const note=el('small','',old?'Точку вже позначено.':'Без т�
 mapButton(sec,'Позначити точку на карті',async box=>{const loc=f.querySelector('[name=loc]')?.value,have=point({f:{_geo:input.value},loc});const{L,m}=await draw(box,have?.at||[49,31.5],have?(have.exact?17:13):6);let mark=null;
 const drop=btn('ylink','Прибрати точку',()=>{mark?.remove();mark=null;input.value='';drop.hidden=true;note.textContent='Точку прибрано. Натисніть «Опублікувати», щоб зберегти.'});drop.hidden=true;
 const read=()=>{const p=mark.getLatLng().wrap();input.value=[+p.lat.toFixed(6),+p.lng.toFixed(6)].join(',');note.textContent='Точку позначено. Її можна перетягнути. Натисніть «Опублікувати», щоб зберегти.'};
-const place=at=>{if(mark)mark.setLatLng(at);else mark=L.marker(at,{draggable:true}).addTo(m).on('dragend',read);drop.hidden=false};
+const place=at=>{if(mark)mark.setLatLng(at);else mark=L.marker(at,{draggable:true,icon:dark(L)}).addTo(m).on('dragend',read);drop.hidden=false};
 if(input.value&&have?.exact)place(have.at);
 m.on('click',e=>{place(e.latlng);read()});
 const me=btn('ylink','Я зараз тут',()=>{if(!navigator.geolocation)return note.textContent='Браузер не вміє визначати місце. Позначте точку на карті.';note.textContent='Визначаємо місце…';navigator.geolocation.getCurrentPosition(r=>{const at=[r.coords.latitude,r.coords.longitude];place(at);m.setView(at,18);read();note.textContent='Точку поставлено з точністю приблизно '+Math.round(r.coords.accuracy)+' м. Перевірте й за потреби перетягніть.'},()=>note.textContent='Не вдалося визначити місце. Позначте точку на карті.',{enableHighAccuracy:true,timeout:15000})});
