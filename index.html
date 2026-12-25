@@ -1776,6 +1776,15 @@ const base=window.yplace;if(base)window.yplace=a=>{const r=base(a);if(!pets.incl
 .ysec{margin:14px 0;text-align:left}.ysec small{display:block;margin-top:6px;color:#666}
 html body .wrap>.ysave#ysave#ysave{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 0}html body .wrap>.ysave#ysave#ysave:empty{display:none!important}
 .ysave span{display:inline-flex}.ysave span button{border-radius:12px 0 0 12px}.ysave span button+button{border-radius:0 12px 12px 0;border-left:0}.ysave b{color:#c22}
+.ythumb{position:relative;width:180px;max-width:100%;margin:10px 0}.ythumb .ymap{height:120px;margin:0}.ythumb.big{width:100%}.ythumb.big .ymap{height:320px}.ythumb:not(.big) .leaflet-control-container{font-size:9px}.ythumb:not(.big) .leaflet-control-zoom{display:none}.yhit{position:absolute;inset:0 0 16px;width:100%;border:0;background:transparent;cursor:zoom-in;z-index:1}.yhit[hidden]{display:none}
+html body #page>.adv>.yshare{grid-column:1/-1;justify-self:end;position:relative;margin:0 0 -24px}
+html body #page .yshare-btn{display:flex;align-items:center;gap:8px;padding:10px 18px;border:1px solid #e2e2e6;border-radius:999px;background:#fff;color:#161616;font-family:inherit;font-size:14px;font-weight:600;line-height:1;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer}
+html body #page .yshare-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:240px;padding:8px;max-height:70vh;overflow:auto;background:#fff;color:#161616;border:1px solid #e8e8ea;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.18)}
+html body #page .yshare-pop[hidden]{display:none}
+html body #page .yshare-pop>a,html body #page .yshare-pop>button{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:8px;border:0;border-radius:12px;background:none;color:#161616;font:inherit;font-size:14px;text-align:left;text-decoration:none;cursor:pointer}
+html body #page .yshare-pop>a:hover,html body #page .yshare-pop>button:hover{background:#f4f4f5}
+.yshare-pop i{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%;color:#fff}
+.yshare-pop small{display:block;margin:0;padding:0 8px;overflow-wrap:anywhere}
 </style>
 <script id="four-features">{const page=document.getElementById('page'),q=document.getElementById('q');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -1802,14 +1811,43 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribu
 const pin=(L,m,p)=>L.circleMarker(p.at,{radius:p.exact?9:14,color:'#161616',weight:2,fillOpacity:p.exact?.8:.2}).addTo(m);
 const mapButton=(host,label,build)=>host.append(btn('ymapbtn',label,async b=>{b.disabled=true;const box=el('div','ymap');b.after(box);try{await build(box);b.hidden=true}catch(e){box.remove();b.disabled=false;b.textContent='Карта не завантажилась. Спробувати ще раз'}}));
 
+/* мініатюра карти: натиск розгортає, кнопка згортає */
+const thumbMap=async(sec,p)=>{const wrap=el('div','ythumb'),box=el('div','ymap'),zoom=p.exact?16:12;let map,big=false;
+const hit=btn('yhit','',()=>set(true)),less=btn('ylink','Згорнути карту',()=>set(false));hit.setAttribute('aria-label','Розгорнути карту');less.hidden=true;
+const set=on=>{big=on;wrap.classList.toggle('big',on);hit.hidden=on;less.hidden=!on;if(!map)return;['dragging','touchZoom','doubleClickZoom','scrollWheelZoom','boxZoom','keyboard'].forEach(k=>map[k]?.[on?'enable':'disable']());map.invalidateSize();map.setView(p.at,zoom,{animate:false})};
+wrap.append(box,hit);sec.append(wrap,less);if(!p.exact)sec.append(el('small','','Точну адресу не вказано, на карті лише місто.'));
+try{const{L,m}=await draw(box,p.at,zoom);map=m;pin(L,m,p);set(big)}catch(e){wrap.remove();less.remove();sec.append(btn('ylink','Карта не завантажилась. Спробувати ще раз',b=>{b.remove();thumbMap(sec,p)}))}};
+
+/* меню «Поділитися» */
+const svg=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const PHONE='<path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>';
+const shareMenu=a=>{const wrap=el('div','yshare'),pop=el('div','yshare-pop'),say=el('small');pop.hidden=true;say.setAttribute('role','status');
+const open=btn('yshare-btn','',()=>toggle(pop.hidden));open.innerHTML=svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/>')+'<span>Поділитися</span>';
+const toggle=on=>{pop.hidden=!on;open.setAttribute('aria-expanded',String(on));say.textContent='';if(on){addEventListener('click',out,true);addEventListener('keydown',esc)}else{removeEventListener('click',out,true);removeEventListener('keydown',esc)}};
+const out=e=>{if(!wrap.contains(e.target))toggle(false)},esc=e=>{if(e.key==='Escape')toggle(false)};toggle(false);
+const url=location.href.split('#')[0]+'#ad='+a.id,U=encodeURIComponent(url),T=encodeURIComponent(a.t||'');
+const item=(name,color,icon,node)=>{const i=el('i');i.style.background=color;i.innerHTML=svg(icon);node.append(i,el('span','',name));pop.append(node)};
+if(!a.id||!a.uid){pop.append(el('small','','Це оголошення збережене лише в цьому браузері. Увійдіть і збережіть його ще раз, щоб ним можна було ділитися.'))}else{
+const link=(name,color,icon,href)=>{const l=el('a');l.href=href;if(href.startsWith('http')){l.target='_blank';l.rel='noopener noreferrer'}l.onclick=()=>setTimeout(()=>toggle(false));item(name,color,icon,l)};
+link('Telegram','#229ed9','<path d="M21 4L3 11l6 2 2 6 3-4 4 3z"/><path d="M9 13l8-6"/>','https://t.me/share/url?url='+U+'&text='+T);
+link('WhatsApp','#1faf53','<path d="M3 21l1.600-4.500A9 9 0 1 1 8 19.500z"/>','https://wa.me/?text='+T+'%20'+U);
+link('Viber','#7360f2',PHONE,'viber://forward?text='+T+'%20'+U);
+link('Facebook','#1877f2','<path d="M15 3h-2a4 4 0 0 0-4 4v14M6 12h8"/>','https://www.facebook.com/sharer/sharer.php?u='+U);
+link('Threads','#000','<circle cx="12" cy="12" r="4"/><path d="M16 8v5.500a2.500 2.500 0 0 0 5 0V12a9 9 0 1 0-4 7.500"/>','https://www.threads.net/intent/post?text='+T+'%20'+U);
+item('Instagram','#d62976','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/>',btn('','',async()=>{try{await navigator.clipboard.writeText(url)}catch(e){say.textContent='Скопіюйте посилання: '+url;return}say.textContent='Посилання скопійовано. Вставте його в Instagram: ';const go=el('a','','відкрити Instagram');go.href='https://www.instagram.com/';go.target='_blank';go.rel='noopener noreferrer';say.append(go)}));
+link('Ел. пошта','#666','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>','mailto:?subject='+T+'&body='+U);
+item('Копіювати посилання','#161616','<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',btn('','',async()=>{try{await navigator.clipboard.writeText(url);say.textContent='Посилання скопійовано.'}catch(e){say.textContent=url}}));
+if(navigator.share)item('Інші застосунки','#999','<path d="M5 12h.01M12 12h.01M19 12h.01"/>',btn('','',()=>share(a,t=>say.textContent=t)))}
+pop.append(say);wrap.append(open,pop);return wrap};
+
 /* сторінка оголошення */
 const open=window.yadOpen;
 window.yadOpen=a=>{open(a);const box=page.querySelector(':scope>.adv');if(!box)return;current=box;setHash(a.id&&a.uid?a.id:'');
 const sec=el('div','ysec'),note=el('small');note.setAttribute('role','status');
-sec.append(btn('ylink','Поділитися',()=>share(a,t=>note.textContent=t)),note);
+box.prepend(shareMenu(a));sec.append(note);
 if(!window.ylive(a))note.textContent='Термін дії цього оголошення минув.';
 const p=isHome(a)&&point(a);
-if(p){sec.append(' ');mapButton(sec,'Показати на карті',async box=>{const{L,m}=await draw(box,p.at,p.exact?16:12);pin(L,m,p)});if(!p.exact)sec.append(el('small','','Точну адресу не вказано, на карті буде лише місто.'))}
+if(p)thumbMap(sec,p);
 (box.querySelector('.sum')||box).after(sec)};
 new MutationObserver(()=>{if(current&&(!current.isConnected||!document.body.classList.contains('page'))){current=null;setHash('')}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 const fromLink=async()=>{const id=hashId();if(!id)return;let a=all().find(x=>x.id===id);
@@ -1830,11 +1868,17 @@ const formPoint=()=>page.querySelectorAll('.myform').forEach(f=>{const cat=f.que
 let sec=f.querySelector('.ypoint');
 if(!sec){const old=window.ymine?.ads[+save.dataset.n]?.f?._geo||'';sec=el('div','ysec ypoint');const input=el('input');input.type='hidden';input.dataset.fl='_geo';input.value=old;
 const note=el('small','',old?'Точку вже позначено.':'Без точки на карті буде видно лише місто.');
-mapButton(sec,'Позначити точку на карті',async box=>{const have=point({f:{_geo:input.value},loc:f.querySelector('[name=loc]')?.value});const{L,m}=await draw(box,have?.at||[49,31.5],have?(have.exact?16:12):6);let mark=input.value&&have?pin(L,m,have):null;
-m.on('click',e=>{const at=[+e.latlng.lat.toFixed(5),+e.latlng.lng.toFixed(5)];mark?.remove();mark=pin(L,m,{at,exact:true});input.value=at.join(',');note.textContent='Точку позначено. Натисніть «Опублікувати», щоб зберегти.'})});
+mapButton(sec,'Позначити точку на карті',async box=>{const loc=f.querySelector('[name=loc]')?.value,have=point({f:{_geo:input.value},loc});const{L,m}=await draw(box,have?.at||[49,31.5],have?(have.exact?17:13):6);let mark=null;
+const drop=btn('ylink','Прибрати точку',()=>{mark?.remove();mark=null;input.value='';drop.hidden=true;note.textContent='Точку прибрано. Натисніть «Опублікувати», щоб зберегти.'});drop.hidden=true;
+const read=()=>{const p=mark.getLatLng().wrap();input.value=[+p.lat.toFixed(6),+p.lng.toFixed(6)].join(',');note.textContent='Точку позначено. Її можна перетягнути. Натисніть «Опублікувати», щоб зберегти.'};
+const place=at=>{if(mark)mark.setLatLng(at);else mark=L.marker(at,{draggable:true}).addTo(m).on('dragend',read);drop.hidden=false};
+if(input.value&&have?.exact)place(have.at);
+m.on('click',e=>{place(e.latlng);read()});
+const me=btn('ylink','Я зараз тут',()=>{if(!navigator.geolocation)return note.textContent='Браузер не вміє визначати місце. Позначте точку на карті.';note.textContent='Визначаємо місце…';navigator.geolocation.getCurrentPosition(r=>{const at=[r.coords.latitude,r.coords.longitude];place(at);m.setView(at,18);read();note.textContent='Точку поставлено з точністю приблизно '+Math.round(r.coords.accuracy)+' м. Перевірте й за потреби перетягніть.'},()=>note.textContent='Не вдалося визначити місце. Позначте точку на карті.',{enableHighAccuracy:true,timeout:15000})});
+box.after(me,' ',drop)});
 sec.append(input,note);(save.closest('.ed-act')||save).before(sec)}
-const show=cat.value==='Нерухомість';if(sec.hidden===show)sec.hidden=!show});
-addEventListener('change',e=>{if(e.target.matches?.('.myform [name=c]'))formPoint()});
+const show=isHome({c:cat.value.trim(),sub:f.querySelector('[name=sub]')?.value||'',t:f.querySelector('[name=t]')?.value||'',f:{}});if(sec.hidden===show)sec.hidden=!show});
+['input','change','focusout'].forEach(type=>addEventListener(type,e=>{if(e.target.closest?.('.myform'))setTimeout(formPoint)}));
 
 /* карта всіх оголошень категорії */
 const listMap=()=>{const bar=page.querySelector(':scope>.srt'),title=page.querySelector(':scope>h2')?.textContent.trim();
