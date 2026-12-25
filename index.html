@@ -1149,7 +1149,7 @@ const rate=async()=>{const ref=fs().collection('reviews').doc(peer+'_'+u.uid),ol
 const row=el('div','','dstars');for(let i=1;i<=5;i++){const b=button('★',async()=>{await ref.set({seller:peer,from:u.uid,stars:i,ts:Date.now()});note='Дякуємо, оцінку збережено.'},'star'+(i<=old?' on':''));b.setAttribute('aria-label','Оцінити на '+i+' з 5');row.append(b)}return row};
 let turn=0;
 const draw=async()=>{const t=++turn,out=[];cards();
-if(!own&&(sells||ad)&&(!sale||buy)){const pending=rawBuy?.status==='requested',b=button('Купити товар',async()=>{const o=pack({name:u.displayName,...saved()});if(full(o)&&buy?.status!=='declined')await send(o);else form=true});
+if(!isOwn()&&(sells||ad)&&(!sale||buy)){const pending=rawBuy?.status==='requested',b=button('Купити товар',async()=>{const o=pack({name:u.displayName,...saved()});if(full(o)&&buy?.status!=='declined')await send(o);else form=true});
 b.disabled=busy||buy===undefined||pending;if(buy?.status==='confirmed'){b.textContent='✓ Покупку підтверджено';b.className='act done';b.disabled=true}out.push(b);
 if(pending&&!buy)out.push(el('span','Ваше інше замовлення в цього продавця ще чекає підтвердження.'));
 if(form&&!pending)out.push(orderForm())}
@@ -1164,8 +1164,8 @@ const stop=()=>offs.forEach(f=>f());
 const watch=(ref,set)=>offs.push(ref.onSnapshot(d=>{if(!bar.isConnected)return stop();const x=d.exists?d.data():null;set(x&&(x.ad||'')===title?x:null,x);draw()},()=>{note='Покупки тимчасово недоступні.';draw()}));
 new MutationObserver(cards).observe(msgs,{childList:true});
 watch(bought,(x,raw)=>{buy=x;rawBuy=raw});watch(sold,x=>sale=x);
-const own=!!ad&&!!window.ymine?.ads.some(a=>a.t===ad&&(!a.uid||a.uid===u.uid));
-if(!own)fs().collection('ads').where('off','==',false).where('uid','==',peer).limit(1).get().then(q=>{sells=q.docs.length>0;draw()}).catch(()=>{});
+const isOwn=()=>!!ad&&box.dataset.sells!=='1'&&!!window.ymine?.ads?.some(a=>a.t===ad&&(!a.uid||a.uid===u.uid));box.addEventListener('redraw',()=>draw());
+if(!isOwn())fs().collection('ads').where('off','==',false).where('uid','==',peer).limit(1).get().then(q=>{sells=q.docs.length>0;draw()}).catch(()=>{});
 draw()}}
 </script>
 <script id="peer-name">{const cache=new Map();
@@ -1363,6 +1363,50 @@ html body #qc#qc .qbuy .deal .omodal .oform{box-sizing:border-box;width:min(420p
 html body #qc#qc .qbuy .deal .oform label{display:block;font-size:13px;color:#666}html body #qc#qc .qbuy .deal .oform :is(input,select){display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 14px;border:1px solid #e2e2e5;border-radius:12px;background:#fff;color:#161616;font:inherit;font-size:14px}
 html body #qc#qc .qbuy .deal .oform>button{display:block;width:100%;box-sizing:border-box;padding:12px;text-align:center!important;border-radius:12px;background:#161616;color:#fff;text-align:center;font-weight:600}
 html body #qc#qc .qbuy .deal .ohd{display:flex;align-items:center;justify-content:space-between}html body #qc#qc .qbuy .deal .ohd button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f1f1f3}</style>
+<style id="ed-price-css">
+html body #page[data-addonly]>h2,html body #page[data-addonly]>h2::after{display:none!important;content:none!important}
+html body #page .ed .ed-cur{flex:none;width:auto;min-height:40px;padding:0 8px;border:0;border-radius:10px;background:#f4f4f5;color:#161616;font:700 20px inherit;font-family:inherit;cursor:pointer}
+html body #page .ed .ed-hint{display:block;min-height:0;margin:4px 0 0;color:#777;font-size:12px}
+html body #page .ed .ed-hint:empty{display:none}
+html body #page .ed .ed-sug{margin:6px 0 0;padding:10px;border:1px solid #e2e2e5;border-radius:14px;background:#fff;box-shadow:0 8px 24px -12px rgba(0,0,0,.25)}
+html body #page .ed .ed-sug[hidden]{display:none}
+html body #page .ed .ed-sug>small{display:block;margin:0 0 8px;color:#777;font-size:12px}
+html body #page .ed .ed-sug>div{display:flex;flex-wrap:wrap;gap:8px}
+html body #page .ed .ed-sug button{min-height:40px;padding:0 14px;border:1px solid #e2e2e5;border-radius:999px;background:#f4f4f5;color:#161616;font:600 14px inherit;font-family:inherit;cursor:pointer}
+html body #page .ed .ed-sug button:hover{background:#161616;color:#fff;border-color:#161616}
+html body #page .ed .ed-price .dd{flex:none;width:88px;min-width:0}
+html body #page .ed .ed-price .dd-b{min-height:44px}
+</style>
+<script id="ed-price-js">(function(){
+var page=document.getElementById('page');if(!page)return;
+var FB={USD:41.5,EUR:48.5},R=null,SYM={UAH:'₴',USD:'$',EUR:'€'},live=false;
+function rates(){if(R)return R;try{var c=JSON.parse(localStorage.getItem('yrates'));if(c&&Date.now()-c.t<432e5){R=c.r;live=true;return R}}catch(e){}return FB}
+function load(){try{fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json').then(function(r){return r.json()}).then(function(a){var r={};a.forEach(function(x){if(x.cc==='USD'||x.cc==='EUR')r[x.cc]=+x.rate});if(r.USD&&r.EUR){R=r;live=true;try{localStorage.setItem('yrates',JSON.stringify({t:Date.now(),r:r}))}catch(e){}[].forEach.call(page.querySelectorAll('.myform'),hint)}}).catch(function(){})}catch(e){}}
+function rate(c){return c==='UAH'?1:(rates()[c]||1)}
+function n(v){return Math.round(v).toLocaleString('uk-UA')}
+function feed(){try{return window.yfeed||JSON.parse(localStorage.getItem('ya'))||[]}catch(e){return[]}}
+function cur(f){return(f.querySelector('.ed-cur')||{}).value||'UAH'}
+function hint(f){var h=f.querySelector('.ed-hint'),i=f.querySelector('[name=p]');if(!h||!i)return;var v=+i.value,c=cur(f);h.textContent=c!=='UAH'&&v>0?'≈ '+n(v*rate(c))+' ₴'+(live?'':' (орієнтовний курс)'):''}
+function similar(f){var t=String((f.querySelector('[name=t]')||{}).value||'').toLowerCase(),w=t.split(/[^a-zа-яіїєґ0-9]+/i).filter(function(x){return x.length>=3}),cat=String((f.querySelector('[name=c]')||{}).value||'').trim(),all=feed().filter(function(a){return a&&!a.off&&+a.p>0&&a.t});
+var l=w.length?all.filter(function(a){var s=String(a.t).toLowerCase();return w.some(function(x){return s.indexOf(x)>=0})}):[];if(!l.length&&cat)l=all.filter(function(a){return a.c===cat});return l.map(function(a){return+a.p}).sort(function(a,b){return a-b})}
+function sug(f,show){var box=f.querySelector('.ed-sug'),i=f.querySelector('[name=p]');if(!box)return;if(!show){box.hidden=true;return}
+var p=similar(f);if(!p.length){box.hidden=true;return}var c=cur(f),k=rate(c),lo=p[0],hi=p[p.length-1],avg=p.reduce(function(a,b){return a+b},0)/p.length,opts=lo===hi?[['Ціна в схожих',lo]]:[['Мін.',lo],['Середня',avg],['Макс.',hi]];
+box.innerHTML='<small>Схожі оголошення: '+p.length+'</small><div>'+opts.map(function(o){return'<button type="button" data-v="'+Math.round(o[1]/k)+'">'+o[0]+' · '+n(o[1]/k)+' '+SYM[c]+'</button>'}).join('')+'</div>';box.hidden=false}
+function deco(f){var lab=f.querySelector('.ed-price');if(!lab||lab.dataset.cur)return;lab.dataset.cur='1';var i=lab.querySelector('input'),b=lab.querySelector('b'),s=document.createElement('select');s.className='ed-cur';s.setAttribute('aria-label','Валюта');
+[['UAH','₴'],['USD','$'],['EUR','€']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];s.append(op)});if(b)b.replaceWith(s);else lab.append(s);
+var h=document.createElement('small');h.className='ed-hint';h.setAttribute('aria-live','polite');var box=document.createElement('div');box.className='ed-sug';box.hidden=true;box.setAttribute('role','group');box.setAttribute('aria-label','Підказки ціни');lab.after(h);h.after(box);
+i.setAttribute('aria-label','Ціна');
+i.addEventListener('focus',function(){sug(f,true)});i.addEventListener('input',function(){hint(f);sug(f,true)});
+i.addEventListener('blur',function(){setTimeout(function(){if(!box.contains(document.activeElement))box.hidden=true},150)});
+i.addEventListener('keydown',function(e){if(e.key==='Escape')box.hidden=true});
+s.addEventListener('change',function(){hint(f);sug(f,document.activeElement===i)});
+box.addEventListener('mousedown',function(e){e.preventDefault()});
+box.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;i.value=b.dataset.v;box.hidden=true;hint(f);i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()});
+hint(f)}
+function scan(){[].forEach.call(page.querySelectorAll('.myform'),deco)}
+new MutationObserver(scan).observe(page,{childList:true,subtree:true});scan();load();
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-my=save]');if(!b)return;var f=b.closest('.myform'),s=f&&f.querySelector('.ed-cur');if(!s||s.value==='UAH')return;var i=f.querySelector('[name=p]'),v=+i.value;if(v>0){i.value=Math.round(v*rate(s.value));s.value='UAH';hint(f)}},true);
+})();</script>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
@@ -2359,7 +2403,7 @@ const ava=$('header i'),b=$('header b');ava.textContent=String(name).charAt(0).t
 const strip=$('.qa');strip.hidden=!ad;strip.replaceChildren();if(ad){const card=document.createElement('button');card.type='button';card.innerHTML='<i></i><span><b></b><small></small></span><em>›</em>';card.querySelector('b').textContent=ad;card.querySelector('small').textContent='Оголошення';card.disabled=true;strip.append(card);
 const host=document.createElement('div');host.className='talk qbuy';host.dataset.chat=id;host.innerHTML='<div class="peer" hidden><b></b></div><div class="msgs" hidden></div>';host.querySelector('b').textContent=name;strip.append(host);try{window.ydeal?.(host,to,ad)}catch(e){console.warn('buy',e)}
 (async()=>{const same=x=>String(x.t||'').trim()===String(ad).trim(),get=async uid=>{try{return await window.yby?.(uid)||[]}catch(e){return[]}};
-let a=(await get(to)).find(same);if(!a){const u=me();a=(window.ymine?.ads||[]).find(same)||(await get(u.uid)).find(same);if(a&&cur?.id===id)$('header small').textContent='Сторінка покупця ›'}
+let a=(await get(to)).find(same);if(a){host.dataset.sells='1';host.dispatchEvent(new Event('redraw'))}if(!a){const u=me();a=(window.ymine?.ads||[]).find(same)||(await get(u.uid)).find(same);if(a&&cur?.id===id)$('header small').textContent='Сторінка покупця ›'}
 if(cur?.id!==id)return;if(!a){card.querySelector('i').hidden=true;return}card.disabled=false;card.querySelector('small').textContent=Number(a.p||0).toLocaleString('uk-UA')+' ₴';
 let src=a.th||a.img;if(!src&&a.id)try{const v=(await db().collection('adPhotos').doc(a.id).get()).data()?.img;if(/^data:image\/(jpeg|png|webp);base64,/.test(v||''))src=v}catch(e){}
 if(src){const i=new Image;i.alt='';i.src=src;card.querySelector('i').replaceChildren(i)}else card.querySelector('i').hidden=true;card.onclick=e=>{e.stopPropagation();window.yadOpen?.(a)}})()}
