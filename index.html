@@ -601,7 +601,43 @@ btn.onclick=()=>{if(box.hidden){toggle(true);show(region?2:1)}else toggle(false)
 box.onclick=e=>{const t=e.target.closest('button');if(!t)return;const v=t.dataset.v,step=+box.dataset.step;if(v==='<'){region='';show(step-1)}else if(step===0){country=v;region='';btn.textContent=v;show(1)}else if(step===1){if(v==='*')pick(country);else{region=v;show(2)}}else pick(v==='*'?full(region):v)};
 document.addEventListener('click',e=>{if(!hs.contains(e.target))toggle(false)},true);document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
 const run=()=>{document.body.classList.remove('page','shop');q.dispatchEvent(new Event('input',{bubbles:true}));if(q.value.trim())document.getElementById('popular')?.scrollIntoView({behavior:'smooth'})};
-hs.querySelector('.go').onclick=e=>{e.stopPropagation();run()};hs.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')run()});hs.addEventListener('click',e=>e.stopPropagation())}</script><style id="loc">header .hs{position:relative}
+hs.querySelector('.go').onclick=e=>{e.stopPropagation();run()};hs.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')run()});hs.addEventListener('click',e=>e.stopPropagation())}</script><script id="near-js">{const hs=document.querySelector('header .hs'),btn=hs.querySelector('.town'),box=hs.querySelector('.loc');
+const norm=v=>String(v||'').replace(/['’ʼ`]/g,'’').replace(/^\s*(м\.|місто)\s*/i,'').split(',')[0].trim().toLowerCase();
+const xy=Object.fromEntries('Київ 50.45 30.52;Вінниця 49.23 28.47;Жмеринка 49.04 28.11;Могилів-Подільський 48.45 27.80;Хмільник 49.56 27.96;Луцьк 50.75 25.33;Ковель 51.21 24.71;Володимир 50.85 24.32;Нововолинськ 50.73 24.17;Дніпро 48.46 35.05;Кривий Ріг 47.91 33.39;Кам’янське 48.51 34.61;Нікополь 47.57 34.39;Павлоград 48.53 35.87;Краматорськ 48.74 37.58;Слов’янськ 48.87 37.62;Маріуполь 47.10 37.54;Донецьк 48.00 37.80;Житомир 50.25 28.66;Бердичів 49.90 28.60;Коростень 50.95 28.64;Звягель 50.59 27.62;Новоград-Волинський 50.59 27.62;Ужгород 48.62 22.29;Мукачево 48.44 22.72;Хуст 48.18 23.30;Берегове 48.21 22.65;Запоріжжя 47.84 35.14;Мелітополь 46.85 35.37;Бердянськ 46.76 36.79;Енергодар 47.50 34.66;Івано-Франківськ 48.92 24.71;Калуш 49.04 24.36;Коломия 48.53 25.04;Надвірна 48.63 24.58;Біла Церква 49.80 30.12;Бровари 50.51 30.79;Бориспіль 50.35 30.96;Ірпінь 50.52 30.25;Буча 50.55 30.22;Фастів 50.08 29.92;Обухів 50.11 30.62;Вишневе 50.39 30.37;Кропивницький 48.51 32.26;Олександрія 48.67 33.12;Світловодськ 49.05 33.24;Луганськ 48.57 39.31;Сєвєродонецьк 48.95 38.49;Лисичанськ 48.90 38.43;Львів 49.84 24.03;Дрогобич 49.35 23.51;Стрий 49.26 23.85;Червоноград 50.39 24.23;Шептицький 50.39 24.23;Самбір 49.52 23.20;Трускавець 49.28 23.51;Броди 50.08 25.15;Золочів 49.81 24.90;Миколаїв 46.98 31.99;Первомайськ 48.04 30.85;Вознесенськ 47.56 31.33;Одеса 46.48 30.73;Ізмаїл 45.35 28.84;Чорноморськ 46.30 30.66;Білгород-Дністровський 46.19 30.34;Полтава 49.59 34.55;Кременчук 49.07 33.42;Миргород 49.96 33.61;Лубни 50.02 33.00;Рівне 50.62 26.25;Дубно 50.42 25.73;Вараш 51.35 25.85;Сарни 51.34 26.60;Суми 50.91 34.80;Конотоп 51.24 33.20;Шостка 51.86 33.47;Охтирка 50.31 34.90;Тернопіль 49.55 25.59;Чортків 49.02 25.80;Кременець 50.10 25.73;Харків 49.99 36.23;Лозова 48.89 36.32;Ізюм 49.21 37.25;Чугуїв 49.84 36.69;Херсон 46.64 32.62;Нова Каховка 46.75 33.35;Генічеськ 46.17 34.80;Хмельницький 49.42 26.98;Кам’янець-Подільський 48.68 26.58;Шепетівка 50.18 27.06;Черкаси 49.44 32.06;Умань 48.75 30.22;Сміла 49.22 31.89;Чернівці 48.29 25.94;Новодністровськ 48.58 27.44;Хотин 48.51 26.49;Чернігів 51.50 31.29;Ніжин 51.05 31.89;Прилуки 50.59 32.39;Сімферополь 44.95 34.10;Севастополь 44.61 33.52;Ялта 44.50 34.17;Євпаторія 45.19 33.37;Варшава 52.23 21.01;Радом 51.40 21.15;Краків 50.06 19.94;Тарнув 50.01 20.99;Вроцлав 51.11 17.04;Легниця 51.21 16.16;Люблін 51.25 22.57;Холм 51.14 23.47;Берлін 52.52 13.41;Мюнхен 48.14 11.58;Нюрнберг 49.45 11.08;Франкфурт-на-Майні 50.11 8.68;Вісбаден 50.08 8.24;Прага 50.08 14.44;Брно 49.20 16.61;Зноймо 48.86 16.05'.split(';').map(x=>{const p=x.split(' '),lon=+p.pop(),lat=+p.pop();return[norm(p.join(' ')),[lat,lon]]}));
+const km=(a,b)=>{const r=Math.PI/180,h=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+let radius=0,was=btn.textContent;
+const place=()=>btn.textContent.trim(),city=()=>xy[norm(place())];
+window.ynear=a=>{const p=place(),loc=norm(a.loc);if(p==='Україна')return true;
+const c=city();if(c)return loc===norm(p)||!!(radius&&xy[loc]&&km(c,xy[loc])<=radius);
+const geo=window.ygeo;if(geo[p])return Object.entries(geo[p]).some(([r,l])=>loc===norm(r)||l.some(n=>norm(n)===loc));
+for(const g of Object.values(geo))for(const[r,l]of Object.entries(g))if(p===r||p===r+' область')return loc===norm(p)||loc===norm(r)||l.some(n=>norm(n)===loc);
+return loc===norm(p)};
+const update=()=>dispatchEvent(new Event('yads'));
+const mark=()=>{if(city()&&radius)btn.dataset.r=radius;else delete btn.dataset.r};
+const panel=document.createElement('div');panel.className='rad';
+panel.innerHTML='<label><span>Радіус пошуку</span><output></output><input type="range" min="0" max="100" step="5" value="0"></label><button type="button">Готово</button>';
+const range=panel.querySelector('input'),out=panel.querySelector('output');
+const text=()=>out.textContent=radius?'+'+radius+' км':'тільки місто';text();
+let timer;range.oninput=()=>{radius=+range.value;text();mark();clearTimeout(timer);timer=setTimeout(update,200)};
+panel.onclick=e=>{e.stopPropagation();if(e.target.closest('button')){box.hidden=true;btn.setAttribute('aria-expanded',false)}};
+const find=document.createElement('div');find.className='find';find.innerHTML='<input type="search" placeholder="Введіть місто" aria-label="Введіть місто" autocomplete="off"><div></div>';
+const typed=find.querySelector('input'),hints=find.lastChild,names=()=>[...new Set(Object.values(window.ygeo).flatMap(g=>Object.values(g).flat()))];
+const attach=()=>{if(box.firstChild!==find)box.prepend(find);if(city()){if(find.nextSibling!==panel)find.after(panel)}else panel.remove()};
+const choose=(n,open)=>{was=n;btn.textContent=btn.title=n;typed.value='';hints.textContent='';mark();attach();box.hidden=!open;btn.setAttribute('aria-expanded',open);box.scrollTop=0;update()};
+const matches=()=>{const v=norm(typed.value);return v?names().filter(n=>norm(n).startsWith(v)).slice(0,6):[]};
+typed.oninput=()=>{const l=matches();hints.replaceChildren(...l.map(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;return b}));if(!l.length&&typed.value.trim())hints.textContent='Такого міста немає в списку'};
+find.onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(b)choose(b.textContent,true)};
+find.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();e.stopPropagation();const n=matches()[0];if(n)choose(n,true)};
+const forms={'києві':'Київ','львові':'Львів','харкові':'Харків','одесі':'Одеса','дніпрі':'Дніпро','запоріжжі':'Запоріжжя','вінниці':'Вінниця','луцьку':'Луцьк','житомирі':'Житомир','ужгороді':'Ужгород','івано-франківську':'Івано-Франківськ','кропивницькому':'Кропивницький','миколаєві':'Миколаїв','полтаві':'Полтава','рівному':'Рівне','сумах':'Суми','тернополі':'Тернопіль','херсоні':'Херсон','хмельницькому':'Хмельницький','черкасах':'Черкаси','чернівцях':'Чернівці','чернігові':'Чернігів','стрию':'Стрий','дрогобичі':'Дрогобич'};
+const detect=()=>{const q=document.getElementById('q'),w=q.value.trim().split(/\s+/);const list=names();
+for(let i=0;i<w.length;i++)for(let len=3;len;len--){if(i+len>w.length)continue;const t=norm(w.slice(i,i+len).join(' ')),prep=i>0&&/^(у|в|м\.?|місто)$/i.test(w[i-1]);
+const n=forms[t]||list.find(x=>norm(x)===t);if(!n||!prep&&/^(Рівне|Володимир|Сміла)$/.test(n))continue;
+w.splice(prep?i-1:i,len+(prep?1:0));q.value=w.join(' ');choose(n,false);return}};
+hs.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q')detect()},true);
+hs.addEventListener('click',e=>{if(e.target.closest('.go'))detect()},true);
+attach();
+new MutationObserver(attach).observe(box,{childList:true});
+new MutationObserver(()=>{if(place()===was)return;was=place();mark();attach();if(city()){box.hidden=false;btn.setAttribute('aria-expanded',true);box.scrollTop=0}update()}).observe(btn,{childList:true})}</script><style>header .hs>.town[data-r]::after{content:" +" attr(data-r) " км ▾"}header .hs .loc .rad{padding:8px 10px 10px;border-bottom:1px solid #e8e8ea;font-size:14px;color:#161616}.find{padding:4px}header .hs .loc .find input{width:100%;box-sizing:border-box;margin:0;padding:8px 10px;border:1px solid #d6d6da;border-radius:8px;font-size:14px}.find>div{font-size:13px;color:#555}.rad label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:0}header .hs .loc .rad input{flex:1 0 100%;width:100%;margin:4px 0;padding:0;accent-color:#161616}header .hs .loc .rad button{text-align:center;background:#161616;color:#fff;margin-top:6px}</style><style id="loc">header .hs{position:relative}
 header .hs>.town{text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}header .hs>.town::after{content:" ▾";color:#777}
 header .hs .loc{position:absolute;top:calc(100% + 6px);right:0;z-index:60;width:230px;max-height:260px;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #e8e8ea;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px}
 header .hs .loc[hidden]{display:none}.loc b{display:block;padding:8px 10px;font-size:12px;color:#777}
@@ -786,7 +822,7 @@ const read=()=>{try{return JSON.parse(localStorage.getItem('ya'))||[]}catch(e){r
 const show=a=>yadOpen(a);
 const feed=()=>window.yfeed||read();
 const render=()=>{g.querySelectorAll('.card.mine').forEach(c=>c.remove());
-g.prepend(...feed().filter(a=>!a.off).reverse().map(a=>{const c=el('article','card mine'),f=el('button','fav','♡'),i=a.img?el('img'):el('div','noimg','Без фото'),b=el('button','dark buy','Детальніше');c.tabIndex=0;f.type=b.type='button';f.setAttribute('aria-label','В обране');f.setAttribute('aria-pressed','false');if(a.img){i.src=a.img;i.alt=a.t}
+g.prepend(...feed().filter(a=>!a.off&&window.ynear(a)).reverse().map(a=>{const c=el('article','card mine'),f=el('button','fav','♡'),i=a.img?el('img'):el('div','noimg','Без фото'),b=el('button','dark buy','Детальніше');c.tabIndex=0;f.type=b.type='button';f.setAttribute('aria-label','В обране');f.setAttribute('aria-pressed','false');if(a.img){i.src=a.img;i.alt=a.t}
 f.onclick=()=>{const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);f.textContent=on?'♥':'♡'};
 c.onclick=e=>{e.stopPropagation();if(!e.target.closest('.fav'))show(a)};
 c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();e.stopPropagation();show(a)}};
@@ -1993,8 +2029,8 @@ const data=()=>{if(window.yfeed)return window.yfeed;try{return JSON.parse(localS
 let last='',wait=false,shown=[];
 const visible=()=>document.body.classList.contains('page')&&!!page.querySelector('.sres');
 const show=()=>{const w=words(q.value);if(!w.length)return;
-shown=data().filter(a=>{const have=words([a.t,a.c,a.sub,...Object.values(a.f||{})].join(' '));const all=window.yalias(have);return!a.off&&w.every(x=>all.some(y=>y.startsWith(x)))}).sort((a,b)=>(b.ts||0)-(a.ts||0));
-if(!shown.length){if(visible())document.body.classList.remove('page');return}
+shown=data().filter(a=>{const have=words([a.t,a.c,a.sub,...Object.values(a.f||{})].join(' '));const all=window.yalias(have);return!a.off&&window.ynear(a)&&w.every(x=>all.some(y=>y.startsWith(x)))}).sort((a,b)=>(b.ts||0)-(a.ts||0));
+if(!shown.length){if(document.querySelector('header .hs .town').textContent!=='Україна'){if(!page.querySelector('.sres'))open_('','<div class="sres"></div>');document.body.classList.add('page');document.body.classList.remove('shop');page.querySelector('.sres').innerHTML='<p>У вибраній локації нічого не знайдено. Збільште радіус або оберіть іншу локацію.</p>'}else if(visible())document.body.classList.remove('page');return}
 const g={},tags={};shown.forEach((a,i)=>{const[sec,sub]=window.yplace(a),k=sec+(sub?' › '+sub:'');(g[k]=g[k]||[]).push([a,i])});
 const html=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([c,l])=>'<h3>'+h(c)+' <small>'+l.length+'</small></h3>'+l.map(([a,i])=>'<div class="it" role="button" tabindex="0" data-res="'+i+'">'+(a.img?'<img src="'+h(a.img)+'" alt="">':'<i></i>')+'<div><span>'+h(a.t)+'</span><b>'+(+a.p||0).toLocaleString('uk-UA')+' ₴</b><small>'+h(a.loc||'')+'</small></div></div>').join('')).join('');
 if(window.ycatOpen?.(shown,q.value))return;if(!page.querySelector('.sres'))open_('','<div class="sres"></div>');document.body.classList.add('page');document.body.classList.remove('shop');page.querySelector('.sres').innerHTML=html};
@@ -2031,7 +2067,7 @@ const narrow=()=>{const s=brandSel(),b=s&&s.selectedIndex>0?s.value:'';const pic
 const fill=()=>{const name=title();if(!name)return;
 if(!fetched[name]&&window.ysec){fetched[name]=[];window.ysec(name).then(l=>{fetched[name]=l;fill()}).catch(()=>delete fetched[name])}
 const w=words(query),all=new Map([...(fetched[name]||[]),...local()].map(a=>[a.id||a.t,a]));
-const list=[...all].filter(([k,a])=>window.yplace(a)[0]===name&&w.every(x=>words([a.t,a.c,a.sub,...Object.values(a.f||{})].join(' ')).some(y=>y.startsWith(x)))).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
+const list=[...all].filter(([k,a])=>window.yplace(a)[0]===name&&window.ynear(a)&&w.every(x=>words([a.t,a.c,a.sub,...Object.values(a.f||{})].join(' ')).some(y=>y.startsWith(x)))).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
 const sign=list.map(([k,a])=>k+a.p+a.t).join('|'),rows=[...page.querySelectorAll('.row[data-y]')];list.forEach(([k,a])=>known.set(String(k),a));
 if(page.dataset.sign===name+sign&&rows.length===list.length)return;page.dataset.sign=name+sign;rows.forEach(r=>r.remove());
 const empty=[...page.querySelectorAll(':scope>p')].find(p=>p.textContent.startsWith('Тут поки немає'));if(empty)empty.style.display=list.length?'none':'';
@@ -2724,6 +2760,28 @@ const FIT=new Map([
 ...set('Дитяче взуття',{'Зріст':null,'Розмір':'16–19|20–23|24–27|28–31|32–35','Матеріал':'Шкіра|Замша|Текстиль|Екошкіра'}),
 ...set('Самокати',{'Діаметр колеса':'до 6″|8″|10″|12″ і більше'})]);
 window.yext=(n,list)=>{const out=base(n,list),f=FIT.get(n);if(!f)return out;const done=out.filter(([l])=>f[l]!==null).map(([l,v])=>[l,f[l]||v]);
+Object.entries(f).forEach(([l,v])=>{if(v&&!done.some(x=>x[0]===l))done.push([l,v])});return done}}</script><script id="logic-fields">{const base=window.yext,FIX=new Map,fix=(names,f)=>names.split('|').forEach(n=>FIX.set(n,{...FIX.get(n),...f})),no=(...l)=>Object.fromEntries(l.map(x=>[x,null]));
+const age={...no('Зріст','Сезон','Матеріал'),'Вік':'0–6 міс|6–12 міс|1–3 роки|3+ роки'};
+fix('Ліжка і матраци',no('Матеріал'));
+fix('Штори',{...no('Розмір'),'Колір':'Білий|Бежевий|Сірий|Коричневий|Синій|Зелений|Інший'});
+fix('Садовий декор',{...no('Освітлення','Догляд','Висота'),'Матеріал':'Дерево|Метал|Пластик|Камінь|Кераміка|Бетон'});
+fix('Харчування|Годування|Купання',age);
+fix('Підгузки',{...no('Зріст','Сезон','Матеріал'),'Розмір':'Для новонароджених|2|3|4|5|6 і більше'});
+fix('Спіднє',no('Сезон'));
+fix('Сантехніка',{...no('Живлення'),'Матеріал':'Кераміка|Акрил|Метал|Пластик|Скло'});
+fix('Електрика|Будматеріали|Басейни|Мангали',no('Живлення'));
+fix('Прибирання',no('Матеріал'));
+fix('Квитки та сертифікати',no('Колір'));
+fix('Вантажівки',no('Тип автомобіля','Тип кузова','Кількість місць','Комфорт','Мультимедіа'));
+fix('Причепи|Водний транспорт|Спецтехніка',no('Марка авто','Виробник'));
+fix('Мотоекіпірування',{...no('Марка авто','Виробник'),'Розмір':'XS|S|M|L|XL|XXL'});
+fix('Інструменти для авто',no('Марка авто'));
+fix('Склади|Гаражі й паркомісця',{'Площа':'до 20 м²|20–100 м²|100–500 м²|понад 500 м²'});
+fix('Подобова оренда',no('Тип пропозиції'));
+fix('Іграшки для тварин|Лежаки й будиночки|Нашийники й повідці|Перенесення|Грумінг|Для рептилій|Для собак|Для котів|Для птахів|Для гризунів|Акваріумістика',no('Розмір упаковки'));
+fix('Лежаки й будиночки|Нашийники й повідці|Перенесення',{'Розмір':'XS|S|M|L|XL'});
+fix('Акваріумістика',no('Вік тварини'));
+window.yext=(n,list)=>{const out=base(n,list),f=FIX.get(n);if(!f)return out;const done=out.filter(([l])=>f[l]!==null).map(([l,v])=>[l,f[l]||v]);
 Object.entries(f).forEach(([l,v])=>{if(v&&!done.some(x=>x[0]===l))done.push([l,v])});return done}}</script>
 <style id="tel-css">#page .adv .acts{flex-wrap:wrap}#page .adv .acts>*{flex:1 1 140px}#page .adv .acts .tel{padding:12px;border:1px solid #161616;border-radius:12px;color:#161616;font-weight:600;text-align:center;text-decoration:none}</style>
 <script id="tel-js">{const col=()=>window.firebase?.firestore?.().collection('adPhones'),user=()=>{try{const u=firebase.auth().currentUser;return u&&!u.isAnonymous?u:null}catch(e){return null}};
