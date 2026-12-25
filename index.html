@@ -193,7 +193,7 @@ if((n<0||v('t')!==ads[n].t)&&v('t').length<15)return say('Назва має мі
 if(!(+v('p')>0))return say('Вкажіть ціну більшу за 0.');
 const tel=v('phone');if((n<0||tel)&&!/^\+?[\d ()-]{10,20}$/.test(tel))return say('Вкажіть номер телефону (щонайменше 10 цифр).');
 const empty=n<0&&[...f.querySelectorAll('[name=c],[name=loc],[name=sub]')].find(x=>!x.value.trim());
-if(empty){empty.focus();return say('Заповніть: '+({c:'Категорія',loc:'Місто',sub:'Розділ'}[empty.name]||'усі поля')+'.')}const d={...(ads[n]||{}),phone:tel||ads[n]?.phone||'',t:v('t'),p:v('p'),d:v('d'),c:v('c'),sub:f.querySelector('[name=sub]')?.value||'',f:Object.fromEntries([...f.querySelectorAll('[data-fl]')].filter(x=>x.value).map(x=>[x.dataset.fl,x.value])),loc:f.querySelector('[name=loc]')?.value.trim()??ads[n]?.loc??''},file=f.querySelector('[name=img]').files[0];if(file)try{d.img=await shrink(file)}catch(x){return say('Не вдалося прочитати фото.')}if(f._list&&(f._dirty||d.imgs)){d.img=f._list[0]||'';d.imgs=f._list.slice(1)}const old=ads.slice();if(n<0)ads.push(d);else ads[n]=d;if(!keepAds()){ads.length=0;ads.push(...old);return say('Бракує місця в браузері. Виберіть менше фото.')}window.yput?.(d);draw()}});
+if(empty){empty.focus();return say('Заповніть: '+({c:'Категорія',loc:'Місто',sub:'Розділ'}[empty.name]||'усі поля')+'.')}const d={...(ads[n]||{}),phone:tel||ads[n]?.phone||'',t:v('t'),p:v('p'),d:v('d'),c:v('c'),sub:f.querySelector('[name=sub]')?.value||'',f:{...(ads[n]?.f?._till?{_till:ads[n].f._till}:{}),...Object.fromEntries([...f.querySelectorAll('[data-fl]')].filter(x=>x.value).map(x=>[x.dataset.fl,x.value]))},loc:f.querySelector('[name=loc]')?.value.trim()??ads[n]?.loc??''},file=f.querySelector('[name=img]').files[0];if(file)try{d.img=await shrink(file)}catch(x){return say('Не вдалося прочитати фото.')}if(f._list&&(f._dirty||d.imgs)){d.img=f._list[0]||'';d.imgs=f._list.slice(1)}const old=ads.slice();if(n<0)ads.push(d);else ads[n]=d;if(!keepAds()){ads.length=0;ads.push(...old);return say('Бракує місця в браузері. Виберіть менше фото.')}window.yput?.(d);draw()}});
 const account=()=>{let f=null;try{f=firebase.auth().currentUser}catch(e){}user=f?(f.displayName||f.email):null;if(!user)return close();open_('Мій кабінет',`<p>${esc(user)}</p><h3>Мої замовлення</h3><div data-deals="seller"></div><h3>Мої покупки</h3><div><div data-deals="buyer"></div>${orders.map(o=>`<div class="srow"><span>№${o.n} · ${o.d}</span><b>${fmt(o.s)}</b></div>`).join('')}</div><h3>Мої оголошення</h3><div class="myads">${myAds()}</div><p><button class="dark" data-go="logout">Вийти з профілю</button> <button type="button" class="delprof">Видалити профіль</button></p><p class="delmsg" role="alert"></p>`)};
 const sell=()=>open_('Стати продавцем',`<form data-f="ad">${input('t','Назва товару')}${input('p','Ціна, ₴','number','min="1"')}${phone}<textarea name="d" placeholder="Опис" aria-label="Опис"></textarea><button class="dark">Додати оголошення</button></form>`);
 const INFO={'Доставка й оплата':'Доставка від 1 дня перевізником у відділення. Оплата при отриманні.','Повернення':info['Повернення'],'Гарантія':info['Гарантія'],'Допомога':'<b>Як замовити?</b> Додайте товар у кошик і натисніть «Оформити замовлення».<br><br><b>Як продавати?</b> Увійдіть і натисніть «Стати продавцем» у кабінеті.','Контакти':'Телефон, email і адресу буде додано перед запуском.','Умови користування':'Чернетка. Перед запуском текст має перевірити юрист.','Конфіденційність':'Чернетка. Демо-версія зберігає кошик, замовлення й оголошення лише у вашому браузері.'};
@@ -608,8 +608,11 @@ const xy=Object.fromEntries('Київ 50.45 30.52;Вінниця 49.23 28.47;Ж�
 const km=(a,b)=>{const r=Math.PI/180,h=Math.sin((b[0]-a[0])*r/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin((b[1]-a[1])*r/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 let radius=0,was=btn.textContent;
 const place=()=>btn.textContent.trim(),city=()=>xy[norm(place())];
-window.ynear=a=>{const p=place(),loc=norm(a.loc);if(p==='Україна')return true;
-const c=city();if(c)return loc===norm(p)||!!(radius&&xy[loc]&&km(c,xy[loc])<=radius);
+const START=Date.parse('2026-12-25T00:00:00+02:00'),MONTH=30*864e5;
+window.ytill=a=>+a.f?._till||Math.max(+a.ts||Date.now(),START)+MONTH;window.ylive=a=>Date.now()<window.ytill(a);
+window.yxy=n=>xy[norm(n)];window.yradius=()=>radius;
+window.ynear=(a,p=place(),rad=radius)=>{if(!window.ylive(a))return false;const loc=norm(a.loc);if(p==='Україна')return true;
+const c=xy[norm(p)];if(c)return loc===norm(p)||!!(rad&&xy[loc]&&km(c,xy[loc])<=rad);
 const geo=window.ygeo;if(geo[p])return Object.entries(geo[p]).some(([r,l])=>loc===norm(r)||l.some(n=>norm(n)===loc));
 for(const g of Object.values(geo))for(const[r,l]of Object.entries(g))if(p===r||p===r+' область')return loc===norm(p)||loc===norm(r)||l.some(n=>norm(n)===loc);
 return loc===norm(p)};
@@ -638,7 +641,8 @@ hs.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q')detect()
 hs.addEventListener('click',e=>{if(e.target.closest('.go'))detect()},true);
 attach();
 new MutationObserver(attach).observe(box,{childList:true});
-new MutationObserver(()=>{if(place()===was)return;was=place();mark();attach();if(city()){box.hidden=false;btn.setAttribute('aria-expanded',true);box.scrollTop=0}update()}).observe(btn,{childList:true})}</script><style>header .hs>.town[data-r]::after{content:" +" attr(data-r) " км ▾"}header .hs .loc .rad{padding:8px 10px 10px;border-bottom:1px solid #e8e8ea;font-size:14px;color:#161616}.find{padding:4px}header .hs .loc .find input{width:100%;box-sizing:border-box;margin:0;padding:8px 10px;border:1px solid #d6d6da;border-radius:8px;font-size:14px}.find>div{font-size:13px;color:#555}.rad label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:0}header .hs .loc .rad input{flex:1 0 100%;width:100%;margin:4px 0;padding:0;accent-color:#161616}header .hs .loc .rad button{text-align:center;background:#161616;color:#fff;margin-top:6px}</style><style id="loc">header .hs{position:relative}
+new MutationObserver(()=>{if(place()===was)return;was=place();mark();attach();if(city()){box.hidden=false;btn.setAttribute('aria-expanded',true);box.scrollTop=0}update()}).observe(btn,{childList:true});
+window.ysetplace=(n,r)=>{radius=r;range.value=r;text();choose(n,false)};}</script><style>header .hs>.town[data-r]::after{content:" +" attr(data-r) " км ▾"}header .hs .loc .rad{padding:8px 10px 10px;border-bottom:1px solid #e8e8ea;font-size:14px;color:#161616}.find{padding:4px}header .hs .loc .find input{width:100%;box-sizing:border-box;margin:0;padding:8px 10px;border:1px solid #d6d6da;border-radius:8px;font-size:14px}.find>div{font-size:13px;color:#555}.rad label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:0}header .hs .loc .rad input{flex:1 0 100%;width:100%;margin:4px 0;padding:0;accent-color:#161616}header .hs .loc .rad button{text-align:center;background:#161616;color:#fff;margin-top:6px}</style><style id="loc">header .hs{position:relative}
 header .hs>.town{text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}header .hs>.town::after{content:" ▾";color:#777}
 header .hs .loc{position:absolute;top:calc(100% + 6px);right:0;z-index:60;width:230px;max-height:260px;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #e8e8ea;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px}
 header .hs .loc[hidden]{display:none}.loc b{display:block;padding:8px 10px;font-size:12px;color:#777}
@@ -1766,6 +1770,107 @@ const pets=['Корм','Ласощі','Іграшки для тварин','Ле
 SUBS['Меблі і інтер’єр']=SUBS['Меблі і інтер’єр'].replace('Передпокій','Вішалки|Тумби для взуття|Пуфи');
 Object.keys(SUBS).forEach(k=>SUBS[k]=SUBS[k].split('|').filter(x=>!gone[x]).join('|'));
 const base=window.yplace;if(base)window.yplace=a=>{const r=base(a);if(!pets.includes(r[0]))return gone[r[0]]?[gone[r[0]],r[1]]:r;const t=String(r[1]||'')+' '+String(a.t||'');return[/кот|кіт|кош|киц/i.test(t)?'Для котів':/птах|папуг/i.test(t)?'Для птахів':/гризун|хом.як|свинк/i.test(t)?'Для гризунів':/рептил|черепах/i.test(t)?'Для рептилій':'Для собак',r[1]]}}</script>
+<style>
+.ylink,.ymapbtn,.yrenew,.ysave button{font:inherit;font-size:14px;padding:9px 14px;border:1px solid #d6d6da;border-radius:12px;background:#fff;color:#161616;cursor:pointer}
+.ymap{height:320px;border-radius:16px;margin:10px 0;z-index:0;position:relative;isolation:isolate}
+.ysec{margin:14px 0;text-align:left}.ysec small{display:block;margin-top:6px;color:#666}
+html body .wrap>.ysave#ysave#ysave{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 0}html body .wrap>.ysave#ysave#ysave:empty{display:none!important}
+.ysave span{display:inline-flex}.ysave span button{border-radius:12px 0 0 12px}.ysave span button+button{border-radius:0 12px 12px 0;border-left:0}.ysave b{color:#c22}
+</style>
+<script id="four-features">{const page=document.getElementById('page'),q=document.getElementById('q');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.onclick=e=>{e.preventDefault();e.stopPropagation();fn(b)};return b};
+const local=()=>{try{return JSON.parse(localStorage.getItem('ya'))||[]}catch(e){return[]}};
+const all=()=>[...new Map([...local(),...(window.yfeed||[])].map(a=>[a.id||'t'+a.ts,a])).values()];
+const cloud=()=>window.firebase?.firestore&&firebase.apps.length?firebase.firestore().collection('ads'):null;
+const isHome=a=>{try{return a.c==='Нерухомість'||SUBS['Нерухомість'].split('|').includes(window.yplace(a)[0])}catch(e){return false}};
+
+/* 1. посилання на оголошення */
+let current=null;
+const hashId=()=>{const m=location.hash.match(/^#ad=([\w-]+)$/);return m?m[1]:''};
+const setHash=id=>history.replaceState(history.state,'',location.pathname+location.search+(id?'#ad='+id:''));
+const share=async(a,say)=>{if(!a.id||!a.uid)return say('Це оголошення збережене лише в цьому браузері. Увійдіть і збережіть його ще раз, щоб ним можна було ділитися.');
+const url=location.href.split('#')[0]+'#ad='+a.id;
+try{if(navigator.share)return await navigator.share({title:a.t,url});await navigator.clipboard.writeText(url);say('Посилання скопійовано.')}catch(e){if(e.name!=='AbortError')say(url)}};
+
+/* 4. карта */
+let lib;const leaflet=()=>lib||(lib=new Promise((ok,no)=>{const c=el('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+const j=el('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=()=>ok(window.L);j.onerror=()=>{lib=null;j.remove();no()};document.head.append(c,j)}));
+const point=a=>{const g=String(a.f?._geo||'').split(',').map(Number);if(g.length===2&&g.every(Number.isFinite))return{at:g,exact:true};const c=window.yxy?.(a.loc);return c?{at:c,exact:false}:null};
+const draw=async(box,center,zoom)=>{const L=await leaflet(),m=L.map(box).setView(center,zoom);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);setTimeout(()=>m.invalidateSize(),100);return{L,m}};
+const pin=(L,m,p)=>L.circleMarker(p.at,{radius:p.exact?9:14,color:'#161616',weight:2,fillOpacity:p.exact?.8:.2}).addTo(m);
+const mapButton=(host,label,build)=>host.append(btn('ymapbtn',label,async b=>{b.disabled=true;const box=el('div','ymap');b.after(box);try{await build(box);b.hidden=true}catch(e){box.remove();b.disabled=false;b.textContent='Карта не завантажилась. Спробувати ще раз'}}));
+
+/* сторінка оголошення */
+const open=window.yadOpen;
+window.yadOpen=a=>{open(a);const box=page.querySelector(':scope>.adv');if(!box)return;current=box;setHash(a.id&&a.uid?a.id:'');
+const sec=el('div','ysec'),note=el('small');note.setAttribute('role','status');
+sec.append(btn('ylink','Поділитися',()=>share(a,t=>note.textContent=t)),note);
+if(!window.ylive(a))note.textContent='Термін дії цього оголошення минув.';
+const p=isHome(a)&&point(a);
+if(p){sec.append(' ');mapButton(sec,'Показати на карті',async box=>{const{L,m}=await draw(box,p.at,p.exact?16:12);pin(L,m,p)});if(!p.exact)sec.append(el('small','','Точну адресу не вказано, на карті буде лише місто.'))}
+(box.querySelector('.sum')||box).after(sec)};
+new MutationObserver(()=>{if(current&&(!current.isConnected||!document.body.classList.contains('page'))){current=null;setHash('')}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+const fromLink=async()=>{const id=hashId();if(!id)return;let a=all().find(x=>x.id===id);
+if(!a){try{const d=await cloud().doc(id).get();if(d.exists&&!d.data().off)a=window.yclean(d)}catch(e){console.warn('link',e);return alert('Не вдалося відкрити оголошення. Перевірте інтернет і спробуйте ще раз.')}}
+if(!a){setHash('');return alert('Оголошення не знайдено: можливо, його видалили або приховали.')}
+document.body.classList.add('page');document.body.classList.remove('shop');window.yadOpen(a)};
+addEventListener('hashchange',fromLink);if(document.readyState==='complete')fromLink();else addEventListener('load',fromLink);
+
+/* 3. строк дії в кабінеті */
+const renewRows=()=>page.querySelectorAll('.myads .myad').forEach(row=>{if(row.querySelector('.yrenew'))return;const n=row.querySelector('[data-my=edit]')?.dataset.n,a=window.ymine?.ads[+n];if(!a||a.sold)return;
+const till=window.ytill(a),days=Math.ceil((till-Date.now())/864e5);
+row.querySelector('div span')?.append(el('small','',days>0?' · діє ще '+days+' дн.':' · термін минув, покупці його не бачать'));
+const b=btn('yrenew',days>0?'Продовжити':'Поновити',()=>{a.f={...a.f,_till:String(Date.now()+30*864e5)};window.ymine.keep();window.yput?.(a);window.ymine.draw()});
+if(days>7)b.hidden=true;row.querySelector('[data-my=edit]').before(b)});
+
+/* точка на карті у формі */
+const formPoint=()=>page.querySelectorAll('.myform').forEach(f=>{const cat=f.querySelector('[name=c]'),save=f.querySelector('[data-my=save]');if(!cat||!save)return;
+let sec=f.querySelector('.ypoint');
+if(!sec){const old=window.ymine?.ads[+save.dataset.n]?.f?._geo||'';sec=el('div','ysec ypoint');const input=el('input');input.type='hidden';input.dataset.fl='_geo';input.value=old;
+const note=el('small','',old?'Точку вже позначено.':'Без точки на карті буде видно лише місто.');
+mapButton(sec,'Позначити точку на карті',async box=>{const have=point({f:{_geo:input.value},loc:f.querySelector('[name=loc]')?.value});const{L,m}=await draw(box,have?.at||[49,31.5],have?(have.exact?16:12):6);let mark=input.value&&have?pin(L,m,have):null;
+m.on('click',e=>{const at=[+e.latlng.lat.toFixed(5),+e.latlng.lng.toFixed(5)];mark?.remove();mark=pin(L,m,{at,exact:true});input.value=at.join(',');note.textContent='Точку позначено. Натисніть «Опублікувати», щоб зберегти.'})});
+sec.append(input,note);(save.closest('.ed-act')||save).before(sec)}
+const show=cat.value==='Нерухомість';if(sec.hidden===show)sec.hidden=!show});
+addEventListener('change',e=>{if(e.target.matches?.('.myform [name=c]'))formPoint()});
+
+/* карта всіх оголошень категорії */
+const listMap=()=>{const bar=page.querySelector(':scope>.srt'),title=page.querySelector(':scope>h2')?.textContent.trim();
+const real=title&&(title==='Нерухомість'||SUBS['Нерухомість'].split('|').includes(title));
+if(!real||!bar){page.querySelector(':scope>.ylist')?.remove();return}
+if(page.querySelector(':scope>.ylist'))return;const sec=el('div','ysec ylist');
+mapButton(sec,'Усі оголошення на карті',async box=>{const list=all().filter(a=>!a.off&&window.ynear(a)&&window.yplace(a)[0]===title&&point(a));
+const{L,m}=await draw(box,[49,31.5],6),groups=new Map;list.forEach(a=>{const p=point(a),k=p.at.join();groups.has(k)||groups.set(k,{p,ads:[]});groups.get(k).ads.push(a)});
+groups.forEach(({p,ads})=>{const pop=el('div');ads.slice(0,20).forEach(a=>{const b=btn('ylink',a.t+' · '+(+a.p||0).toLocaleString('uk-UA')+' ₴',()=>window.yadOpen(a));b.style.cssText='display:block;margin:4px 0';pop.append(b)});pin(L,m,p).bindPopup(pop)});
+if(groups.size)m.fitBounds([...groups.values()].map(g=>g.p.at),{maxZoom:13,padding:[30,30]});else sec.append(el('small','','Тут поки немає оголошень для карти.'))});
+bar.after(sec)};
+
+/* 2. збережені пошуки */
+const KEY='yard-searches',load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}},store=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}};
+const words=t=>String(t??'').toLowerCase().replace(/['’ʼ`]/g,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean),alias=w=>window.yalias?.(w)||w;
+const town=()=>document.querySelector('header .hs .town').textContent.trim();
+const found=new Map;
+const match=(s,a)=>{if(a.off||a.sold||(a.uid&&a.uid===window.yme?.())||!window.ynear(a,s.town,s.radius)||(s.max&&+a.p>s.max))return false;const have=alias(words([a.t,a.c,a.sub,...Object.values(a.f||{})].join(' ')));return words(s.q).every(x=>have.some(h=>h.startsWith(x)))};
+const fresh=s=>[...new Map([...all(),...(found.get(s.id)||[])].map(a=>[a.id||'t'+a.ts,a])).values()].filter(a=>a.ts>s.seen&&match(s,a));
+const bar=el('div','ysave');bar.id='ysave';document.querySelector('header').after(bar);
+const label=s=>s.q+(s.town!=='Україна'?' · '+s.town+(s.radius?' +'+s.radius+' км':''):'')+(s.max?' · до '+s.max.toLocaleString('uk-UA')+' ₴':'');
+let shown='';
+const paint=()=>{const list=load(),text=q.value.trim();const counts=list.map(s=>fresh(s).length),sign=JSON.stringify([list,counts,!!text]);if(sign===shown)return;shown=sign;bar.replaceChildren();
+if(text)bar.append(btn('','☆ Зберегти пошук',()=>{const uah=document.querySelector('#page [data-cur].on')?.dataset.cur;const max=(!uah||uah==='грн')?+document.querySelector('#page [aria-label="Ціна до"]')?.value||0:0;
+const s={id:Date.now(),q:q.value.trim(),town:town(),radius:window.yradius(),max,seen:Date.now(),told:[]};const l=load();if(l.some(x=>label(x)===label(s)))return;store([s,...l].slice(0,10));try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}paint()}));
+list.forEach((s,i)=>{const chip=el('span'),go=btn('',label(s),()=>{window.ysetplace(s.town,s.radius);q.value=s.q;store(load().map(x=>x.id===s.id?{...x,seen:Date.now()}:x));document.querySelector('header .hs .go').click();paint()});
+if(counts[i])go.append(' ',el('b','','+'+counts[i]));const del=btn('','✕',()=>{store(load().filter(x=>x.id!==s.id));paint()});del.setAttribute('aria-label','Видалити пошук '+label(s));chip.append(go,del);bar.append(chip)})};
+const tell=()=>{const list=load();list.forEach(s=>{const news=fresh(s).filter(a=>!(s.told||[]).includes(a.id||a.ts));if(!news.length)return;
+try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification('YARD: нові оголошення',{body:label(s)+' ('+news.length+')',tag:'ys'+s.id});n.onclick=()=>{focus();window.yadOpen(news[0]);document.body.classList.add('page')};s.told=[...(s.told||[]),...news.map(a=>a.id||a.ts)].slice(-200)}}catch(e){}});store(list);paint()};
+const check=async()=>{const col=cloud();if(col&&window.yclean)for(const s of load()){const main=alias(words(s.q)).sort((a,b)=>b.length-a.length)[0];if(!main)continue;
+try{const r=await col.where('off','==',false).where('k','array-contains',main.slice(0,15)).limit(100).get();found.set(s.id,r.docs.map(window.yclean))}catch(e){console.warn('search',e)}}tell()};
+setInterval(check,5*60e3);setTimeout(check,4000);addEventListener('yads',tell);q.addEventListener('input',paint);
+
+let wait=false;const later=()=>{if(wait)return;wait=true;requestAnimationFrame(()=>{wait=false;renewRows();formPoint();listMap();paint()})};
+new MutationObserver(later).observe(page,{childList:true,subtree:true});later()}</script>
+
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
@@ -1970,7 +2075,7 @@ const words=t=>String(t??'').toLowerCase().replace(/['’ʼ`]/g,'').split(/[^\p{
 const keys=t=>{const s=new Set();(window.yalias?.(words(t))||words(t)).forEach(w=>{w=w.slice(0,15);for(let i=1;i<=w.length;i++)s.add(w.slice(0,i))});return[...s].slice(0,200)};
 const clean=x=>{const a=x.data(),th=photo(a.th);return{sub:String((a.k||[]).find(v=>v.startsWith('sec:'))||'').slice(4),f:Object.fromEntries((a.k||[]).filter(v=>v.startsWith('f:')).map(v=>v.slice(2).split('='))),id:x.id,uid:str(a.uid,128),seller:str(a.seller,80),t:str(a.t,80),p:Number(a.p)||0,d:str(a.d,5000),c:str(a.c,50),img:photo(a.img)||th,th,off:!!a.off,ts:Number(a.ts)||0,loc:str(a.loc,100),sold:Number(a.sold)||0,old:a.pub===undefined||!(a.k||[]).some(x=>x.startsWith('sec:'))}};
 const thumb=src=>new Promise(res=>{if(!src)return res('');const i=new Image();i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7))};i.onerror=()=>res('');i.src=src});
-const redraw=()=>{const m=new Map([...latest,...hits].map(a=>[a.id,a]));window.yfeed=[...m.values()].sort((a,b)=>a.ts-b.ts);dispatchEvent(new Event('yads'))};
+window.yclean=clean;const redraw=()=>{const m=new Map([...latest,...hits].map(a=>[a.id,a]));window.yfeed=[...m.values()].filter(a=>!window.ylive||window.ylive(a)).sort((a,b)=>a.ts-b.ts);dispatchEvent(new Event('yads'))};
 window.yput=async a=>{const u=firebase.auth().currentUser;if(!u||!a)return;a.id=a.id||col.doc().id;a.uid=u.uid;a.ts=a.ts||Date.now();
 try{const img=photo(a.img),full=img&&img!==a.th,th=full?await thumb(img):img,b=db.batch();
 b.set(col.doc(a.id),{uid:u.uid,seller:str(u.displayName||'Продавець',80),t:str(a.t,80),p:Number(a.p)||0,d:str(a.d,5000),c:str(a.c,50),th,off:!!a.off,ts:a.ts,loc:str(a.loc,100),sold:Number(a.sold)||0,pub:a.off?0:a.ts,k:[...(window.yplace?['sec:'+window.yplace(a)[0]]:[]),...Object.entries(a.f||{}).map(([l,v])=>'f:'+l+'='+v),...keys(str(a.t,80)+' '+str(a.c,50)+' '+Object.values(a.f||{}).join(' '))].slice(0,200)});
@@ -2369,7 +2474,7 @@ window.yextra=(box,a,list)=>{box.querySelector('.adv ul')?.remove();const pic=bo
 const heart=pic.querySelector('.heart'),paint=l=>{if(!l.length)return;let w=pic.querySelector('.galw');if(!w){pic.querySelectorAll(':scope>img').forEach(x=>x.remove());[...pic.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});w=document.createElement('div');w.className='galw';w.style.cssText='width:100%;height:100%';pic.prepend(w)}gallery(w,l,k=>openFull(l,k));if(heart)pic.append(heart)};
 paint(list);if(a.id&&!a.imgs)remote(a.id).then(l=>{if(l.length&&box.isConnected)paint(l)});
 if(a.loc&&!box.querySelector('.adv-loc')){const p=document.createElement('div');p.className='adv-loc';p.textContent=''+a.loc;box.querySelector('.sum')?.after(p)}
-const rows=[['Категорія',a.c],['Розділ',a.sub],...Object.entries(a.f||{})].filter(r=>r[1]),seller=box.querySelector('.seller');
+const rows=[['Категорія',a.c],['Розділ',a.sub],...Object.entries(a.f||{})].filter(r=>r[1]&&r[0][0]!=='_'),seller=box.querySelector('.seller');
 if(seller&&rows.length){box.querySelector('.tag')?.remove();box.querySelector('.adv-spec')?.remove();seller.insertAdjacentHTML('afterend',`<dl class="adv-spec">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`)}};
 const prevOpen=window.yadOpen;window.yadOpen=a=>{prevOpen(a);const box=page.querySelector('.adv');if(box)window.yextra(box,a,local(a))};
 /* вибір фото у формі */
