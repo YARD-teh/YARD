@@ -1158,7 +1158,7 @@ if(form&&!pending)out.push(orderForm())}
 if(sale?.status==='requested'){if(sale.order)out.push(el('span','Нове замовлення: перевірте картку в переписці.'));else out.push(el('span','Покупець хоче купити'+(sale.ad?' «'+sale.ad+'»':'')),button('Підтвердити продаж',answer('confirmed')))}
 if(buy?.status==='requested')out.push(el('span','Замовлення надіслано.'));
 else if(buy?.status==='declined')out.push(el('span','Продавець відхилив замовлення.'));
-else if(buy?.status==='confirmed')out.push(el('span','Оцініть продавця:'),await rate());
+else if(buy?.status==='confirmed'&&!box.classList.contains('qbuy'))out.push(el('span','Оцініть продавця:'),await rate());
 if(note)out.push(el('small',note));
 if(t===turn){bar.replaceChildren(...out);bar.hidden=!out.length}};
 const stop=()=>offs.forEach(f=>f());
@@ -2610,3 +2610,11 @@ html body #page .talk .deal.deal:has(.dstars)>small{grid-column:1/-1;margin-top:
 @media(max-width:560px){html body #page .talk .deal.deal .dstars{grid-column:1/-1;grid-row:3;justify-self:center;margin-top:8px!important}}</style>
 <script>{const RE=/^📦 Замовлення YARD #\d+$/,fix=()=>document.querySelectorAll('#qc .qm p').forEach(p=>{if(RE.test(p.textContent))p.textContent='📦 Нове замовлення'});const q=document.getElementById('qc');new MutationObserver(fix).observe(q||document.body,{childList:true,subtree:true});fix()}</script>
 <style>.adno:empty{display:none}.ocard .onum{display:block;font-size:12px;color:#777;margin:2px 0 4px}</style>
+
+<style id="qc-fit">
+#qc{overflow:hidden}
+#qc[hidden]{display:none!important}
+#qc>header,#qc>.qa,#qc>.qs{flex:none}
+#qc>.qa{max-height:45%;overflow-y:auto;overflow-x:hidden}
+#qc .qm{min-height:0}
+</style>
