@@ -1636,6 +1636,12 @@ let busy=false;const run=async(kind,text)=>{if(busy)return;busy=true;say.textCon
 for(const[label,kind,text]of[['Вжили заходів','action','Ми розглянули вашу скаргу та вжили заходів. Дякуємо, що допомагаєте!'],['Порушень немає','none','Ми розглянули вашу скаргу й не знайшли порушень. Якщо маєте скриншоти чи інші докази, надішліть їх у цей чат.']]){const b=el('button','',label);b.onclick=e=>{e.stopPropagation();run(kind,text)};q.append(b)}
 f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const v=input.value.trim();if(v)run('replied',v)}}}</script>
 <style id="offchat-css">
+html body #page#page .offpane .sm p.me{background:#d9d9de!important;color:#161616!important}
+html body #page#page .offpane .sm p:not(.me){background:#fff!important}
+.offpane .hello{margin:0;color:#666}
+html body #page#page .ysplit:has(.offpane) .chats button.suprow{background:#161616;border-color:#161616;color:#fff}
+html body #page#page .ysplit:has(.offpane) .chats .suprow small{color:#cfcfd4}
+html body #page#page .ysplit:has(.offpane) .chats .suprow i{background:#fff;color:#161616}
 .offchat .official{margin:0;font-weight:700;color:#1d6b2f}.offchat .hello{margin:4px 0 10px;color:#666}
 html body .chats button.suprow,html body #page .chats button.suprow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;width:100%;padding:12px;margin-bottom:8px;border:1px solid #e8e8ea;border-radius:16px;background:#fff;color:#161616}
 html body .chats .suprow i{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:#161616;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
@@ -2739,7 +2745,7 @@ t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSub
 const FAQ=[['Як додати оголошення?','Натисніть «+ Додати оголошення» вгорі, додайте фото, назву, ціну та опис і натисніть «Опублікувати».'],['Як зв’язатися з продавцем?','Відкрийте оголошення й натисніть «Написати продавцю».'],['Як оформити покупку?','Напишіть продавцю й натисніть «Купити товар» у чаті. Продавець підтверджує замовлення.'],['Як повернути товар?','Повернути товар можна протягом 14 днів, якщо збережено його вигляд і чек.'],['Як поскаржитися на користувача?','Відкрийте переписку з ним і натисніть «Поскаржитись».']];
 window.ysupport={open(){open_('Підтримка','<div class="sup"></div>');const box=page.querySelector('.sup')||document.querySelector('.sup');if(!box)return;box.append(...FAQ.map(([q,a])=>{const d=el('details');d.append(el('summary','',q),el('p','',a));return d}));
 const go=el('button','','Зв’язатись');go.type='button';const note=el('p');box.append(go,note);go.onclick=e=>{e.stopPropagation();const u=me();if(!u){note.textContent='Увійдіть, щоб написати нам.';return}window.ysupport.chat()}},
-chat(){const u=me();if(!u)return;open_('YARD Підтримка','<div class="sup offchat"></div>');const box=page.querySelector('.offchat')||document.querySelector('.offchat');if(!box)return;box.append(el('p','official','✓ Офіційний чат YARD'),el('p','hello','Вітаємо! Опишіть ваше питання.'));thread(box,u.uid,u.displayName||u.email||'Користувач')},
+chat(){const u=me();if(!u)return;if(!page.querySelector('.ysplit'))window.ychatList();const dlg=window.ydlg('YARD Підтримка ✓','Офіційний чат','Y');if(!dlg)return;dlg.body.parentElement.classList.add('offpane');dlg.body.append(el('p','hello','Вітаємо! Опишіть ваше питання.'));thread(dlg.body,u.uid,u.displayName||u.email||'Користувач')},
 row(){const b=el('button','suprow');b.type='button';b.append(el('i','','Y'),el('b','','YARD Підтримка ✓'),el('small','','Офіційний чат'));b.onclick=e=>{e.stopPropagation();window.ysupport.chat()};return b},
 async inbox(box,tabs){const show=(...n)=>box.replaceChildren(tabs(),...n);show(el('p','','Завантаження…'));try{const q=await firebase.firestore().collection('support').orderBy('ts','desc').limit(100).get();if(!box.isConnected)return;if(!q.docs.length)return show(el('p','','Звернень ще немає.'));
 show(...q.docs.map(d=>{const x=d.data(),name=x.name||'Користувач',r=window.yrow(name,x.last||'',x.ts);
