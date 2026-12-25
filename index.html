@@ -1651,6 +1651,27 @@ html body .chats button.suprow,html body #page .chats button.suprow{all:unset;bo
 html body .chats .suprow i{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:#161616;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
 html body .chats .suprow small{color:#1d6b2f}
 </style>
+<style id="yard-official-css">
+body.yard-owner .suprow,body.yard-owner .sup>button,body.yard-owner [data-sup],body.yard-owner .yhide,body .yhide,body.yard-owner:not(.yard-dev) .ctabs [data-k=sup]{display:none!important}
+.yv::after{content:'✓';display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border-radius:50%;background:#1d8cf8;color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
+</style>
+<script id="yard-official-js">{
+/* UID офіційного акаунта YARD (Firebase → Authentication), щоб галочку бачили всі */
+const OFFICIAL_UID='';
+const me=()=>{try{return firebase.auth().currentUser}catch(e){return null}};
+const owner=()=>{const u=me();return !!u&&u.emailVerified&&String(u.email).toLowerCase()==='mykhayloarch@gmail.com'};
+const official=uid=>!!uid&&(uid===OFFICIAL_UID||(owner()&&uid===me().uid));
+const mark=(n,on)=>{if(n&&n.classList.contains('yv')!==on)n.classList.toggle('yv',on)};
+const run=()=>{const o=owner();document.body.classList.toggle('yard-owner',o);let dev=false;try{dev=localStorage.getItem('yard-dev')==='1'}catch(e){}document.body.classList.toggle('yard-dev',dev);
+document.querySelectorAll('.vend').forEach(v=>{const h=v.querySelector('h3');mark(h,official(v.dataset.uid)||(!v.dataset.uid&&h?.textContent==='YARD Shop'))});
+document.querySelectorAll('.pd-seller b').forEach(b=>mark(b,b.textContent==='YARD Shop'));
+document.querySelectorAll('.adv .seller').forEach(s=>mark(s.querySelector('b'),official(s.dataset.uid)));
+const talk=document.querySelector('.talk'),withYard=!!OFFICIAL_UID&&!!talk?.dataset.chat?.split('_').includes(OFFICIAL_UID);
+mark(talk?.querySelector('.peer b'),withYard);
+talk?.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='Поскаржитись')b.classList.toggle('yhide',o||withYard)})};
+let wait=false;const later=()=>{if(wait)return;wait=true;requestAnimationFrame(()=>{wait=false;run()})};
+new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+try{firebase.auth().onAuthStateChanged(later)}catch(e){}later()}</script>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
