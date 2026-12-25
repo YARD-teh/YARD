@@ -1588,6 +1588,7 @@ const send=async(to,body)=>{const me=firebase.auth().currentUser.uid,db=firebase
 const name=String(await Promise.resolve(window.ypname?.(to)).catch(()=>'')||'Користувач').slice(0,80);
 await ref.set({users:[me,to].sort(),names:{[me]:'YARD Підтримка',[to]:name},ad:'Відповідь на скаргу',last:body.slice(0,200),from:me,ts},{merge:true});
 await ref.collection('messages').add({from:me,text,ts})};
+window.ysend=send;
 window.yanswer=(card,doc)=>{const r=doc.data(),row=el('div','','ans'),note=el('small',r.done?'Розглянуто: '+STATUS[r.done]:''),form=el('div','','aform'),text=el('textarea');form.hidden=true;note.setAttribute('role','status');
 const about=r.reason?'\nВаша скарга: «'+String(r.reason).slice(0,200)+'»':'';
 const run=async(kind,body)=>{row.querySelectorAll('button').forEach(b=>b.disabled=true);note.textContent='Надсилаємо…';
@@ -1604,6 +1605,42 @@ row.onclick=e=>e.stopPropagation();card.append(row,form,note)};
 const page=document.getElementById('page'),mark=()=>page.querySelectorAll('.talk[data-chat$="_yard"] .msgs>p:not(.yard)').forEach(p=>{if(p.textContent.startsWith(TAG))p.classList.add('yard')});
 new MutationObserver(mark).observe(page,{childList:true,subtree:true})}
 </script>
+<style id="ydlg-css">html body #page .chats button.yrow{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px;background:#fff;color:#161616;border:1px solid #e8e8ea;border-radius:16px;text-align:left}
+html body #page .chats button.yrow.on{border-color:#161616;background:#f6f6f7}.yrow i,.yhd i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#161616;color:#fff;font-style:normal;font-weight:700}
+.yrow>span{flex:1;min-width:0;display:grid;gap:2px}.yrow>span>*,.yhd div>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.yrow small,.yhd small{color:#777;font-size:12px}
+html body #page .ysplit .ypane .ydlg{display:flex;flex-direction:column;align-self:stretch;flex:1;width:100%;height:100%;min-height:460px;box-sizing:border-box;padding:16px;gap:10px;text-align:left}
+.ydlg .yhd{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #e4e4e7}.yhd div{flex:1;min-width:0;display:grid}
+html body #page#page .ydlg .yhd button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;min-width:40px;height:40px;padding:0 12px;border:1px solid #e0e0e3;border-radius:12px;background:#fff;color:#161616}
+@media(min-width:701px){html body #page#page .ydlg .yhd button.yb{display:none}}
+.ydlg .ybody,.ydlg .ybody .sth{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.ydlg .sm{flex:1;min-height:200px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px}
+.ydlg .sm p{margin:0;align-self:flex-start;max-width:80%;padding:8px 12px;border-radius:14px;background:#fff;color:#161616;overflow-wrap:anywhere;white-space:pre-wrap}.ydlg .sm p.me{align-self:flex-end;background:#161616;color:#fff}
+.ydlg .yq{display:flex;flex-wrap:wrap;gap:8px}.ydlg form{display:flex;gap:8px}
+html body #page#page .ydlg .yq button{width:auto;margin:0;padding:8px 14px;border:1px solid #d9d9de;border-radius:99px;background:#fff;color:#161616;font-size:13px}
+html body #page#page .ydlg form input,html body #page#page .ydlg form textarea{flex:1;min-width:0;width:auto;margin:0;padding:12px;border:1px solid #e2e2e5;border-radius:12px;background:#fff;font:inherit;resize:none}
+html body #page#page .ydlg form button{width:auto;margin:0;padding:0 18px;border:0;border-radius:12px;background:#161616;color:#fff}</style>
+<script id="ydlg-js">{const page=document.getElementById('page'),el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(t==='button')n.type='button';return n};
+/* рядок у списку, як у звичайних чатах */
+window.yrow=(name,last,ts)=>{const r=el('button','yrow'),i=el('i','',name.charAt(0).toUpperCase()),t=el('span'),b=el('b','',name);t.append(b,el('span','',last),el('small','',new Date(ts).toLocaleString('uk-UA')));r.append(i,t);
+r.set=(n,who)=>{b.textContent=n;i.textContent=String(who||n).charAt(0).toUpperCase()};r.pick=()=>{r.parentElement.querySelectorAll('.yrow').forEach(x=>x.classList.toggle('on',x===r))};return r};
+/* діалог у правій колонці */
+window.ydlg=(name,sub,who)=>{const sp=page.querySelector('.ysplit'),pane=sp?.querySelector('.ypane');if(!pane)return null;
+const d=el('div','ydlg'),head=el('div','yhd'),back=el('button','yb','‹'),t=el('div'),body=el('div','ybody');back.setAttribute('aria-label','До списку');back.onclick=e=>{e.stopPropagation();sp.classList.remove('open')};
+t.append(el('b','',name),el('small','',sub));head.append(back,el('i','',String(who||name).charAt(0).toUpperCase()),t);d.append(head,body);d.onclick=e=>e.stopPropagation();pane.replaceChildren(d);sp.classList.add('open');return{head,body}};
+window.yreportTalk=(doc,about,from,reload)=>{const r=doc.data(),dlg=window.ydlg('Скарга на: '+about,'Від: '+from,about);if(!dlg)return;const{head,body}=dlg;
+const me=firebase.auth().currentUser.uid,ref=firebase.firestore().collection('chats').doc([me,r.from].sort().join('_')+'_yard');
+const list=el('div','sm'),say=el('small'),q=el('div','yq'),f=el('form'),input=el('input'),go=el('button','','Надіслати');go.type='submit';input.maxLength=500;input.placeholder='Ваша відповідь';input.setAttribute('aria-label','Відповідь користувачу');say.setAttribute('role','status');
+const first=el('p','',String(r.reason||''));list.append(first);f.append(input,go);body.append(list,say,q,f);
+const del=el('button','','Прибрати');head.append(del);del.onclick=async e=>{e.stopPropagation();if(!confirm('Прибрати цю скаргу?'))return;try{await doc.ref.delete();head.parentElement.remove();page.querySelector('.ysplit')?.classList.remove('open');reload()}catch(x){say.textContent='Не вдалося прибрати.'}};
+let off=()=>{};off=ref.collection('messages').orderBy('ts','desc').limit(100).onSnapshot(s=>{if(!list.isConnected)return off();list.replaceChildren(first,...s.docs.map(d=>d.data()).reverse().map(m=>el('p',m.from===me?'me':'',String(m.text))));list.scrollTop=list.scrollHeight},()=>say.textContent='Не вдалося завантажити переписку.');
+let busy=false;const run=async(kind,text)=>{if(busy)return;busy=true;say.textContent='';try{await window.ysend(r.from,text+(r.reason?'\nВаша скарга: «'+String(r.reason).slice(0,200)+'»':''));input.value='';try{await doc.ref.update({done:kind})}catch(e){console.warn('report status',e)}}catch(e){say.textContent='Не вдалося надіслати. Перевірте інтернет і правила Firestore.'}busy=false};
+for(const[label,kind,text]of[['Вжили заходів','action','Ми розглянули вашу скаргу та вжили заходів. Дякуємо, що допомагаєте!'],['Порушень немає','none','Ми розглянули вашу скаргу й не знайшли порушень. Якщо маєте скриншоти чи інші докази, надішліть їх у цей чат.']]){const b=el('button','',label);b.onclick=e=>{e.stopPropagation();run(kind,text)};q.append(b)}
+f.onsubmit=e=>{e.preventDefault();e.stopPropagation();const v=input.value.trim();if(v)run('replied',v)}}}</script>
+<style id="offchat-css">
+.offchat .official{margin:0;font-weight:700;color:#1d6b2f}.offchat .hello{margin:4px 0 10px;color:#666}
+html body .chats button.suprow,html body #page .chats button.suprow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;width:100%;padding:12px;margin-bottom:8px;border:1px solid #e8e8ea;border-radius:16px;background:#fff;color:#161616}
+html body .chats .suprow i{grid-row:span 2;width:44px;height:44px;border-radius:50%;background:#161616;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
+html body .chats .suprow small{color:#1d6b2f}
+</style>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
@@ -2507,9 +2544,9 @@ const loadMine=()=>{const u=me().uid;if(mineFor===u)return;mineFor=u;mine=new Se
 const devOn=()=>{const u=me();try{return !!u&&u.emailVerified&&String(u.email).toLowerCase()==='mykhayloarch@gmail.com'&&localStorage.getItem('yard-dev')==='1'}catch(e){return false}};
 const reports=async box=>{const note=t=>box.replaceChildren(tabs(),el('p','',t));note('Завантаження…');
 try{const q=await db().collection('reports').orderBy('ts','desc').limit(100).get();if(!box.isConnected||tab!=='rep')return;if(!q.docs.length)return note('Скарг немає.');
-box.replaceChildren(tabs(),...q.docs.map(d=>{const r=d.data(),c=el('div','rep'),who=el('b','','Скарга'),when=el('small','',new Date(r.ts).toLocaleString('uk-UA')),del=el('button','','Прибрати');del.type='button';
-Promise.all([r.about,r.from].map(x=>Promise.resolve(window.ypname?.(x)).catch(()=>''))).then(([a,f])=>{who.textContent='На: '+(a||r.about);when.textContent='Від: '+(f||r.from)+' · '+new Date(r.ts).toLocaleString('uk-UA')});
-del.onclick=async e=>{e.stopPropagation();if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Точно прибрати?';return}try{await d.ref.delete();reports(box)}catch(x){del.textContent='Не вдалося'}};c.append(who,when,el('p','',String(r.reason||'')),del);window.yanswer?.(c,d);return c}))}
+box.replaceChildren(tabs(),...q.docs.map(d=>{const r=d.data(),row=window.yrow('Скарга',String(r.reason||''),r.ts);let about=r.about,from=r.from;
+Promise.all([r.about,r.from].map(x=>Promise.resolve(window.ypname?.(x)).catch(()=>''))).then(([a,f])=>{about=a||r.about;from=f||r.from;row.set('На: '+about,about)});
+row.onclick=e=>{e.stopPropagation();row.pick();window.yreportTalk(d,about,from,()=>reports(box))};return row}))}
 catch(e){if(box.isConnected)note(e?.code==='permission-denied'?'База не дозволяє читати скарги: додайте правило для reports.':'Не вдалося завантажити скарги.')}};
 const tabs=()=>{if((tab==='rep'||tab==='sup')&&!devOn())tab='buy';const w=el('div','ctabs');for(const[k,text]of[['buy','Мої покупки'],['sell','Мої продажі'],...(devOn()?[['rep','Скарги'],['sup','Підтримка']]:[])]){const n=k==='rep'||k==='sup'?0:chats.filter(c=>isSale(c)===(k==='sell')&&unread(c)).length,b=el('button','',text+(n?' ('+n+')':''));b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed',tab===k);b.onclick=e=>{e.stopPropagation();tab=k;if(page.querySelector('.chats'))paint();else window.ychatList()};w.append(b)}return w};
 /* ті самі вкладки над відкритою перепискою */
@@ -2517,7 +2554,7 @@ const topTabs=()=>{const box=page.querySelector('.talk');if(!box||!me())return;c
 const paint=()=>{badge.textContent=me()?chats.filter(unread).length:0;if(me())page.querySelectorAll('.talk .kind').forEach(k=>k.textContent=isSale({ad:k.dataset.ad})?'Мої продажі':'Мої покупки');topTabs();const box=page.querySelector('.chats');if(!box||!me())return;
 if(tab==='sup'&&devOn()){if(!box.querySelector('.ctabs [data-k=sup][aria-pressed=true]'))window.ysupport.inbox(box,tabs);return}
 if(tab==='rep'&&devOn()){if(!box.querySelector('.rep,.ctabs [data-k=rep][aria-pressed=true]'))reports(box);return}
-const list=chats.filter(c=>isSale(c)===(tab==='sell')&&!(c.hidden?.[me().uid]>=c.ts));box.replaceChildren(tabs(),...(list.length?list.map(c=>{const name=c.names?.[peer(c)]||'Користувач',b=el('button'),who=el('div','who'),av=el('i'),lab=el('b','',name),pic=el('div','lpic'),info=el('div','linfo'),price=el('strong');b.type='button';b.className='crow';
+const list=chats.filter(c=>isSale(c)===(tab==='sell')&&!(c.hidden?.[me().uid]>=c.ts));box.replaceChildren(tabs(),...(window.ysupport?[window.ysupport.row()]:[]),...(list.length?list.map(c=>{const name=c.names?.[peer(c)]||'Користувач',b=el('button'),who=el('div','who'),av=el('i'),lab=el('b','',name),pic=el('div','lpic'),info=el('div','linfo'),price=el('strong');b.type='button';b.className='crow';
 who.append(av,lab);info.append(el('b','',c.ad||'Без оголошення'),price);b.append(who,pic,info,el('small','lmsg',String(c.last||'').startsWith('yfile|')?'📎 Файл':c.last));
 person(av,lab,peer(c),name,c.id,tab==='sell',c.photos||{});if(unread(c))b.append(el('em'));lot(tab==='sell'?me().uid:peer(c),c.ad,pic,price,tab==='sell');
 b.onclick=e=>{e.stopPropagation();talk(peer(c),lab.textContent,c.ad||'',c.id)};return b}):[el('p','',failed||(tab==='sell'?'Повідомлень про ваші продажі поки немає.':'Повідомлень про ваші покупки поки немає.'))]))};
@@ -2695,15 +2732,18 @@ html body #page .talk .deal.deal:has(.dstars)>small{grid-column:1/-1;margin-top:
 const me=()=>{try{return firebase.auth().currentUser}catch(e){return null}},ref=id=>firebase.firestore().collection('support').doc(id);
 const why=e=>e?.code==='permission-denied'?'База не дозволяє: опублікуйте нові правила Firestore.':'Не вдалося. Перевірте інтернет.';
 const thread=(host,id,name)=>{const u=me(),w=el('div','sth'),list=el('div','sm'),say=el('small'),f=el('form'),t=el('textarea'),b=el('button','','Надіслати');t.rows=2;t.maxLength=1000;t.placeholder='Ваше повідомлення';t.setAttribute('aria-label','Повідомлення');say.setAttribute('role','status');list.setAttribute('aria-live','polite');f.append(t,b);w.append(list,say,f);host.append(w);
-let off=()=>{};off=ref(id).collection('messages').orderBy('ts','desc').limit(100).onSnapshot(q=>{if(!w.isConnected)return off();list.replaceChildren(...q.docs.map(d=>d.data()).reverse().map(m=>el('p',m.from===u.uid?'me':'',String(m.text))));list.scrollTop=list.scrollHeight},e=>say.textContent=why(e));
+let off=()=>{};off=ref(id).collection('messages').orderBy('ts','desc').limit(100).onSnapshot(q=>{if(!w.isConnected)return off();const all=q.docs.map(d=>d.data()).reverse();list.replaceChildren(...all.map(m=>el('p',m.from===u.uid?'me':'',String(m.text))));if(id===u.uid&&all.length&&all[all.length-1].from===u.uid)list.append(el('p','auto','Дякуємо за звернення! Ми незабаром з вами зв’яжемось.'));list.scrollTop=list.scrollHeight},e=>say.textContent=why(e));
 f.onsubmit=async e=>{e.preventDefault();e.stopPropagation();const text=t.value.trim();if(!text||b.disabled)return;b.disabled=true;say.textContent='';const ts=Date.now();
 try{await ref(id).set({name:String(name).slice(0,80),last:text.slice(0,200),ts});await ref(id).collection('messages').add({from:u.uid,text,ts});t.value=''}catch(x){say.textContent=why(x)}b.disabled=false};
 t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}}};
 const FAQ=[['Як додати оголошення?','Натисніть «+ Додати оголошення» вгорі, додайте фото, назву, ціну та опис і натисніть «Опублікувати».'],['Як зв’язатися з продавцем?','Відкрийте оголошення й натисніть «Написати продавцю».'],['Як оформити покупку?','Напишіть продавцю й натисніть «Купити товар» у чаті. Продавець підтверджує замовлення.'],['Як повернути товар?','Повернути товар можна протягом 14 днів, якщо збережено його вигляд і чек.'],['Як поскаржитися на користувача?','Відкрийте переписку з ним і натисніть «Поскаржитись».']];
 window.ysupport={open(){open_('Підтримка','<div class="sup"></div>');const box=page.querySelector('.sup')||document.querySelector('.sup');if(!box)return;box.append(...FAQ.map(([q,a])=>{const d=el('details');d.append(el('summary','',q),el('p','',a));return d}));
-const go=el('button','','Зв’язатись');go.type='button';const note=el('p');box.append(go,note);go.onclick=e=>{e.stopPropagation();const u=me();if(!u){note.textContent='Увійдіть, щоб написати нам.';return}go.hidden=true;thread(box,u.uid,u.displayName||u.email||'Користувач')}},
+const go=el('button','','Зв’язатись');go.type='button';const note=el('p');box.append(go,note);go.onclick=e=>{e.stopPropagation();const u=me();if(!u){note.textContent='Увійдіть, щоб написати нам.';return}window.ysupport.chat()}},
+chat(){const u=me();if(!u)return;open_('YARD Підтримка','<div class="sup offchat"></div>');const box=page.querySelector('.offchat')||document.querySelector('.offchat');if(!box)return;box.append(el('p','official','✓ Офіційний чат YARD'),el('p','hello','Вітаємо! Опишіть ваше питання.'));thread(box,u.uid,u.displayName||u.email||'Користувач')},
+row(){const b=el('button','suprow');b.type='button';b.append(el('i','','Y'),el('b','','YARD Підтримка ✓'),el('small','','Офіційний чат'));b.onclick=e=>{e.stopPropagation();window.ysupport.chat()};return b},
 async inbox(box,tabs){const show=(...n)=>box.replaceChildren(tabs(),...n);show(el('p','','Завантаження…'));try{const q=await firebase.firestore().collection('support').orderBy('ts','desc').limit(100).get();if(!box.isConnected)return;if(!q.docs.length)return show(el('p','','Звернень ще немає.'));
-show(...q.docs.map(d=>{const x=d.data(),r=el('button','srow2');r.type='button';r.append(el('b','',x.name||'Користувач'),el('span','',x.last||''),el('small','',new Date(x.ts).toLocaleString('uk-UA')));r.onclick=e=>{e.stopPropagation();const back=el('button','srow2','← '+(x.name||'Користувач'));back.type='button';back.onclick=ev=>{ev.stopPropagation();window.ysupport.inbox(box,tabs)};show(back);thread(box,d.id,x.name||'Користувач')};return r}))}catch(e){if(box.isConnected)show(el('p','',why(e)))}}};
+show(...q.docs.map(d=>{const x=d.data(),name=x.name||'Користувач',r=window.yrow(name,x.last||'',x.ts);
+r.onclick=e=>{e.stopPropagation();r.pick();const dlg=window.ydlg(name,'Звернення в підтримку');if(dlg)thread(dlg.body,d.id,name)};return r}))}catch(e){if(box.isConnected)show(el('p','',why(e)))}}};
 addEventListener('click',e=>{if(!e.target.closest?.('[data-k="Підтримка"]'))return;e.preventDefault();e.stopImmediatePropagation();window.ysupport.open();scrollTo(0,0)},true)}</script><style>html body #page .sup{padding-bottom:96px}</style><style>.doc h3{margin:18px 0 6px;font-size:17px;font-weight:600}.doc p,.doc li{margin:0 0 8px;line-height:1.55;color:#444}.doc ul{margin:0 0 8px;padding-left:20px}html body #page .doc{text-align:left;padding-bottom:96px}html body #page .doc button{width:auto;padding:12px 18px;border-radius:12px;background:#161616;color:#fff}</style>
 <script>{const H=t=>'<h3>'+t+'</h3>',P=t=>'<p>'+t+'</p>',L=(...a)=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 const DOC={
