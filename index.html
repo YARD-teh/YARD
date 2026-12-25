@@ -1066,7 +1066,7 @@ row.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button'),u=m
 try{await db.collection('reviews').doc(uid+'_'+u.uid).set({seller:uid,from:u.uid,stars:+b.dataset.star,ts:Date.now()});await load();say('Дякуємо, оцінку збережено.')}catch(x){say('Не вдалося зберегти оцінку.')}}}
 load()};
 const open=window.yadOpen;window.yadOpen=a=>{open(a);const box=page.querySelector(':scope>.adv');if(!box)return;
-const small=box.querySelector('.sum')?.parentNode.querySelector(':scope>small');if(small)small.textContent=a.ts?'Опубліковано '+date(a.ts,{day:'numeric',month:'long',year:'numeric'}):'Дата публікації невідома';
+const small=box.querySelector('.sum')?.parentNode.querySelector(':scope>small:not(.adno)');if(small)small.textContent=a.ts?'Опубліковано '+date(a.ts,{day:'numeric',month:'long',year:'numeric'}):'Дата публікації невідома';
 trust(box,a)};
 }</script>
 
