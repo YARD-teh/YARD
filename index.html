@@ -2405,7 +2405,7 @@ const pic=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.t
 const fb=window.firebase?.firestore&&firebase.apps.length?firebase:null, db=fb?.firestore();
 let shop={cats:[],adTitle:'',adImg:'',adUntil:0}, until=0;
 const me=()=>fb?.auth().currentUser;
-const state=window.ybiz={on:false,active:false,toggle(){const u=me();if(!u||!state.active)return;state.on=!state.on;try{localStorage.setItem('yard-mode-'+u.uid,state.on?'business':'personal')}catch(x){}const h=document.querySelector('header .dark');h.textContent=state.on?'Бізнес':'Профіль';h.click()},offer(){open_('Бізнес-профіль',`<p class="bizprice">${esc(PRICE)}</p><p>Власний банер магазину, свої категорії товарів і реклама на головній сторінці.</p>${PAY_URL?`<p><a class="dark" href="${esc(PAY_URL)}" target="_blank" rel="noopener">Оплатити</a></p><p>Після оплати надішліть нам свій код, і ми увімкнемо бізнес-профіль.</p>`:'<p>Оплату ще не підключено.</p>'}<p>Ваш код: <b>${esc(me()?.uid)}</b></p>`)}};
+const state=window.ybiz={on:false,active:false,toggle(){const u=me();if(!u||!state.active)return;state.on=!state.on;try{localStorage.setItem('yard-mode-'+u.uid,state.on?'business':'personal')}catch(x){}const h=document.querySelector('header .dark');h.textContent=state.on?'Бізнес':'Профіль';h.click()},offer(){window.ybizOffer?.(PRICE,PAY_URL)}};
 
 const vidOk=v=>typeof v==='string'&&/^data:video\/(mp4|webm|quicktime);base64,[A-Za-z0-9+\/=]+$/.test(v)?v:'';
 const style=v=>({color:/^#[0-9a-f]{6}$/i.test(v?.color)?v.color:'#ffffff',size:['s','m','l'].includes(v?.size)?v.size:'m',pos:['top','mid','bot'].includes(v?.pos)?v.pos:'bot',video:!!v?.video,where:v?.where==='page'?'page':'home',n:Math.max(1,Math.min(3,v?.n|0)),...(['dark','light'].includes(v?.bg)?{bg:v.bg}:{}),...(['serif','mono','mont','play','caveat','oswald','comfortaa','lobster'].includes(v?.font)?{font:v.font}:{}),...(['slide','zoom','flip'].includes(v?.fx)?{fx:v.fx}:{}),...(+v?.fs?{fs:Math.max(12,Math.min(48,Math.round(+v.fs)))}:{}),...(v?.x!=null&&v.x!==''&&v?.y!=null&&v.y!==''?{x:Math.max(0,Math.min(100,+v.x||0)),y:Math.max(0,Math.min(100,+v.y||0))}:{})});
@@ -2506,6 +2506,55 @@ const inf=card?.info?.();if(inf&&Object.entries(inf).some(([k,v])=>(shop[k]||'')
 if(document.body.classList.contains('page')&&page.querySelector(':scope>h2')?.textContent==='Мій кабінет')document.querySelector('header .dark').click()});
 const wipe=window.ywipe;window.ywipe=async()=>{if(me())await db?.collection('shops').doc(me().uid).delete().catch(()=>{});await wipe?.()};
 }</script>
+<style id="bizpay-css">.bzbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:460px;margin:auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#161616;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.bzbar button{border:0;border-radius:9px;padding:8px 12px;background:#fff;color:#161616;font-weight:600;cursor:pointer}
+.bzdlg{width:min(480px,94vw);max-height:85dvh;border:0;border-radius:18px;padding:18px;background:#fff;color:#161616}.bzdlg::backdrop{background:rgba(0,0,0,.45)}
+.bzreq{padding:12px 0;border-top:1px solid #e8e8ea;overflow-wrap:anywhere}.bzreq button,.bzdlg>button{margin:8px 8px 0 0;padding:8px 12px;border:1px solid #d9d9de;border-radius:10px;background:#fff;color:#161616;cursor:pointer}</style>
+<script id="bizpay-js">if(window.firebase?.firestore&&firebase.apps.length){
+const ADMIN='mykhayloarch@gmail.com',DAYS=30,db=firebase.firestore(),auth=firebase.auth();
+const el=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.className=c;if(t==='button')n.type='button';return n};
+let offs=[],req=null,list=[],bar=null,dlg=null;
+const hideBar=()=>{bar?.remove();bar=null};
+const showBar=(text,label,run)=>{hideBar();bar=el('div','','bzbar');bar.setAttribute('role','status');const b=el('button',label);b.onclick=e=>{e.stopPropagation();hideBar();run()};bar.append(el('span',text),b);document.body.append(bar)};
+
+/* користувач: заявка після (поки умовної) оплати */
+window.ybizOffer=(price,url)=>{const u=auth.currentUser;if(!u)return;
+open_('Бізнес-профіль','<p class="bizprice"></p><p>Власний банер магазину, свої категорії товарів і реклама на головній сторінці.</p><p data-bz-pay></p><p role="status" data-bz-say></p>');
+const say=document.querySelector('[data-bz-say]'),host=document.querySelector('[data-bz-pay]');if(!host)return;
+host.previousElementSibling.previousElementSibling.textContent=price;
+if(req?.status==='pending'){say.textContent='Заявку надіслано. Чекайте на підтвердження адміністратора.';return}
+if(req?.status==='rejected')say.textContent='Попередню заявку відхилено. Можна надіслати ще раз.';
+if(url){const a=el('a','Оплатити','dark');a.href=url;a.target='_blank';a.rel='noopener';host.append(a,' ')}
+const b=el('button',url?'Я оплатив':'Оплатити (макет)','dark');host.append(b);
+b.onclick=async e=>{e.stopPropagation();b.disabled=true;try{
+await db.collection('bizRequests').doc(u.uid).set({uid:u.uid,name:String(u.displayName||'').slice(0,80),email:u.email||'',price,status:'pending',ts:Date.now()});
+b.remove();say.textContent='Заявку надіслано адміністратору. Бізнес-профіль увімкнеться після підтвердження.'+(url?'':' Гроші не списуються.')}
+catch(x){console.warn('bizpay',x);b.disabled=false;say.textContent='Не вдалося надіслати. Перевірте інтернет і правила Firestore.'}}};
+
+/* адміністратор: підтвердити або відхилити */
+const decide=async(r,ok)=>{const ref=db.collection('bizRequests').doc(r.uid);
+if(!ok)return ref.update({status:'rejected'});
+const biz=db.collection('business').doc(r.uid),old=Number((await biz.get()).data()?.until)||0,batch=db.batch();
+batch.set(biz,{until:Math.max(Date.now(),old)+DAYS*864e5},{merge:true});batch.update(ref,{status:'approved'});await batch.commit()};
+const paint=()=>{if(!dlg)return;const close=el('button','Закрити');close.onclick=()=>dlg.close();
+dlg.replaceChildren(el('h3','Заявки на бізнес'),...(list.length?list.map(r=>{const row=el('div','','bzreq'),err=el('p');
+row.append(el('b',r.name||'Без імені'),el('div',r.email),el('small',r.price+' · '+new Date(r.ts).toLocaleString('uk-UA')),el('br'));
+for(const[t,ok]of[['Увімкнути на 30 днів',true],['Відхилити',false]]){const b=el('button',t);b.onclick=async()=>{b.disabled=true;try{await decide(r,ok)}catch(x){console.warn('bizpay',x);err.textContent='Не вдалося. Перевірте правила Firestore.';b.disabled=false}};row.append(b)}
+row.append(err);return row}):[el('p','Нових заявок немає.')]),close)};
+const openList=()=>{dlg?.remove();dlg=el('dialog','','bzdlg');dlg.onclick=e=>e.stopPropagation();dlg.onclose=()=>{dlg.remove();dlg=null};document.body.append(dlg);paint();dlg.showModal()};
+
+auth.onAuthStateChanged(u=>{offs.forEach(f=>f());offs=[];req=null;list=[];hideBar();dlg?.close();if(!u)return;
+if(u.emailVerified&&u.email?.toLowerCase()===ADMIN){let known=new Set;
+offs.push(db.collection('bizRequests').where('status','==','pending').onSnapshot(q=>{list=q.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>b.ts-a.ts);
+const fresh=list.filter(r=>!known.has(r.uid+r.ts));known=new Set(list.map(r=>r.uid+r.ts));paint();
+if(!list.length)return hideBar();if(!fresh.length)return;
+showBar('🔔 Заявки на бізнес-акаунт: '+list.length,'Переглянути',openList);window.ychime?.();
+try{if(window.Notification?.permission==='granted')new Notification('YARD: заявка на бізнес',{body:fresh[0].name||fresh[0].email})}catch(x){}},e=>console.warn('bizpay',e)));return}
+offs.push(db.collection('bizRequests').doc(u.uid).onSnapshot(d=>{req=d.data()||null},e=>console.warn('bizpay',e)));
+let was=null;offs.push(db.collection('business').doc(u.uid).onSnapshot(d=>{const on=Number(d.data()?.until)>Date.now();
+if(on&&was===false){try{localStorage.removeItem('yard-mode-'+u.uid)}catch(x){}showBar('✅ Бізнес-профіль увімкнено','Перейти',()=>location.reload())}
+if(!d.metadata.fromCache)was=on},e=>console.warn('bizpay',e)))})}
+</script>
 <style>#page .ed .ed-act [data-my=cancel]{grid-column:1/-1}
 #prevdlg{width:min(560px,94vw);max-height:90dvh;box-sizing:border-box;padding:0 16px 16px;border:0;border-radius:24px;background:#fff;color:#161616;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}#prevdlg::backdrop{background:rgba(0,0,0,.45)}
 #prevdlg .pv-top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 0;background:#fff}#prevdlg .pv-x{width:36px;height:36px;border-radius:50%;border:0;background:#f1f1f2;cursor:pointer;font-size:16px}</style>
