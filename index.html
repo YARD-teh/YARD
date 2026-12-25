@@ -1417,14 +1417,42 @@ var page=document.getElementById('page');if(!page)return;
 function run(){[].forEach.call(page.querySelectorAll('.talk:not(.qbuy)'),function(t){
 var tabs=t.previousElementSibling,on=tabs&&tabs.classList&&tabs.classList.contains('ctabs')&&tabs.querySelector('button[aria-pressed=true]'),sale=!!on&&/^Мої продажі/.test(on.textContent.trim());
 var p=t.querySelector(':scope>.peer'),h=t.querySelector(':scope>.chead'),want=[];
-if(sale&&p)want.push(['Мої покупці',p]);if(sale&&h&&h.querySelector('.pcard'))want.push(['Мої оголошення',h]);
+if(on&&p)want.push([sale?'Мої покупці':'Мої продавці',p]);if(on&&h&&h.querySelector('.pcard'))want.push([sale?'Мої оголошення':'Оголошення',h]);
 var have=[].slice.call(t.querySelectorAll(':scope>.ycap'));
 var same=have.length===want.length&&want.every(function(w,i){return have[i].textContent===w[0]&&have[i].nextElementSibling===w[1]});
 if(same)return;
 have.forEach(function(x){x.remove()});
-want.forEach(function(w){var c=document.createElement('small');c.className='ycap';c.textContent=w[0];w[1].before(c)})})}
+want.forEach(function(w){var c=document.createElement('small');c.className='ycap';c.textContent=w[0];w[1].before(c)})});[].forEach.call(page.querySelectorAll('.talk .chead .deal>span'),function(x){if(/підтверд(или|жено)/i.test(x.textContent))x.classList.add('ok')})}
 new MutationObserver(run).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});run();
 })();</script>
+<style id="chat-style">
+html body #page .ctabs.in-talk,html body .chats .ctabs{display:flex;gap:4px;padding:4px;margin:0 auto 14px;border-radius:16px;background:#f1f1f3}
+html body #page .ctabs.in-talk button,html body #page .chats .ctabs button,html body .chats .ctabs button{padding:12px;border:0;border-radius:12px;background:transparent;color:#55555c;font-weight:600;transition:background .15s,color .15s}
+html body #page .ctabs.in-talk button[aria-pressed=true],html body #page .chats .ctabs button[aria-pressed=true],html body .chats .ctabs button[aria-pressed=true]{background:#161616;color:#fff;box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
+html body #page .talk .ycap{margin:18px 6px 8px;color:#8a8a90;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+html body #page .talk .ycap:first-child{margin-top:4px}
+html body #page .talk .peer{margin:0;padding:12px 14px;background:#fff;border-radius:22px;box-shadow:0 0 0 1px #ececee,0 12px 28px -22px rgba(0,0,0,.35)}
+html body #page .talk .peer i{width:52px;height:52px}
+html body #page .talk .peer b{font-size:17px;font-weight:700}
+html body #page#page .talk .peer .tools button{border:0;background:#f4f4f5;transition:background .15s}
+html body #page#page .talk .peer .tools button:hover{background:#e9e9ec}
+html body #page#page .talk .peer .tools button[aria-pressed=true]{background:#161616;color:#fff}
+html body #page .talk .chead{margin:0;padding:14px;border:0;border-radius:22px;background:#fff;box-shadow:0 0 0 1px #ececee,0 12px 28px -22px rgba(0,0,0,.35)}
+html body #page .talk .pcard img,html body #page .talk .pcard .noimg{width:72px;height:72px;border-radius:16px}
+html body #page .talk .chead .pcard .pt b{font-size:16px;font-weight:700}
+html body #page .talk .chead .pcard .pr b{font-size:20px;font-weight:800}
+html body #page .talk .chead .deal>span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:#f1f1f3;color:#44444a;font-size:13px;font-weight:600}
+html body #page .talk .chead .deal>span.ok{background:#e3f4e6;color:#1d6b2f}
+html body #page .talk .chead .deal>span.ok::before{content:"✓"}
+html body #page .talk .msgs{min-height:340px;margin-top:14px;padding:18px;gap:8px;border:0;border-radius:22px;background:#f6f6f7;box-shadow:inset 0 0 0 1px #ececee}
+html body #page .talk .msgs p:not(.att):not(.ocard){max-width:78%;padding:10px 14px;border-radius:18px 18px 18px 6px;background:#fff;box-shadow:0 0 0 1px #ececee;line-height:1.4}
+html body .talk .msgs p.me:not(.att):not(.ocard){border-radius:18px 18px 6px 18px;box-shadow:none}
+html body #page .talk .msgs p.ocard{border:1.5px solid #161616;border-radius:18px;box-shadow:0 14px 28px -20px rgba(0,0,0,.45)}
+html body #page .talk .send{gap:8px;margin-top:12px}
+html body #page .talk .send .clip{width:52px;border:0;border-radius:14px;background:#f1f1f3}
+html body #page .talk .send input[type=text],html body #page .talk .send input:not([type]){min-height:52px;padding:0 16px;border:1px solid #e2e2e5;border-radius:14px;background:#fff}
+html body #page .talk .send button:not(.clip){min-height:52px;padding:0 24px;border-radius:14px;font-weight:600}
+</style>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
