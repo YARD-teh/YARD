@@ -1509,6 +1509,44 @@ var name=(sp.querySelector('.talk .peer b')||{}).textContent,ad=(sp.querySelecto
 [].forEach.call(sp.querySelectorAll('.crow'),function(r){var n=(r.querySelector('.who b')||{}).textContent,a=(r.querySelector('.linfo b')||{}).textContent,on=!!name&&n===name&&(a===ad||(!ad&&a==='Без оголошення'));if(r.classList.contains('on')!==on)r.classList.toggle('on',on)})}
 new MutationObserver(sync).observe(page,{childList:true,subtree:true});sync();
 })();</script>
+<style id="split-tune">
+html body #page#page .ysplit{height:clamp(560px,calc(100vh - 140px),880px)}
+html body #page#page .chats button.crow{grid-template-columns:44px minmax(0,1fr) 40px;column-gap:10px;padding:8px 10px;border-radius:14px}
+html body #page#page .chats .crow .who i{width:44px;height:44px;font-size:17px}
+html body #page#page .chats .crow .who b{font-size:14px}
+html body #page#page .chats .crow .lpic{width:40px;height:40px;border-radius:10px}
+html body #page#page .chats .crow .linfo,html body #page#page .chats .crow .linfo strong{font-size:12px}
+html body #page#page .chats .crow .lmsg{font-size:13px}
+html body #page#page .chats button.crow.on{background:#ececef;color:#161616}
+html body #page#page .chats .crow.on .linfo,html body #page#page .chats .crow.on .lmsg{color:#55555c}
+html body #page#page .chats .crow.on .linfo strong{color:#161616}
+html body #page#page .ylist .ctabs button{padding:9px;font-size:14px}
+html body #page#page .ypane .talk .peer{padding:6px 14px 8px}
+html body #page#page .ypane .talk .peer i{width:44px;height:44px;font-size:17px}
+html body #page#page .ypane .talk .peer b{font-size:15px}
+html body #page#page .ypane .talk .peer .pstars{font-size:12px}
+html body #page#page .ypane .talk .peer .tools button{width:34px;height:34px;border-radius:10px}
+html body #page#page .ypane .talk .peer .tools svg{width:17px!important;height:17px!important}
+html body #page#page .ypane .talk .ycap{padding:6px 14px 0;font-size:10px}
+html body #page#page .ypane .talk .chead{position:relative;padding:8px 14px}
+html body #page#page .ypane .talk .pcard img,html body #page#page .ypane .talk .pcard .noimg{width:56px;height:56px;border-radius:12px}
+html body #page#page .ypane .talk .chead .pcard .pt b{font-size:14px}
+html body #page#page .ypane .talk .chead .pcard .pr b{font-size:17px}
+html body #page#page .ypane .talk .chead .deal:has(>span:only-child){position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);flex:none;width:max-content;max-width:90%;align-items:center;z-index:2;pointer-events:none}
+html body #page#page .ypane .talk .chead .deal:has(>span:only-child)>span{align-self:center;text-align:center}
+html body #page#page .ypane .talk:has(.chead .deal>span:only-child) .msgs{padding-top:60px}
+html body #page#page .ypane .talk .msgs{padding:14px 16px;font-size:14px}
+html body #page#page .ypane .talk .msgs p:not(.att):not(.ocard){padding:8px 12px;font-size:14px}
+html body #page#page .ypane .talk .msgs p.ocard{font-size:13px}
+html body #page#page .ypane .talk .send{gap:8px;margin:0;padding:8px 12px}
+html body #page#page .ypane .talk .send .clip{width:40px;border-radius:12px}
+html body #page#page .ypane .talk .send input.txt{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
+html body #page#page .ypane .talk .send button:not(.clip){min-height:40px;padding:0 16px;font-size:14px;border-radius:12px}
+html body #page#page .ypane .talk .send{align-items:center}
+html body #page#page .ypane .talk .send .clip{height:40px;align-self:center}
+html body #page#page .ypane .talk .send input.txt{height:40px;min-height:40px;padding-block:0;box-sizing:border-box}
+html body #page#page .ypane .talk .send button:not(.clip){height:40px;min-height:40px;padding-block:0}
+</style>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
