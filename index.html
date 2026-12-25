@@ -1,4 +1,4 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YARD — твій маркетплейс</title>
+<!doctype html><html lang="uk"><head><script>window.yno=t=>'YD-'+Number(t).toString(36).toUpperCase();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YARD — твій маркетплейс</title>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#161616;--soft:#f1f1f2;--line:#e8e8ea}
@@ -790,7 +790,7 @@ addEventListener('yads',render);addEventListener('storage',e=>{if(e.key==='ya')r
 @media(max-width:700px){.adv{grid-template-columns:1fr;padding:14px}.adv .acts{flex-direction:column}}</style>
 <script>{const page=document.getElementById('page'),h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),money=n=>(+n||0).toLocaleString('uk-UA')+' ₴';
 const seller=()=>{try{return JSON.parse(localStorage.getItem('yu'))||'Продавець'}catch(e){return'Продавець'}};
-const view=a=>{const n=String(a.uid?a.seller||'Продавець':seller());return '<div class="adv"><div class="pic">'+(a.img?'<img src="'+h(a.img)+'" alt="'+h(a.t)+'">':'Без фото')+'<button type="button" class="heart" aria-label="В обране" aria-pressed="false">♡</button></div><div><h3>'+h(a.t||'Назва товару')+'</h3><div class="sum">'+money(a.p)+'</div><small>Опубліковано '+new Date(a.ts||Date.now()).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'})+'</small><div class="acts"><button type="button" class="dark" data-adv="cart">У кошик</button><button type="button" data-adv="msg">Написати продавцю</button><button type="button" data-adv="tel">Показати телефон</button></div><p role="status"></p><div class="seller" data-su="'+h(a.uid||window.yme?.()||'')+'"><i>'+h(n.charAt(0).toUpperCase())+'</i><div><b>'+h(n)+'</b><span>Приватний продавець</span><span class="srate"><i aria-hidden="true">★★★★★</i> Ще немає відгуків</span></div></div></div><div class="about"><h4>Опис</h4><p>'+h(a.d||'Без опису')+'</p>'+(a.c?'<span class="tag">'+h(a.c)+'</span>':'')+'</div></div>'};
+const view=a=>{const n=String(a.uid?a.seller||'Продавець':seller());return '<div class="adv"><div class="pic">'+(a.img?'<img src="'+h(a.img)+'" alt="'+h(a.t)+'">':'Без фото')+'<button type="button" class="heart" aria-label="В обране" aria-pressed="false">♡</button></div><div><h3>'+h(a.t||'Назва товару')+'</h3><div class="sum">'+money(a.p)+'</div><small class="adno">'+(a.ts?'Оголошення № '+window.yno(a.ts):'')+'</small><small>Опубліковано '+new Date(a.ts||Date.now()).toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'})+'</small><div class="acts"><button type="button" class="dark" data-adv="cart">У кошик</button><button type="button" data-adv="msg">Написати продавцю</button><button type="button" data-adv="tel">Показати телефон</button></div><p role="status"></p><div class="seller" data-su="'+h(a.uid||window.yme?.()||'')+'"><i>'+h(n.charAt(0).toUpperCase())+'</i><div><b>'+h(n)+'</b><span>Приватний продавець</span><span class="srate"><i aria-hidden="true">★★★★★</i> Ще немає відгуків</span></div></div></div><div class="about"><h4>Опис</h4><p>'+h(a.d||'Без опису')+'</p>'+(a.c?'<span class="tag">'+h(a.c)+'</span>':'')+'</div></div>'};
 window.yadOpen=a=>{open_('',view(a));const box=page.querySelector('.adv');const own=()=>!a.uid||a.uid===window.yme?.();if(own())box.querySelector('[data-adv=cart]')?.remove();box.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;e.stopPropagation();const say=x=>box.querySelector('[role=status]').textContent=x;
 if(t.matches('.heart')){const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);t.textContent=on?'♥':'♡'}
 else if(t.dataset.adv==='cart'){if(own()){t.remove();return say('Це ваше оголошення.')}const name=h(a.t);let i=products.findIndex(p=>p[0]===name&&p[1]===+a.p);if(i<0)i=products.push([name,+a.p,'',0,0,a.img||''])-1;basket.push(i);window.ycount();say('Додано в кошик.')}
@@ -1122,7 +1122,9 @@ await ref.set({users:[u.uid,peer].sort(),names:{[u.uid]:(u.displayName||'Кор�
 await ref.collection('messages').add({from:u.uid,text,ts})};
 const run=async fn=>{if(busy)return;busy=true;note='';draw();try{await fn()}catch(e){console.warn('deal',e);note='Не вдалося. Перевірте інтернет і правила Firestore.'}busy=false;draw()};
 const button=(text,fn,cls)=>{const b=el('button',text,cls||'act');b.disabled=busy;b.onclick=e=>{e.stopPropagation();run(fn)};return b};
-const send=async order=>{const id=Date.now();await tell(TAG+id);const data={seller:peer,buyer:u.uid,ad:title,status:'requested',ts:id,chat:chatId,order},both=fs().batch();both.set(bought,data);both.set(fs().collection('orders').doc(peer+'_'+u.uid+'_'+id),data);await both.commit();form=false};
+const send=async order=>{const id=Date.now();await tell(TAG+id);const data={seller:peer,buyer:u.uid,ad:title,status:'requested',ts:id,chat:chatId,order},both=fs().batch();both.set(bought,data);both.set(fs().collection('orders').doc(peer+'_'+u.uid+'_'+id),data);let num='';try{const l=[...(await window.yby?.(peer)||[])],a=l.find(x=>x.t===title);if(a?.ts)num=window.yno(a.ts)}catch(e){}
+if(num){const d2={...data,order:{...order,num}},b2=fs().batch();b2.set(bought,d2);b2.set(fs().collection('orders').doc(peer+'_'+u.uid+'_'+id),d2);try{await b2.commit();form=false;return}catch(e){console.warn('num',e)}}
+await both.commit();form=false};
 const answer=status=>async()=>{const chat=sale.chat||chatId;const ts=sale.ts;await sold.update({status});await fs().collection('orders').doc(u.uid+'_'+peer+'_'+ts).update({status}).catch(e=>console.warn('history',e));await tell(status==='confirmed'?'✅ Продаж підтверджено. Тепер ви можете оцінити продавця.':'✖ Замовлення відхилено. Перевірте дані та надішліть ще раз.',chat)};
 /* форма, якщо в кабінеті ще не заповнені дані доставки */
 let draft=null;
@@ -1139,18 +1141,18 @@ i.oninput=()=>draft[k]=i.value;i.onchange=()=>{draft[k]=i.value;const o=pack(dra
 if(note)w.append(el('p',note,'onote'));w.append(button('Надіслати замовлення',submit));return over};
 /* офіційна картка малюється лише з угоди в базі, тому текстом її не підробити */
 const cards=()=>msgs.querySelectorAll(':scope>p').forEach(p=>{if(!p.dataset.order){if(!p.textContent.startsWith(TAG))return;p.dataset.order=p.textContent.slice(TAG.length)}
-const mine=p.classList.contains('me'),d=mine?buy:sale;if(!d?.order||String(d.ts)!==p.dataset.order){p.classList.remove('ocard');p.textContent=TAG+p.dataset.order;return}
+const mine=p.classList.contains('me'),d=mine?buy:sale;if(!d?.order||String(d.ts)!==p.dataset.order){p.classList.remove('ocard');p.textContent='📦 Замовлення';return}
 p.classList.add('ocard');const head=el('div','','ohead');head.append(el('b','YARD ✓'),el('span','Офіційне повідомлення маркетплейсу'));
 const list=el('dl');for(const[k,text]of FIELDS)if(d.order[k])list.append(el('dt',text),el('dd',d.order[k]));
 const state={requested:mine?'Чекаємо, поки продавець перевірить і підтвердить.':'Звірте дані та підтвердіть замовлення.',confirmed:mine?'✓ Продавець підтвердив ваше замовлення':'✓ Ви підтвердили замовлення',declined:mine?'✖ Продавець відхилив ваше замовлення':'✖ Ви відхилили замовлення'}[d.status];
-p.replaceChildren(head,el('strong','Замовлення'+(d.ad?': '+d.ad:'')),list,el('div',state,'ostate '+d.status));
+p.replaceChildren(head,el('strong','Замовлення'+(d.ad?': '+d.ad:'')),...(d.order.num?[el('span','Оголошення № '+d.order.num,'onum')]:[]),list,el('div',state,'ostate '+d.status));
 if(!mine&&d.status==='requested'){const row=el('div','','obtns');row.append(button('Підтвердити',answer('confirmed')),button('Відхилити',answer('declined'),'no'));p.append(row)}});
 const rate=async()=>{const ref=fs().collection('reviews').doc(peer+'_'+u.uid),old=(await ref.get().catch(()=>null))?.data()?.stars||0;
 const row=el('div','','dstars');for(let i=1;i<=5;i++){const b=button('★',async()=>{await ref.set({seller:peer,from:u.uid,stars:i,ts:Date.now()});note='Дякуємо, оцінку збережено.'},'star'+(i<=old?' on':''));b.setAttribute('aria-label','Оцінити на '+i+' з 5');row.append(b)}return row};
 let turn=0;
 const draw=async()=>{const t=++turn,out=[];cards();
 if(!isOwn()&&(sells||ad)&&(!sale||buy)){const pending=rawBuy?.status==='requested',b=button('Купити товар',async()=>{const o=pack({name:u.displayName,...saved()});if(full(o)&&buy?.status!=='declined')await send(o);else form=true});
-b.disabled=busy||buy===undefined||pending;if(buy?.status==='confirmed'){b.textContent='✓ Покупку підтверджено';b.className='act done';b.disabled=true}out.push(b);
+b.disabled=busy||buy===undefined||pending;if(buy?.status==='confirmed'){b.textContent='Покупку підтверджено';b.className='act done';b.disabled=true}out.push(b);
 if(pending&&!buy)out.push(el('span','Ваше інше замовлення в цього продавця ще чекає підтвердження.'));
 if(form&&!pending)out.push(orderForm())}
 if(sale?.status==='requested'){if(sale.order)out.push(el('span','Нове замовлення: перевірте картку в переписці.'));else out.push(el('span','Покупець хоче купити'+(sale.ad?' «'+sale.ad+'»':'')),button('Підтвердити продаж',answer('confirmed')))}
@@ -2543,7 +2545,7 @@ const strip=$('.qa');strip.hidden=!ad;strip.replaceChildren();if(ad){const card=
 const host=document.createElement('div');host.className='talk qbuy';host.dataset.chat=id;host.innerHTML='<div class="peer" hidden><b></b></div><div class="msgs" hidden></div>';host.querySelector('b').textContent=name;strip.append(host);try{window.ydeal?.(host,to,ad)}catch(e){console.warn('buy',e)}
 (async()=>{const same=x=>String(x.t||'').trim()===String(ad).trim(),get=async uid=>{try{return await window.yby?.(uid)||[]}catch(e){return[]}};
 let a=(await get(to)).find(same);if(a){host.dataset.sells='1';host.dispatchEvent(new Event('redraw'))}if(!a){const u=me();a=(window.ymine?.ads||[]).find(same)||(await get(u.uid)).find(same);if(a&&cur?.id===id)$('header small').textContent='Сторінка покупця ›'}
-if(cur?.id!==id)return;if(!a){card.querySelector('i').hidden=true;return}card.disabled=false;card.querySelector('small').textContent=Number(a.p||0).toLocaleString('uk-UA')+' ₴';
+if(cur?.id!==id)return;if(!a){card.querySelector('i').hidden=true;return}card.disabled=false;card.querySelector('small').textContent=Number(a.p||0).toLocaleString('uk-UA')+' ₴'+(a.ts?' · № '+window.yno(a.ts):'');
 let src=a.th||a.img;if(!src&&a.id)try{const v=(await db().collection('adPhotos').doc(a.id).get()).data()?.img;if(/^data:image\/(jpeg|png|webp);base64,/.test(v||''))src=v}catch(e){}
 if(src){const i=new Image;i.alt='';i.src=src;card.querySelector('i').replaceChildren(i)}else card.querySelector('i').hidden=true;card.onclick=e=>{e.stopPropagation();window.yadOpen?.(a)}})()}
 window.ypname?.(to).then(n=>{if(!n||cur?.id!==id)return;b.textContent=cur.name=n;if(!ava.querySelector('img'))ava.textContent=n.charAt(0).toUpperCase()});
@@ -2597,3 +2599,14 @@ n.nodeValue=!bubble?(ok?'Замовлення підтверджено':'Зам�
 const scan=r=>{if(r.nodeType===3)return fix(r);const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())fix(n)};
 new MutationObserver(l=>l.forEach(m=>m.type==='characterData'?fix(m.target):m.addedNodes.forEach(scan))).observe(document.body,{childList:true,subtree:true,characterData:true});scan(document.body)}</script>
 <style>html body :is(#qc .qm,#page .talk) .sysmsg.sysmsg{align-self:center!important;margin-left:auto!important;margin-right:auto!important;max-width:90%!important;text-align:center!important;background:#e4e5e9!important;color:#444!important;border:0!important;box-shadow:none!important;font-size:12.5px!important;border-radius:99px!important;padding:6px 14px!important}</style>
+<style>html body #page .talk .deal.deal:has(.dstars){display:grid!important;grid-template-columns:auto 1fr auto;column-gap:12px!important;row-gap:2px!important;align-items:center!important;justify-content:stretch!important;margin:10px 12px!important;padding:12px 16px!important;background:#fff!important;border:1px solid #e8e8ec!important;border-radius:18px!important;box-shadow:0 8px 24px -14px rgba(0,0,0,.25)}
+html body #page .talk .deal.deal:has(.dstars)[hidden]{display:none!important}
+html body #page .talk .deal.deal:has(.dstars)::before{content:"✓";grid-column:1;grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#1f9d55;color:#fff;font-size:20px;font-weight:700}
+html body #page .talk .deal.deal:has(.dstars)>button.act.done{grid-column:2;grid-row:1;justify-self:start;align-self:end;margin:0!important;padding:0!important;background:none!important;color:#161616!important;font-size:15px!important;border-radius:0!important;text-align:left!important}
+html body #page .talk .deal.deal:has(.dstars)>span{grid-column:2;grid-row:2;align-self:start;color:#777!important}
+html body #page .talk .deal.deal .dstars{grid-column:3;grid-row:1/3;display:flex;padding:4px 8px!important;background:#f6f6f8;border-radius:99px}
+html body #page .talk .deal.deal .dstars button{width:30px!important;height:30px!important;font-size:22px!important;transition:transform .15s}html body #page .talk .deal.deal .dstars button:hover{transform:scale(1.25)}
+html body #page .talk .deal.deal:has(.dstars)>small{grid-column:1/-1;margin-top:6px!important}
+@media(max-width:560px){html body #page .talk .deal.deal .dstars{grid-column:1/-1;grid-row:3;justify-self:center;margin-top:8px!important}}</style>
+<script>{const RE=/^📦 Замовлення YARD #\d+$/,fix=()=>document.querySelectorAll('#qc .qm p').forEach(p=>{if(RE.test(p.textContent))p.textContent='📦 Нове замовлення'});const q=document.getElementById('qc');new MutationObserver(fix).observe(q||document.body,{childList:true,subtree:true});fix()}</script>
+<style>.adno:empty{display:none}.ocard .onum{display:block;font-size:12px;color:#777;margin:2px 0 4px}</style>
