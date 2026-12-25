@@ -1327,7 +1327,7 @@ html body #page#page .talk .peer .tools svg{width:20px!important;height:20px!imp
 window.ytools=(head,box,to,id)=>{let me='';try{me=firebase.auth().currentUser.uid}catch(e){return}
 const say=t=>{const p=box.querySelector('[role=status]');if(p)p.textContent=t},bar=document.createElement('div');bar.className='tools';head.append(bar);
 const button=(key,title,fn)=>{const b=document.createElement('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.innerHTML='<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[key]+'</svg>';b.onclick=async e=>{e.preventDefault();e.stopPropagation();b.disabled=true;try{await fn(b)}catch(x){console.warn(key,x);say('Не вдалося. Перевірте інтернет і правила Firestore.')}b.disabled=false};bar.append(b);return b};
-button('report','Поскаржитись',async()=>{window.yreport(async reason=>{await db().collection('reports').add({from:me,about:to,chat:id,reason,ts:Date.now()});say('Скаргу надіслано.')})});
+button('report','Поскаржитись',async()=>{window.yreport(async reason=>{await db().collection('reports').add({from:me,about:to,chat:id,reason,ts:Date.now()});say('Скаргу надіслано. Відповідь прийде в чат.')})});
 const mine=db().collection('blocks').doc(me+'_'+to),theirs=db().collection('blocks').doc(to+'_'+me);let blocked=false,by=false;
 const paint=()=>{const off=blocked||by;box.querySelectorAll('.send input,.send button').forEach(x=>x.disabled=off);toggle.setAttribute('aria-pressed',blocked);toggle.title=blocked?'Розблокувати':'Заблокувати';toggle.setAttribute('aria-label',toggle.title);say(blocked?'Ви заблокували цього користувача.':by?'Ви не можете писати цьому користувачу.':'')};
 const toggle=button('block','Заблокувати',async()=>{if(!blocked&&!confirm('Заблокувати користувача? Ви не зможете писати одне одному.'))return;if(blocked)await mine.delete();else await mine.set({ts:Date.now()});blocked=!blocked;paint()});
@@ -1576,6 +1576,33 @@ const check=()=>{const on=dev();if(on&&!stop){ready=false;stop=firebase.firestor
 else if(!on&&stop){stop();stop=null;list=[];paint()}};
 setInterval(()=>{check();paint()},1000);
 const page=document.getElementById('page');new MutationObserver(paint).observe(page,{childList:true,subtree:true})}
+</script>
+
+<style id="ans-css">.ans{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}html body #page .rep .ans button,html body #page .rep .aform button{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 12px;border:1px solid #e0e0e3;border-radius:10px;background:#fff;color:#161616;font-size:13px;font-weight:600}html body #page .rep button:focus-visible{outline:2px solid #161616}html body #page .rep button:disabled{opacity:.5}
+.aform{display:grid;gap:6px;justify-items:start;margin-top:8px}.aform[hidden]{display:none}.aform textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #e0e0e3;border-radius:10px;font:inherit;resize:vertical}
+html body #page .talk .msgs p.yard{white-space:pre-line;background:#fff!important;color:#161616!important;border:2px solid #161616}</style>
+<script id="ans-js">{const TAG='🛡 YARD · Офіційна відповідь\n';
+const el=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.className=c;if(t==='button')n.type='button';return n};
+const STATUS={action:'Вжили заходів',none:'Порушень немає',replied:'Відповіли'};
+const send=async(to,body)=>{const me=firebase.auth().currentUser.uid,db=firebase.firestore(),id=[me,to].sort().join('_')+'_yard',ref=db.collection('chats').doc(id),ts=Date.now(),text=(TAG+body).slice(0,1000);
+const name=String(await Promise.resolve(window.ypname?.(to)).catch(()=>'')||'Користувач').slice(0,80);
+await ref.set({users:[me,to].sort(),names:{[me]:'YARD Підтримка',[to]:name},ad:'Відповідь на скаргу',last:body.slice(0,200),from:me,ts},{merge:true});
+await ref.collection('messages').add({from:me,text,ts})};
+window.yanswer=(card,doc)=>{const r=doc.data(),row=el('div','','ans'),note=el('small',r.done?'Розглянуто: '+STATUS[r.done]:''),form=el('div','','aform'),text=el('textarea');form.hidden=true;note.setAttribute('role','status');
+const about=r.reason?'\nВаша скарга: «'+String(r.reason).slice(0,200)+'»':'';
+const run=async(kind,body)=>{row.querySelectorAll('button').forEach(b=>b.disabled=true);note.textContent='Надсилаємо…';
+try{await send(r.from,body+about);note.textContent='Надіслано в чат.';form.hidden=true;text.value='';
+try{await doc.ref.update({done:kind});note.textContent='Надіслано в чат. Розглянуто: '+STATUS[kind]}catch(e){console.warn('report status',e);note.textContent='Надіслано в чат, але позначку не збережено (правила Firestore).'}}
+catch(e){console.warn('answer',e);note.textContent='Не вдалося надіслати. Перевірте інтернет і правила Firestore.'}
+row.querySelectorAll('button').forEach(b=>b.disabled=false)};
+const btn=(label,fn)=>{const b=el('button',label);b.onclick=e=>{e.stopPropagation();fn()};return b};
+text.rows=3;text.maxLength=500;text.placeholder='Ваша відповідь';text.setAttribute('aria-label','Відповідь користувачу');
+form.append(text,btn('Надіслати',()=>{const v=text.value.trim();if(v)run('replied',v)}));
+row.append(btn('Вжили заходів',()=>run('action','Ми розглянули вашу скаргу та вжили заходів. Дякуємо, що допомагаєте!')),btn('Порушень немає',()=>run('none','Ми розглянули вашу скаргу й не знайшли порушень. Якщо маєте скриншоти чи інші докази, надішліть їх у цей чат.')),btn('Відповісти',()=>{form.hidden=!form.hidden;if(!form.hidden)text.focus()}));
+row.onclick=e=>e.stopPropagation();card.append(row,form,note)};
+/* офіційне оформлення лише в чаті підтримки */
+const page=document.getElementById('page'),mark=()=>page.querySelectorAll('.talk[data-chat$="_yard"] .msgs>p:not(.yard)').forEach(p=>{if(p.textContent.startsWith(TAG))p.classList.add('yard')});
+new MutationObserver(mark).observe(page,{childList:true,subtree:true})}
 </script>
 </body></html>
 <style id="atelier">
@@ -2482,7 +2509,7 @@ const reports=async box=>{const note=t=>box.replaceChildren(tabs(),el('p','',t))
 try{const q=await db().collection('reports').orderBy('ts','desc').limit(100).get();if(!box.isConnected||tab!=='rep')return;if(!q.docs.length)return note('Скарг немає.');
 box.replaceChildren(tabs(),...q.docs.map(d=>{const r=d.data(),c=el('div','rep'),who=el('b','','Скарга'),when=el('small','',new Date(r.ts).toLocaleString('uk-UA')),del=el('button','','Прибрати');del.type='button';
 Promise.all([r.about,r.from].map(x=>Promise.resolve(window.ypname?.(x)).catch(()=>''))).then(([a,f])=>{who.textContent='На: '+(a||r.about);when.textContent='Від: '+(f||r.from)+' · '+new Date(r.ts).toLocaleString('uk-UA')});
-del.onclick=async e=>{e.stopPropagation();if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Точно прибрати?';return}try{await d.ref.delete();reports(box)}catch(x){del.textContent='Не вдалося'}};c.append(who,when,el('p','',String(r.reason||'')),del);return c}))}
+del.onclick=async e=>{e.stopPropagation();if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Точно прибрати?';return}try{await d.ref.delete();reports(box)}catch(x){del.textContent='Не вдалося'}};c.append(who,when,el('p','',String(r.reason||'')),del);window.yanswer?.(c,d);return c}))}
 catch(e){if(box.isConnected)note(e?.code==='permission-denied'?'База не дозволяє читати скарги: додайте правило для reports.':'Не вдалося завантажити скарги.')}};
 const tabs=()=>{if((tab==='rep'||tab==='sup')&&!devOn())tab='buy';const w=el('div','ctabs');for(const[k,text]of[['buy','Мої покупки'],['sell','Мої продажі'],...(devOn()?[['rep','Скарги'],['sup','Підтримка']]:[])]){const n=k==='rep'||k==='sup'?0:chats.filter(c=>isSale(c)===(k==='sell')&&unread(c)).length,b=el('button','',text+(n?' ('+n+')':''));b.type='button';b.dataset.k=k;b.setAttribute('aria-pressed',tab===k);b.onclick=e=>{e.stopPropagation();tab=k;if(page.querySelector('.chats'))paint();else window.ychatList()};w.append(b)}return w};
 /* ті самі вкладки над відкритою перепискою */
