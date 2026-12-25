@@ -1410,7 +1410,7 @@ const mine=db().collection('blocks').doc(me+'_'+to),theirs=db().collection('bloc
 const paint=()=>{const off=blocked||by;box.querySelectorAll('.send input,.send button').forEach(x=>x.disabled=off);toggle.setAttribute('aria-pressed',blocked);toggle.title=blocked?'Розблокувати':'Заблокувати';toggle.setAttribute('aria-label',toggle.title);say(blocked?'Ви заблокували цього користувача.':by?'Ви не можете писати цьому користувачу.':'')};
 const toggle=button('block','Заблокувати',async()=>{if(!blocked&&!confirm('Заблокувати користувача? Ви не зможете писати одне одному.'))return;if(blocked)await mine.delete();else await mine.set({ts:Date.now()});blocked=!blocked;paint()});
 Promise.all([mine.get(),theirs.get()]).then(([a,b])=>{blocked=a.exists;by=b.exists;if(blocked||by)paint()}).catch(()=>{});
-if(id)button('del','Видалити чат',async()=>{if(!confirm('Видалити переписку? Вона зникне тільки у вас.'))return;await window.yhide(id);window.ychatList()})}}</script>
+if(id)button('del','Видалити чат',async()=>{if(!await window.yconfirm('Видалити переписку?','Вона зникне тільки у вас.','Видалити'))return;await window.yhide(id);window.ychatList()})}}</script>
 <style id="vtools-css">html body #page .vend .vtools{margin:10px 0}html body #page .vtools .tools{display:flex;flex-wrap:wrap;gap:8px}
 html body #page#page .vtools .tools button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #e0e0e3;border-radius:12px;background:#fff;color:#161616;font-size:14px;cursor:pointer}
 html body #page .vtools .tools button::after{content:attr(title)}html body #page#page .vtools .tools button[aria-pressed=true]{background:#161616;color:#fff}html body #page#page .vtools .tools button:focus-visible{outline:2px solid #161616}
@@ -1793,6 +1793,7 @@ html body #page .ypicwrap .yshare-btn{height:42px}
 html body #page>.adv.adv .pic{aspect-ratio:4/3;width:100%}
 html body #page>.adv.adv .pic .gal-t img{object-fit:cover!important}
 @media(min-width:900px){html body #page>.adv.adv{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;padding:20px}}
+html body #page>.adv.adv small{font-size:12px;line-height:1.4;margin:4px 0}
 </style>
 <script id="four-features">{const page=document.getElementById('page'),q=document.getElementById('q');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -1806,9 +1807,10 @@ const isHome=a=>{try{return a.c==='Нерухомість'||SUBS['Нерухом
 let current=null;
 const hashId=()=>{const m=location.hash.match(/^#ad=([\w-]+)$/);return m?m[1]:''};
 const setHash=id=>history.replaceState(history.state,'',location.pathname+location.search+(id?'#ad='+id:''));
+const photoFile=a=>{try{const m=String(a.img||'').match(/^data:(image\/(jpeg|png|webp));base64,(.+)$/);if(!m||!navigator.canShare)return null;const f=new File([Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0))],'yard.'+m[2].replace('jpeg','jpg'),{type:m[1]});return navigator.canShare({files:[f]})?f:null}catch(e){return null}};
 const share=async(a,say)=>{if(!a.id||!a.uid)return say('Це оголошення збережене лише в цьому браузері. Увійдіть і збережіть його ще раз, щоб ним можна було ділитися.');
 const url=location.href.split('#')[0]+'#ad='+a.id;
-try{if(navigator.share)return await navigator.share({title:a.t,url});await navigator.clipboard.writeText(url);say('Посилання скопійовано.')}catch(e){if(e.name!=='AbortError')say(url)}};
+const file=photoFile(a);try{if(file)return await navigator.share({files:[file],title:a.t,text:a.t+'\n'+url});if(navigator.share)return await navigator.share({title:a.t,url});await navigator.clipboard.writeText(url);say('Посилання скопійовано.')}catch(e){if(e.name!=='AbortError')say(url)}};
 
 /* 4. карта */
 let lib;const leaflet=()=>lib||(lib=new Promise((ok,no)=>{const c=el('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
@@ -1862,7 +1864,7 @@ link('Threads','#000','<circle cx="12" cy="12" r="4"/><path d="M16 8v5.500a2.500
 item('Instagram','#d62976','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01"/>',btn('','',async()=>{try{await navigator.clipboard.writeText(url)}catch(e){say.textContent='Скопіюйте посилання: '+url;return}say.textContent='Посилання скопійовано. Вставте його в Instagram: ';const go=el('a','','відкрити Instagram');go.href='https://www.instagram.com/';go.target='_blank';go.rel='noopener noreferrer';say.append(go)}));
 link('Ел. пошта','#666','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>','mailto:?subject='+T+'&body='+U);
 item('Копіювати посилання','#161616','<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',btn('','',async()=>{try{await navigator.clipboard.writeText(url);say.textContent='Посилання скопійовано.'}catch(e){say.textContent=url}}));
-if(navigator.share)item('Інші застосунки','#999','<path d="M5 12h.01M12 12h.01M19 12h.01"/>',btn('','',()=>share(a,t=>say.textContent=t)))}
+if(navigator.share)item(photoFile(a)?'Надіслати з фото':'Інші застосунки','#999','<path d="M5 12h.01M12 12h.01M19 12h.01"/>',btn('','',()=>share(a,t=>say.textContent=t)))}
 pop.append(say);wrap.append(open,pop);return wrap};
 
 /* сторінка оголошення */
@@ -1939,6 +1941,8 @@ setInterval(check,5*60e3);setTimeout(check,4000);addEventListener('yads',tell);q
 let wait=false;const later=()=>{if(wait)return;wait=true;requestAnimationFrame(()=>{wait=false;renewRows();formPoint();listMap();paint()})};
 new MutationObserver(later).observe(page,{childList:true,subtree:true});later()}</script>
 
+<style id="yconfirm-css">#yconfirm{width:min(340px,calc(100vw - 32px));margin:auto;padding:24px;border:1px solid #e8e8ea;border-radius:22px;background:#fff;color:#161616;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center;font-family:Onest,sans-serif}#yconfirm::backdrop{background:rgba(0,0,0,.45)}#yconfirm h3{margin:0 0 8px;font-size:19px}#yconfirm p{margin:0 0 20px;color:#666;font-size:14px}#yconfirm div{display:flex;gap:8px}html body #yconfirm button{flex:1;margin:0;padding:12px;border:1px solid #161616;border-radius:12px;background:#fff;color:#161616;font:inherit;font-size:14px;font-weight:600;cursor:pointer}html body #yconfirm button[value=ok]{background:#161616;color:#fff}</style>
+<script id="yconfirm-js">window.yconfirm=(title,text,okLabel)=>new Promise(res=>{document.getElementById('yconfirm')?.close();const make=(tag,t)=>{const e=document.createElement(tag);if(t)e.textContent=t;return e},d=make('dialog'),row=make('div'),no=make('button','Скасувати'),ok=make('button',okLabel);d.id='yconfirm';d.setAttribute('aria-label',title);no.type=ok.type='button';no.value='no';ok.value='ok';let done=false;const end=v=>{if(done)return;done=true;d.close();d.remove();res(v)};no.onclick=()=>end(false);ok.onclick=()=>end(true);d.onclose=()=>end(false);d.onclick=e=>{e.stopPropagation();if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)end(false)}};row.append(no,ok);d.append(make('h3',title),make('p',text),row);document.body.append(d);d.showModal();no.focus()});</script>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
@@ -3110,3 +3114,17 @@ const DOC={
 const clean=()=>document.querySelectorAll('.flinks a').forEach(a=>{if(['Доставка й оплата','Повернення','Гарантія','Допомога'].includes(a.textContent.trim()))a.remove();else if(DOC[a.textContent.trim()])a.dataset.doc=a.textContent.trim()});clean();
 addEventListener('click',e=>{if(e.target.closest?.('[data-sup]')){e.preventDefault();e.stopImmediatePropagation();window.ysupport.open();return scrollTo(0,0)}
 const a=e.target.closest?.('.perks [data-k],.flinks a[data-doc]'),d=a&&DOC[a.dataset.doc||a.dataset.k];if(!d)return;e.preventDefault();e.stopImmediatePropagation();open_(d[0],'<div class="doc">'+d[1]+'</div>');scrollTo(0,0)},true)}</script>
+<style id="phone-css">@media(max-width:600px){
+html body .wrap{padding-left:14px!important;padding-right:14px!important}
+html body:not(.page):not(.shop) header .arrows{display:none!important}
+html body header .hs{display:grid!important;grid-template-columns:minmax(0,1fr) 44px!important;gap:4px!important;align-items:center}
+html body header .hs input#q{grid-area:1/1;width:100%!important;min-width:0}
+html body header .hs .go{grid-area:1/2;width:44px!important;height:40px!important;margin:0!important}
+html body header .hs .town{grid-area:2/1/3/3;justify-self:start}
+html body #grid#grid#grid>article.app.app{grid-column:span 2!important;width:100%!important;max-width:100%!important;min-width:0!important}
+html body .promo>a.ban{height:96px!important;min-height:0!important}
+html body .promo>a.ban>img{width:100%!important;height:100%!important;object-fit:cover;object-position:left center!important}
+html body #page>.adv.adv{padding:10px!important;gap:14px!important;margin:8px 0!important;border-radius:20px}
+html body input,html body select,html body textarea{font-size:16px!important}
+html body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}</style>
