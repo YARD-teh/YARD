@@ -1042,7 +1042,7 @@ html body #page .adv .rate button{all:unset;cursor:pointer;font-size:24px;line-h
 <script id="trust-js">{
 const page=document.getElementById('page'),badge=document.getElementById('mc'),title=document.title;
 /* індикатор непрочитаних чатів */
-const ping=()=>{const n=+badge.textContent||0;badge.toggleAttribute('data-zero',!n);document.title=(n?'('+n+') ':'')+title;document.getElementById('chat').setAttribute('aria-label',n?'Чат, непрочитаних: '+n:'Чат')};
+const ping=window.yping=()=>{const n=+badge.textContent||0,all=n+(window.yrep||0);badge.toggleAttribute('data-zero',!n);document.title=(all?'('+all+') ':'')+title;document.getElementById('chat').setAttribute('aria-label',n?'Чат, непрочитаних: '+n:'Чат')};
 if(badge){new MutationObserver(ping).observe(badge,{childList:true,characterData:true,subtree:true});ping()}
 const date=(t,o)=>new Date(t).toLocaleDateString('uk-UA',o);
 const stars=n=>[1,2,3,4,5].map(i=>'<i class="'+(i<=Math.round(n)?'on':'')+'">★</i>').join('');
@@ -1075,7 +1075,7 @@ trust(box,a)};
 const unlock=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ctx=ctx||new A();if(ctx.state!=='running')ctx.resume()};
 addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
 /* дві тихі ноти: мі → ля */
-const chime=()=>{if(!ctx||ctx.state!=='running')return;[[659.25,0],[880,.11]].forEach(([f,d])=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.5)})};
+const chime=window.ychime=()=>{if(!ctx||ctx.state!=='running')return;[[659.25,0],[880,.11]].forEach(([f,d])=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.45);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.5)})};
 try{firebase.auth().onAuthStateChanged(u=>{stop?.();stop=null;if(!u)return;const last=new Map;let ready=false;
 stop=firebase.firestore().collection('chats').where('users','array-contains',u.uid).onSnapshot(q=>{let ring=false;
 q.docChanges().forEach(c=>{const x=c.doc.data(),id=c.doc.id;if(c.type==='removed')return;if(ready&&x.from!==u.uid&&x.ts>(last.get(id)||0))ring=true;last.set(id,Math.max(x.ts||0,last.get(id)||0))});
@@ -1327,7 +1327,7 @@ html body #page#page .talk .peer .tools svg{width:20px!important;height:20px!imp
 window.ytools=(head,box,to,id)=>{let me='';try{me=firebase.auth().currentUser.uid}catch(e){return}
 const say=t=>{const p=box.querySelector('[role=status]');if(p)p.textContent=t},bar=document.createElement('div');bar.className='tools';head.append(bar);
 const button=(key,title,fn)=>{const b=document.createElement('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.innerHTML='<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[key]+'</svg>';b.onclick=async e=>{e.preventDefault();e.stopPropagation();b.disabled=true;try{await fn(b)}catch(x){console.warn(key,x);say('Не вдалося. Перевірте інтернет і правила Firestore.')}b.disabled=false};bar.append(b);return b};
-button('report','Поскаржитись',async()=>{const reason=String(prompt('Опишіть причину скарги:')||'').trim().slice(0,500);if(!reason)return;await db().collection('reports').add({from:me,about:to,chat:id,reason,ts:Date.now()});say('Скаргу надіслано.')});
+button('report','Поскаржитись',async()=>{window.yreport(async reason=>{await db().collection('reports').add({from:me,about:to,chat:id,reason,ts:Date.now()});say('Скаргу надіслано.')})});
 const mine=db().collection('blocks').doc(me+'_'+to),theirs=db().collection('blocks').doc(to+'_'+me);let blocked=false,by=false;
 const paint=()=>{const off=blocked||by;box.querySelectorAll('.send input,.send button').forEach(x=>x.disabled=off);toggle.setAttribute('aria-pressed',blocked);toggle.title=blocked?'Розблокувати':'Заблокувати';toggle.setAttribute('aria-label',toggle.title);say(blocked?'Ви заблокували цього користувача.':by?'Ви не можете писати цьому користувачу.':'')};
 const toggle=button('block','Заблокувати',async()=>{if(!blocked&&!confirm('Заблокувати користувача? Ви не зможете писати одне одному.'))return;if(blocked)await mine.delete();else await mine.set({ts:Date.now()});blocked=!blocked;paint()});
@@ -1549,6 +1549,34 @@ html body #page#page .ypane .talk .send .clip{height:40px;align-self:center}
 html body #page#page .ypane .talk .send input.txt{height:40px;min-height:40px;padding-block:0;box-sizing:border-box}
 html body #page#page .ypane .talk .send button:not(.clip){height:40px;min-height:40px;padding-block:0}
 </style>
+
+<style id="rep-css">header #chat #rc,.ctabs .rn{display:inline-block;min-width:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:#f57c00;color:#fff;font-size:11px;line-height:18px;text-align:center}header #chat #rc[hidden]{display:none}header #chat #rc{margin-left:2px}.ctabs .rn{margin-left:6px}
+dialog.rdlg{width:min(440px,calc(100vw - 32px));box-sizing:border-box;margin:auto;padding:22px;border:1px solid #e8e8ea;border-radius:20px;background:#fff;color:#161616;box-shadow:0 20px 60px rgba(0,0,0,.2);font-family:inherit}dialog.rdlg::backdrop{background:rgba(0,0,0,.4)}
+.rdlg h3{margin:0 0 4px;font-size:20px}.rdlg p{margin:0 0 12px;font-size:14px;color:#666}.rdlg .rerr{margin:8px 0;color:#b3261e}.rdlg .rerr:empty{margin:4px 0}
+.rdlg button{font:inherit;cursor:pointer;border:1px solid #e0e0e3;border-radius:12px;background:#fff;color:#161616;padding:9px 14px}.rchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.rdlg .rchips button[aria-pressed=true],.rdlg button.ok{background:#161616;border-color:#161616;color:#fff}.rdlg button:disabled{opacity:.6}
+.rdlg textarea{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #e0e0e3;border-radius:12px;font:inherit;font-size:16px;resize:vertical;background:#fff;color:#161616}.rdlg textarea:focus-visible,.rdlg button:focus-visible{outline:2px solid #161616;outline-offset:1px}.rbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}</style>
+<script id="rep-js">{const el=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.className=c;if(t==='button')n.type='button';return n};
+/* вікно скарги замість системного prompt */
+window.yreport=send=>{const d=el('dialog','','rdlg'),title=el('h3','Поскаржитись'),chips=el('div','','rchips'),text=el('textarea'),err=el('p','','rerr'),row=el('div','','rbtns'),no=el('button','Скасувати'),ok=el('button','Надіслати','ok');
+title.id='rtitle';d.setAttribute('aria-labelledby','rtitle');err.setAttribute('role','alert');text.maxLength=400;text.rows=4;text.placeholder='Опишіть, що сталося';text.setAttribute('aria-label','Опис скарги');let pick='';
+for(const v of['Шахрайство','Образи','Спам','Заборонений товар','Інше']){const b=el('button',v);b.setAttribute('aria-pressed','false');b.onclick=()=>{pick=v;err.textContent='';chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};chips.append(b)}
+no.onclick=()=>d.close();d.onclose=()=>d.remove();d.onclick=e=>{e.stopPropagation();if(e.target===d)d.close()};
+ok.onclick=async()=>{const more=text.value.trim();if(!pick&&!more){err.textContent='Виберіть причину або опишіть її.';return}ok.disabled=true;try{await send([pick,more].filter(Boolean).join(': ').slice(0,500));d.close()}catch(e){console.warn('report',e);err.textContent='Не вдалося надіслати. Спробуйте ще раз.';ok.disabled=false}};
+row.append(no,ok);d.append(title,el('p','Виберіть причину скарги'),chips,text,err,row);document.body.append(d);d.showModal()};
+/* помаранчеві сповіщення про нові скарги в режимі розробника */
+const SEEN='yard-rep-seen',chat=document.getElementById('chat');let stop=null,list=[],ready=false,count=0;
+const dev=()=>{try{const u=firebase.auth().currentUser;return !!u&&u.emailVerified&&String(u.email).toLowerCase()==='mykhayloarch@gmail.com'&&localStorage.getItem('yard-dev')==='1'}catch(e){return false}};
+const badge=el('b');badge.id='rc';badge.hidden=true;chat?.append(badge);
+const paint=()=>{const tab=document.querySelector('#page .ctabs [data-k=rep]');
+if(tab?.getAttribute('aria-pressed')==='true'&&list.length)try{localStorage.setItem(SEEN,String(Math.max(...list)))}catch(e){}
+let seen=0;try{seen=+localStorage.getItem(SEEN)||0}catch(e){}const n=list.filter(t=>t>seen).length;
+if(tab){let m=tab.querySelector('.rn');if(!n)m?.remove();else{if(!m){m=el('span','','rn');tab.append(m)}if(m.textContent!==String(n))m.textContent=n}}
+if(n===count)return;count=n;window.yrep=n;badge.textContent=n;badge.hidden=!n;badge.setAttribute('aria-label','Нових скарг: '+n);window.yping?.()};
+const check=()=>{const on=dev();if(on&&!stop){ready=false;stop=firebase.firestore().collection('reports').orderBy('ts','desc').limit(100).onSnapshot(q=>{const next=q.docs.map(d=>+d.data().ts||0),fresh=ready&&next.some(t=>t>Math.max(0,...list));list=next;ready=true;paint();if(fresh)window.ychime?.()},e=>console.warn('reports',e))}
+else if(!on&&stop){stop();stop=null;list=[];paint()}};
+setInterval(()=>{check();paint()},1000);
+const page=document.getElementById('page');new MutationObserver(paint).observe(page,{childList:true,subtree:true})}
+</script>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
