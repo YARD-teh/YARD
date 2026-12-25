@@ -1407,6 +1407,24 @@ function scan(){[].forEach.call(page.querySelectorAll('.myform'),deco)}
 new MutationObserver(scan).observe(page,{childList:true,subtree:true});scan();load();
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-my=save]');if(!b)return;var f=b.closest('.myform'),s=f&&f.querySelector('.ed-cur');if(!s||s.value==='UAH')return;var i=f.querySelector('[name=p]'),v=+i.value;if(v>0){i.value=Math.round(v*rate(s.value));s.value='UAH';hint(f)}},true);
 })();</script>
+<style id="buy-radius">html body #qc#qc#qc .qbuy .deal>button.act,html body #page#page#page .talk .chead .deal>button.act{border-radius:12px}</style>
+<style id="sale-caps">
+html body #page .talk .ycap{display:block;margin:0 4px 4px;color:#777;font-size:12px;line-height:1.2}
+html body #page .talk .chead .deal>span,html body #page .talk .chead .deal>small{align-self:flex-end;text-align:right}
+</style>
+<script id="sale-caps-js">(function(){
+var page=document.getElementById('page');if(!page)return;
+function run(){[].forEach.call(page.querySelectorAll('.talk:not(.qbuy)'),function(t){
+var tabs=t.previousElementSibling,on=tabs&&tabs.classList&&tabs.classList.contains('ctabs')&&tabs.querySelector('button[aria-pressed=true]'),sale=!!on&&/^Мої продажі/.test(on.textContent.trim());
+var p=t.querySelector(':scope>.peer'),h=t.querySelector(':scope>.chead'),want=[];
+if(sale&&p)want.push(['Мої покупці',p]);if(sale&&h&&h.querySelector('.pcard'))want.push(['Мої оголошення',h]);
+var have=[].slice.call(t.querySelectorAll(':scope>.ycap'));
+var same=have.length===want.length&&want.every(function(w,i){return have[i].textContent===w[0]&&have[i].nextElementSibling===w[1]});
+if(same)return;
+have.forEach(function(x){x.remove()});
+want.forEach(function(w){var c=document.createElement('small');c.className='ycap';c.textContent=w[0];w[1].before(c)})})}
+new MutationObserver(run).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});run();
+})();</script>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
