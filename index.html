@@ -2205,9 +2205,9 @@ const complaints=async box=>{const out=box.querySelector('.out');out.textContent
 const [R,U]=await Promise.all([db.collection('reports').orderBy('ts','desc').limit(200).get(),db.collection('users').limit(2000).get()]),names=new Map(U.docs.map(d=>[d.id,d.data().name])),who=id=>h(names.get(id)||id||'Невідомо');
 const list=R.docs.map(d=>d.data()),count={};list.forEach(r=>count[r.about]=(count[r.about]||0)+1);
 out.innerHTML=list.length?list.map(r=>card('На кого: '+who(r.about)+' · усього скарг: '+count[r.about],'<p style="overflow-wrap:anywhere">'+h(r.reason)+'</p><small>Від: '+who(r.from)+' · '+h(new Date(r.ts).toLocaleString('uk-UA'))+'</small>')).join(''):'<p>Скарг ще немає</p>'}catch(e){out.textContent='Не вдалося завантажити скарги. Перевірте правила Firestore.'}};
-const place=()=>{const u=firebase.auth().currentUser;if(u?.email!==ADMIN||page.querySelector(':scope>h2')?.textContent!=='Мій кабінет'||page.querySelector('.stats')||!page.querySelector('.devbox'))return;const box=document.createElement('section');box.className='stats';box.innerHTML='<h3>Статистика</h3><button type="button">Показати статистику</button> <button type="button" class="rep">Скарги</button><div class="out"></div>';page.querySelector('.devbox').prepend(box);const note=box.parentNode.querySelector('.dnote');if(note)box.before(note)};
+const place=()=>{const u=firebase.auth().currentUser;if(u?.email!==ADMIN||page.querySelector(':scope>h2')?.textContent!=='Мій кабінет'||page.querySelector('.stats')||!page.querySelector('.devbox'))return;const box=document.createElement('section');box.className='stats';box.innerHTML='<h3>Статистика</h3><button type="button">Показати статистику</button> <button type="button" class="rep">Скарги</button> <button type="button" class="biz">Бізнес-акаунти</button><div class="out"></div>';page.querySelector('.devbox').prepend(box);const note=box.parentNode.querySelector('.dnote');if(note)box.before(note)};
 new MutationObserver(place).observe(page,{childList:true,subtree:true});
-page.addEventListener('click',e=>{const b=e.target.closest('.stats>button');if(b){e.stopPropagation();return(b.classList.contains('rep')?complaints:load)(b.parentNode)}const s=e.target.closest('[data-sold]');if(!s)return;e.stopPropagation();const a=M.ads[+s.dataset.sold];if(!a)return;a.sold=a.sold?0:Date.now();a.off=!!a.sold;M.keep();window.yput?.(a);M.draw()});
+page.addEventListener('click',e=>{const b=e.target.closest('.stats>button');if(b){e.stopPropagation();return(b.classList.contains('biz')?window.ybizAdmin:b.classList.contains('rep')?complaints:load)(b.parentNode)}const s=e.target.closest('[data-sold]');if(!s)return;e.stopPropagation();const a=M.ads[+s.dataset.sold];if(!a)return;a.sold=a.sold?0:Date.now();a.off=!!a.sold;M.keep();window.yput?.(a);M.draw()});
 const field=()=>page.querySelectorAll('.myform').forEach(f=>{if(f.querySelector('[name=loc]'))return;const t=f.querySelector('[name=t]'),old=M.ads.find(a=>t.value&&a.t===t.value),town=document.querySelector('header .hs .town')?.textContent||'';const l=document.createElement('label');l.textContent='Місто або область';const i=document.createElement('input');i.name='loc';i.maxLength=100;i.value=old?old.loc||'':town==='Україна'?'':town;l.append(i);(f.querySelector('[name=p]').closest('label')||f.querySelector('[name=p]')).after(l)});
 new MutationObserver(field).observe(page,{childList:true,subtree:true})}}</script>
 <style id="sres-css">#page .sres{max-width:860px;margin:8px auto;text-align:left}#page .sres h3{margin:20px 0 10px;font-size:20px;padding-bottom:8px;border-bottom:1px solid #e8e8ea}
@@ -2506,6 +2506,13 @@ const inf=card?.info?.();if(inf&&Object.entries(inf).some(([k,v])=>(shop[k]||'')
 if(document.body.classList.contains('page')&&page.querySelector(':scope>h2')?.textContent==='Мій кабінет')document.querySelector('header .dark').click()});
 const wipe=window.ywipe;window.ywipe=async()=>{if(me())await db?.collection('shops').doc(me().uid).delete().catch(()=>{});await wipe?.()};
 }</script>
+<style id="bizadm-css">html body #page .stats .bzm h4{margin:18px 0 8px}
+html body #page .stats .bzm-row{padding:12px;margin-bottom:8px;border:1px solid #eee;border-radius:14px;overflow-wrap:anywhere}.bzm-row[hidden]{display:none}.bzm-row small{display:block;color:#777}
+html body #page .stats .bzm-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+html body #page .stats .bzm button{margin:0;padding:8px 12px;border:1px solid #d9d9de;border-radius:10px;background:#fff;color:#161616;font-size:13px;cursor:pointer}
+html body #page .stats .bzm button[aria-pressed=true]{background:#161616;border-color:#161616;color:#fff}
+html body #page .stats .bzm input{width:auto;margin:0;padding:7px 10px;border:1px solid #d9d9de;border-radius:10px;font:inherit;font-size:13px}
+html body #page .stats .bzm input[type=search]{width:100%;box-sizing:border-box}</style>
 <style id="bizpay-css">.bzbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:460px;margin:auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#161616;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3)}
 .bzbar button{border:0;border-radius:9px;padding:8px 12px;background:#fff;color:#161616;font-weight:600;cursor:pointer}
 .bzdlg{width:min(480px,94vw);max-height:85dvh;border:0;border-radius:18px;padding:18px;background:#fff;color:#161616}.bzdlg::backdrop{background:rgba(0,0,0,.45)}
@@ -2543,6 +2550,46 @@ for(const[t,ok]of[['Увімкнути на 30 днів',true],['Відхили�
 row.append(err);return row}):[el('p','Нових заявок немає.')]),close)};
 const openList=()=>{dlg?.remove();dlg=el('dialog','','bzdlg');dlg.onclick=e=>e.stopPropagation();dlg.onclose=()=>{dlg.remove();dlg=null};document.body.append(dlg);paint();dlg.showModal()};
 
+/* адмін-панель «Бізнес-акаунти» */
+const day=t=>new Date(t).toLocaleDateString('uk-UA');
+const act=(text,run,say)=>{const b=el('button',text);b.onclick=async e=>{e.stopPropagation();b.disabled=true;try{await run()}catch(x){console.warn('bizadmin',x);say.textContent='Не вдалося. Перевірте інтернет і правила Firestore.'}b.disabled=false};return b};
+const stopAd=async uid=>{const ref=db.collection('shops').doc(uid);if((await ref.get()).exists)await ref.update({adUntil:0})};
+window.ybizAdmin=async box=>{const out=box.querySelector('.out');out.textContent='Завантажую…';try{
+const[B,R,U]=await Promise.all(['business','bizRequests','users'].map(async n=>(await db.collection(n).limit(2000).get()).docs.map(d=>({...d.data(),id:d.id})))),now=Date.now();
+const users=new Map(U.map(x=>[x.id,x])),reqs=new Map(R.map(x=>[x.id,x]));
+const shops=new Map(await Promise.all(B.map(async x=>[x.id,(await db.collection('shops').doc(x.id).get()).data()||{}])));
+const nameOf=id=>shops.get(id)?.name||reqs.get(id)?.name||users.get(id)?.name||'Без імені';
+const reload=()=>window.ybizAdmin(box);
+const extend=async id=>{const ref=db.collection('business').doc(id),old=Number((await ref.get()).data()?.until)||0;await ref.set({until:Math.max(Date.now(),old)+DAYS*864e5},{merge:true})};
+const row=(id,lines,buttons)=>{const r=el('div','','bzm-row'),say=el('p');r.dataset.q=(nameOf(id)+' '+(reqs.get(id)?.email||'')+' '+id).toLowerCase();
+r.append(el('b',nameOf(id)));for(const t of lines)if(t)r.append(el('small',t));const bs=el('div','','bzm-btns');bs.append(...buttons(say));r.append(bs,say);return r};
+const pending=R.filter(x=>x.status==='pending').sort((a,b)=>b.ts-a.ts);
+const activeN=B.filter(x=>x.until>now).length;
+const reqRows=pending.map(q=>row(q.id,[q.email,q.price+' · '+new Date(q.ts).toLocaleString('uk-UA')],say=>[
+act('Увімкнути на 30 днів',async()=>{await decide({...q,uid:q.id},true);await reload()},say),
+act('Відхилити',async()=>{await decide({...q,uid:q.id},false);await reload()},say)]));
+const bizRows=B.sort((a,b)=>b.until-a.until).map(x=>{const on=x.until>now,shop=shops.get(x.id);
+const r=row(x.id,[reqs.get(x.id)?.email,on?'Активний до '+day(x.until)+' · залишилось '+Math.ceil((x.until-now)/864e5)+' дн.':'Вимкнений або закінчився',shop.adUntil>now?'Реклама опублікована: '+(shop.adTitle||'без тексту'):''],say=>{
+const date=el('input');date.type='date';date.setAttribute('aria-label','Дата закінчення');
+const list=[act('+30 днів',async()=>{await extend(x.id);await reload()},say),date,
+act('Встановити дату',async()=>{const t=date.value?new Date(date.value+'T23:59:59').getTime():0;if(!(t>Date.now())){say.textContent='Виберіть майбутню дату.';return}await db.collection('business').doc(x.id).set({until:t},{merge:true});if(shop.adUntil>t)await db.collection('shops').doc(x.id).update({adUntil:t});await reload()},say)];
+if(shop.adUntil>now)list.push(act('Зняти рекламу',async()=>{await stopAd(x.id);await reload()},say));
+if(on)list.push(act('Вимкнути',async()=>{if(!await window.yconfirm('Вимкнути бізнес?',nameOf(x.id)+' втратить бізнес-профіль, а реклама зникне.','Вимкнути'))return;await db.collection('business').doc(x.id).set({until:0},{merge:true});await stopAd(x.id);await reload()},say));
+return list});r.dataset.on=on?'1':'0';return r});
+const have=new Set(B.map(x=>x.id)),others=U.filter(x=>!have.has(x.id));
+const search=el('input');search.type='search';search.placeholder='Пошук за іменем, email або кодом';search.setAttribute('aria-label',search.placeholder);
+const found=el('div'),accounts=el('div'),filters=el('div','','bzm-btns'),empty=el('p','Нічого не знайдено.');let mode='all';
+accounts.append(...bizRows,empty);
+const apply=()=>{const q=search.value.trim().toLowerCase();let n=0;
+for(const r of bizRows){r.hidden=!(r.dataset.q.includes(q)&&(mode==='all'||r.dataset.on===mode));if(!r.hidden)n++}
+empty.hidden=!!n;found.replaceChildren();if(q.length<2)return;
+const m=others.filter(x=>(String(x.name||'')+' '+x.id).toLowerCase().includes(q)).slice(0,10);if(!m.length)return;
+found.append(el('h4','Увімкнути вручну'),...m.map(x=>row(x.id,['Код: '+x.id],say=>[act('Увімкнути на 30 днів',async()=>{await extend(x.id);await reload()},say)])))};
+for(const[t,v]of[['Усі ('+B.length+')','all'],['Активні ('+activeN+')','1'],['Неактивні ('+(B.length-activeN)+')','0']]){const b=el('button',t);b.setAttribute('aria-pressed',String(v===mode));b.onclick=e=>{e.stopPropagation();mode=v;filters.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));apply()};filters.append(b)}
+search.oninput=apply;const wrap=el('div','','bzm');
+wrap.append(el('h4','Заявки ('+pending.length+')'),...(reqRows.length?reqRows:[el('p','Нових заявок немає.')]),el('h4','Бізнес-акаунти'),search,filters,accounts,found);
+out.replaceChildren(wrap);apply()}catch(x){console.warn('bizadmin',x);out.textContent='Не вдалося завантажити. Перевірте правила Firestore.'}};
+
 auth.onAuthStateChanged(u=>{offs.forEach(f=>f());offs=[];req=null;list=[];hideBar();dlg?.close();if(!u)return;
 if(u.emailVerified&&u.email?.toLowerCase()===ADMIN){let known=new Set;
 offs.push(db.collection('bizRequests').where('status','==','pending').onSnapshot(q=>{list=q.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>b.ts-a.ts);
@@ -2553,6 +2600,7 @@ try{if(window.Notification?.permission==='granted')new Notification('YARD: за�
 offs.push(db.collection('bizRequests').doc(u.uid).onSnapshot(d=>{req=d.data()||null},e=>console.warn('bizpay',e)));
 let was=null;offs.push(db.collection('business').doc(u.uid).onSnapshot(d=>{const on=Number(d.data()?.until)>Date.now();
 if(on&&was===false){try{localStorage.removeItem('yard-mode-'+u.uid)}catch(x){}showBar('✅ Бізнес-профіль увімкнено','Перейти',()=>location.reload())}
+else if(!on&&was===true)showBar('Бізнес-профіль вимкнено','Оновити',()=>location.reload());
 if(!d.metadata.fromCache)was=on},e=>console.warn('bizpay',e)))})}
 </script>
 <style>#page .ed .ed-act [data-my=cancel]{grid-column:1/-1}
