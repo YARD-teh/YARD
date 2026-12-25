@@ -2462,8 +2462,8 @@ const okAva=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(
 const cache=new Map,doc=(col,id)=>firebase.firestore().collection(col).doc(id);
 window.ypava=uid=>{if(!uid)return Promise.resolve('');let c=cache.get(uid);if(!c||Date.now()-c.at>15000){const read=col=>doc(col,uid).get().then(d=>d.data()?.ava).then(v=>okAva(v)?v:'').catch(()=>'');c={at:Date.now(),p:read('shops').then(v=>v||read('users'))};cache.set(uid,c)}return c.p};
 window.ypavaSet=(el,uid)=>{if(el&&window.firebase?.firestore&&firebase.apps.length)window.ypava(uid).then(v=>{if(!v)return;el.textContent='';el.style.backgroundImage='url("'+v+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center'})};
-const publish=async data=>{const u=firebase.auth().currentUser;if(!u||u.isAnonymous)return;try{await doc('users',u.uid).set({ava:data},{merge:true});cache.delete(u.uid)}catch(e){console.warn('ava',e);alert('Фото збережено лише в цьому браузері: база його не прийняла. Перевірте правила Firestore для users.')}};
-try{firebase.auth().onAuthStateChanged(async u=>{if(!u||u.isAnonymous)return;try{const far=(await doc('users',u.uid).get()).data()?.ava;if(okAva(far)){localStorage.setItem(key(),far);run()}else if(okAva(get()))await publish(get())}catch(e){console.warn('ava',e)}})}catch(e){}}</script>
+const publish=async(data,quiet)=>{const u=firebase.auth().currentUser;if(!u||u.isAnonymous)return;try{await doc('users',u.uid).set({ava:data},{merge:true});cache.delete(u.uid)}catch(e){console.warn('ava',e);if(!quiet)alert('Фото збережено лише в цьому браузері: база його не прийняла. Перевірте правила Firestore для users.')}};
+try{firebase.auth().onAuthStateChanged(async u=>{if(!u||u.isAnonymous)return;try{const far=(await doc('users',u.uid).get()).data()?.ava;if(okAva(far)){localStorage.setItem(key(),far);run()}else if(okAva(get()))await publish(get(),true)}catch(e){console.warn('ava',e)}})}catch(e){}}</script>
 
 <style id="ad-more">
 html body #page#page .bizbox .seg label span{padding:7px 8px;min-height:0;font-size:12px}
