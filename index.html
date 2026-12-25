@@ -1126,10 +1126,17 @@ const send=async order=>{const id=Date.now();await tell(TAG+id);const data={sell
 const answer=status=>async()=>{const chat=sale.chat||chatId;const ts=sale.ts;await sold.update({status});await fs().collection('orders').doc(u.uid+'_'+peer+'_'+ts).update({status}).catch(e=>console.warn('history',e));await tell(status==='confirmed'?'✅ Продаж підтверджено. Тепер ви можете оцінити продавця.':'✖ Замовлення відхилено. Перевірте дані та надішліть ще раз.',chat)};
 /* форма, якщо в кабінеті ще не заповнені дані доставки */
 let draft=null;
-const orderForm=()=>{const w=el('div','','oform');draft=draft||pack({name:u.displayName,ship:SHIP[0],pay:PAY[0],...saved()});
+const orderForm=()=>{const w=el('div','','oform');draft=draft||pack({name:u.displayName,ship:SHIP[0],...saved()});
+/* відкрите поверх сторінки; надсилається саме, щойно заповнене все */
+const phoneOk=v=>/^\+?[\d ()-]{10,20}$/.test(v),auto=!full(pack(draft));
+const submit=async()=>{const o=pack(draft);if(!full(o)){note='Заповніть усі поля.';return}if(!phoneOk(o.phone)){note='Перевірте номер телефону.';return}try{localStorage.setItem(KEY,JSON.stringify({...saved(),...o}))}catch(e){}await send(o)};
+const shut=()=>{form=false;note='';draw()},over=el('div','','omodal'),top=el('div','','ohd'),x=el('button','✕');x.setAttribute('aria-label','Закрити');x.onclick=e=>{e.stopPropagation();shut()};
+top.append(el('b','Оформлення замовлення'),x);w.append(top);over.append(w);over.setAttribute('role','dialog');over.setAttribute('aria-modal','true');
+over.onclick=e=>{e.stopPropagation();if(e.target===over)shut()};over.onkeydown=e=>{if(e.key==='Escape')shut()};
 for(const[k,text]of FIELDS){const l=el('label',text),list=k==='ship'?SHIP:k==='pay'?PAY:null,i=document.createElement(list?'select':'input');
-if(list)list.forEach(v=>i.append(el('option',v)));i.value=draft[k]||(list?list[0]:'');i.oninput=i.onchange=()=>draft[k]=i.value;l.append(i);w.append(l)}
-w.append(button('Надіслати замовлення',async()=>{const o=pack(draft);if(!full(o)){note='Заповніть усі поля.';return}try{localStorage.setItem(KEY,JSON.stringify({...saved(),...o}))}catch(e){}await send(o)}));return w};
+if(list){if(k==='pay'){const none=el('option','Оберіть спосіб оплати');none.value='';i.append(none)}list.forEach(v=>i.append(el('option',v)))}i.value=draft[k]||(k==='ship'?SHIP[0]:'');if(k==='phone'){i.type='tel';i.placeholder='+380 67 123 45 67'}
+i.oninput=()=>draft[k]=i.value;i.onchange=()=>{draft[k]=i.value;const o=pack(draft);if(auto&&!busy&&full(o)&&phoneOk(o.phone))run(submit)};l.append(i);w.append(l)}
+if(note)w.append(el('p',note,'onote'));w.append(button('Надіслати замовлення',submit));return over};
 /* офіційна картка малюється лише з угоди в базі, тому текстом її не підробити */
 const cards=()=>msgs.querySelectorAll(':scope>p').forEach(p=>{if(!p.dataset.order){if(!p.textContent.startsWith(TAG))return;p.dataset.order=p.textContent.slice(TAG.length)}
 const mine=p.classList.contains('me'),d=mine?buy:sale;if(!d?.order||String(d.ts)!==p.dataset.order){p.classList.remove('ocard');p.textContent=TAG+p.dataset.order;return}
@@ -1194,9 +1201,10 @@ db.collection('reviews').where('seller','==',peer).get().then(q=>{const l=q.docs
 for(let i=1;i<=5;i++)r.append(el('s',i<=Math.round(avg)?'on':'','★'));r.append(' '+(n?avg.toFixed(1)+' ('+n+')':'Ще немає відгуків'))}).catch(()=>{})}
 if(!ad)return;
 const show=a=>{const c=el('button','pcard');c.type='button';
-let pic;if(/^(data:image\/|https:\/\/)/.test(a.img||'')){pic=el('img');pic.src=a.img;pic.alt=''}else pic=el('span','noimg');
-const t=el('span','pt'),p=el('span','pr');t.append(el('b','',a.t),el('small','',a.loc?'📍 '+a.loc:''));p.append(el('b','',Number(a.p).toLocaleString('uk-UA')+' ₴'),el('small','',day(a.ts)));
-c.append(pic,t,p);c.onclick=e=>{e.stopPropagation();window.yadOpen?.(a)};head.append(c)};
+let pic=el('span','noimg');const setPic=src=>{if(!/^(data:image\/|https:\/\/)/.test(src||''))return false;const i=el('img');i.src=src;i.alt='';pic.replaceWith(i);pic=i;return true};
+const t=el('span','pt'),p=el('span','pr');t.append(el('b','',a.t),el('small','',a.loc||''));p.append(el('b','',Number(a.p).toLocaleString('uk-UA')+' ₴'),el('small','',day(a.ts)));
+c.append(pic,t,p);c.onclick=e=>{e.stopPropagation();window.yadOpen?.(a)};head.append(c);
+if(!setPic(a.img||a.th)&&a.id&&db)db.collection('adPhotos').doc(a.id).get().then(d=>setPic(d.data()?.img)).catch(()=>{})};
 const local=window.ymine?.ads.find(a=>a.t===ad&&(!a.uid||a.uid===me));
 const find=uid=>db.collection('ads').where('off','==',false).where('uid','==',uid).get().then(q=>q.docs.map(d=>({id:d.id,...d.data()})).find(a=>a.t===ad));
 if(!db){if(local)show(local);return}
@@ -1333,6 +1341,28 @@ const add=()=>{const box=page.querySelector('.vend[data-uid]'),uid=box?.dataset.
 if(!uid||!me||uid===me||box.querySelector('.vtools'))return;const head=box.querySelector('.vsh')||box.querySelector('.top');if(!head)return;
 const w=document.createElement('div'),p=document.createElement('p');w.className='vtools';p.setAttribute('role','status');w.append(p);head.after(w);window.ytools?.(w,w,uid,'');w.append(p)};
 new MutationObserver(add).observe(page,{childList:true,subtree:true})}</script>
+<style id="pcard-css">html body #page .talk .chead{gap:14px;padding:12px;border-radius:18px}
+html body #page .talk .chead button.pcard{order:1;flex:1 1 260px;gap:12px}
+.talk .chead .pcard .pt b{display:block;font-size:15px}.talk .chead .pcard .pr b{display:block;font-size:18px;letter-spacing:-.01em}
+html body #page .talk .chead .deal{order:2;flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
+html body #page .talk .chead .deal:has(>:not(button):not(.omodal)){flex:1 0 100%}
+html body #page#page .talk .chead .deal>button.act{min-height:44px;margin:0;padding:0 22px;border:0;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+@media(max-width:600px){html body #page .talk .chead .deal{flex:1 0 100%}html body #page#page .talk .chead .deal>button.act{width:100%}}</style>
+<style id="omodal-css">html body #page .talk .deal .omodal{position:fixed;inset:0;z-index:300;display:flex;padding:16px;overflow:auto;background:rgba(0,0,0,.4)}
+html body #page#page .talk .deal .omodal .oform{box-sizing:border-box;width:min(420px,100%)!important;max-width:420px!important;margin:auto!important;padding:20px;display:flex;flex-direction:column;gap:10px;background:#fff;color:#161616;border:0;border-radius:24px;box-shadow:0 24px 64px rgba(0,0,0,.3)}
+html body #page .omodal .ohd{display:flex;align-items:center;justify-content:space-between;gap:10px}.omodal .ohd b{font-size:18px}
+html body #page#page .omodal .ohd button{all:unset;box-sizing:border-box;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f1f1f3;cursor:pointer}
+html body #page#page .omodal .ohd button:focus-visible{outline:2px solid #161616}.omodal .onote{margin:0;color:#c0262d;font-size:13px}</style>
+<style id="qbuy-css">#qc .qa{display:flex;flex-wrap:wrap;align-items:center;gap:8px}#qc .qa>button{flex:1;min-width:0;width:auto}
+#qc .qa:has(.qbuy .deal>button) em{display:none}#qc .qbuy{margin:0;padding:0;max-width:none}#qc .qbuy:has(.deal>:not(button):not(.omodal)){flex:1 0 100%}
+html body #qc#qc .qbuy>:is(.peer,.msgs),html body #qc#qc .qbuy .pcard{display:none!important}html body #qc#qc .qbuy .chead{display:contents!important}html body #qc#qc .qbuy .deal{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;gap:6px}
+html body #qc#qc .qbuy .deal>button.act{min-height:40px;padding:0 14px;border-radius:999px;background:#161616;color:#fff;font-size:13px;font-weight:600;text-align:center;white-space:nowrap}html body #qc#qc .qbuy .deal>button:disabled{opacity:.55;cursor:default}
+#qc:has(.omodal){-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff;z-index:400}
+html body #qc#qc .qbuy .deal .omodal{position:fixed;inset:0;z-index:300;display:flex;padding:16px;overflow:auto;background:rgba(0,0,0,.4)}
+html body #qc#qc .qbuy .deal .omodal .oform{box-sizing:border-box;width:min(420px,100%)!important;margin:auto!important;padding:20px;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:24px;box-shadow:0 24px 64px rgba(0,0,0,.3)}
+html body #qc#qc .qbuy .deal .oform label{display:block;font-size:13px;color:#666}html body #qc#qc .qbuy .deal .oform :is(input,select){display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:11px 14px;border:1px solid #e2e2e5;border-radius:12px;background:#fff;color:#161616;font:inherit;font-size:14px}
+html body #qc#qc .qbuy .deal .oform>button{display:block;width:100%;box-sizing:border-box;padding:12px;text-align:center!important;border-radius:12px;background:#161616;color:#fff;text-align:center;font-weight:600}
+html body #qc#qc .qbuy .deal .ohd{display:flex;align-items:center;justify-content:space-between}html body #qc#qc .qbuy .deal .ohd button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f1f1f3}</style>
 </body></html>
 <style id="atelier">
 #page:has(.flt) h2{font-size:clamp(34px,6vw,60px)!important;font-weight:300;letter-spacing:-.035em;line-height:1;margin:8px 0 22px}
@@ -2327,6 +2357,7 @@ const seen=(id,t)=>{try{const k='yard-seen:'+me().uid,o=JSON.parse(localStorage.
 const show=(to,name,ad,id,focus)=>{const u=me();off?.();id=id||window.ychatKey?.(to,ad)||[u.uid,to].sort().join('_');cur={to,name,ad,id};box.hidden=false;say('');input.value='';$('.qm').replaceChildren();
 const ava=$('header i'),b=$('header b');ava.textContent=String(name).charAt(0).toUpperCase();b.textContent=name;$('header small').textContent='Сторінка продавця ›';
 const strip=$('.qa');strip.hidden=!ad;strip.replaceChildren();if(ad){const card=document.createElement('button');card.type='button';card.innerHTML='<i></i><span><b></b><small></small></span><em>›</em>';card.querySelector('b').textContent=ad;card.querySelector('small').textContent='Оголошення';card.disabled=true;strip.append(card);
+const host=document.createElement('div');host.className='talk qbuy';host.dataset.chat=id;host.innerHTML='<div class="peer" hidden><b></b></div><div class="msgs" hidden></div>';host.querySelector('b').textContent=name;strip.append(host);try{window.ydeal?.(host,to,ad)}catch(e){console.warn('buy',e)}
 (async()=>{const same=x=>String(x.t||'').trim()===String(ad).trim(),get=async uid=>{try{return await window.yby?.(uid)||[]}catch(e){return[]}};
 let a=(await get(to)).find(same);if(!a){const u=me();a=(window.ymine?.ads||[]).find(same)||(await get(u.uid)).find(same);if(a&&cur?.id===id)$('header small').textContent='Сторінка покупця ›'}
 if(cur?.id!==id)return;if(!a){card.querySelector('i').hidden=true;return}card.disabled=false;card.querySelector('small').textContent=Number(a.p||0).toLocaleString('uk-UA')+' ₴';
