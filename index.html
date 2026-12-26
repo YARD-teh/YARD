@@ -748,7 +748,7 @@ const orig=[...promo.children,...document.querySelectorAll('#grid>.app')];orig.f
 const it=id=>cfg.items[id]||(cfg.items[id]={texts:[]});
 const apply=()=>{Object.keys(cfg.items).filter(k=>k[0]==='n'&&!promo.querySelector(`[data-bid="${k}"]`)).forEach(k=>{const a=document.createElement('a');a.dataset.bid=k;a.className='ban';a.innerHTML='<img alt="Банер">';promo.append(a)});
 [...document.querySelectorAll('[data-bid]')].forEach(a=>{const id=a.dataset.bid,c=cfg.items[id]||{},m=a.querySelector('img');if(id[0]==='n'&&!cfg.items[id])return a.remove();
-a.classList.toggle('off',!!c.off);a.classList.toggle('custom',!!c.img);if(m){const src=c.img||m.dataset.orig;if(src&&m.src!==src)m.src=src}
+a.classList.toggle('off',!!c.off);a.classList.toggle('gone',!!c.del);a.classList.toggle('custom',!!c.img);if(m){const src=c.img||m.dataset.orig;if(src&&m.src!==src)m.src=src}
 a.querySelectorAll('.btx').forEach(x=>x.remove());if(c.texts?.length){a.style.position='relative';a.style.containerType='inline-size'}
 (c.texts||[]).forEach(t=>{const d=document.createElement('span');d.className='btx';d.textContent=t.t;d.style.cssText=`left:${t.x}%;top:${t.y}%;color:${t.color};font-family:${FONTS[t.font]};font-size:${t.size}cqw`;a.append(d)})});
 cfg.order.forEach(id=>{const a=promo.querySelector(`[data-bid="${id}"]`);if(a)promo.append(a)});document.querySelectorAll('[data-bid]').forEach(a=>a.classList.toggle('sel',a===sel));window.ymedia?.(cfg)};
@@ -757,7 +757,7 @@ const keep=()=>{apply();try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(
 const B=(a,l)=>`<button type="button" data-b="${a}">${l}</button>`;
 const draw=()=>{let h=B('done','Готово')+B('add','+ Банер')+B('reset','Повернути початкові');
 if(!sel)h+='<p>Натисніть на банер, який хочете змінити.</p>';else{const c=it(sel.dataset.bid),t=c.texts[ti];
-h+='<hr><label>Фото <input type="file" accept="image/*" data-img></label>'+B('up','← Раніше')+B('down','Далі →')+B('off',c.off?'Показати':'Прибрати')+B('text','+ Текст');
+h+='<hr><label>Фото <input type="file" accept="image/*" data-img></label>'+B('up','← Раніше')+B('down','Далі →')+B('off',c.off?'Показати':'Прибрати')+B('text','+ Текст')+B('delban','Видалити банер');
 if(c.texts.length)h+=`<select data-ti>${c.texts.map((x,i)=>`<option value="${i}"${i===ti?' selected':''}>Текст ${i+1}</option>`).join('')}</select>`;
 if(t)h+=`<textarea data-k="t" rows="2"></textarea><select data-k="font">${Object.keys(FONTS).map(f=>`<option${f===t.font?' selected':''}>${f}</option>`).join('')}</select><label>Колір <input type="color" data-k="color" value="${t.color}"></label>`+[['size','Розмір',2,16],['x','Вліво / вправо',0,90],['y','Вгору / вниз',0,90]].map(([k,l,a,b])=>`<label>${l}<input type="range" data-k="${k}" min="${a}" max="${b}" value="${t[k]}"></label>`).join('')+B('deltext','Видалити текст')}
 pan.innerHTML=h;const ta=pan.querySelector('textarea');if(ta)ta.value=it(sel.dataset.bid).texts[ti].t};
@@ -766,6 +766,7 @@ const stop=()=>{document.body.classList.remove('editing');sel=null;apply()};
 addEventListener('click',e=>{if(!document.body.classList.contains('editing')||e.target.closest?.('.bplus'))return;const a=e.target.closest?.('[data-bid]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();sel=a;ti=0;apply();draw()},true);
 pan.onclick=e=>{e.stopPropagation();const k=e.target.closest('[data-b]')?.dataset.b;if(!k)return;
 if(k==='done')return stop();
+if(k==='delban'){const a=sel;window.yconfirm('Видалити банер?','Банер зникне з головної сторінки.','Видалити').then(v=>{if(!v)return;const id=a.dataset.bid;if(id[0]==='n'){delete cfg.items[id];cfg.order=cfg.order.filter(x=>x!==id)}else it(id).del=true;sel=null;ti=0;keep();draw()});return}
 if(k==='reset'){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Точно повернути?';return}localStorage.removeItem(KEY);return location.reload()}
 if(k==='add'){const id='n'+Date.now();cfg.items[id]={texts:[{t:'Ваша реклама',font:'Onest',color:'#161616',size:8,x:8,y:40}]};const c=document.createElement('canvas');c.width=900;c.height=480;const g=c.getContext('2d');g.fillStyle='#e9e9ec';g.fillRect(0,0,900,480);cfg.items[id].img=c.toDataURL();keep();sel=document.querySelector(`[data-bid="${id}"]`);ti=0}
 else{const c=it(sel.dataset.bid);
@@ -812,7 +813,7 @@ s.onclick=e=>{e.stopPropagation();const b=e.target.closest('[data-i]');if(!b)ret
 s.onchange=e=>{e.stopPropagation();const m=e.target.dataset.m;if(!m)return;c[m]=m==='sec'?+e.target.value:e.target.value;keep()}};
 new MutationObserver(section).observe(pan,{childList:true});
 const more=document.createElement('button');more.type='button';more.id='bmore';more.textContent='+ Додати банер';promo.after(more);more.onclick=e=>{e.stopPropagation();pan.querySelector('[data-b=add]')?.click()};
-const mcss=document.createElement('style');mcss.textContent='.promo>[data-bid]{position:relative}.bplus{display:none;position:absolute;top:10px;right:10px;z-index:6;width:42px;height:42px;border-radius:50%;background:#161616;color:#fff;font:400 28px/40px system-ui,sans-serif;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}body.editing .bplus{display:block}#bmore{display:none;width:100%;margin:12px 0 0;padding:18px;border:2px dashed #b9b9c0;border-radius:14px;background:none;color:#161616;font:600 16px Onest,system-ui,sans-serif;cursor:pointer}body.editing #bmore{display:block}.promo video.bvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.promo>.hasvid>img,.promo>.hasvid>.hbtn{visibility:hidden}.promo .btx{z-index:3}';document.head.append(mcss);
+const mcss=document.createElement('style');mcss.textContent='html body [data-bid].gone{display:none!important}.promo>[data-bid]{position:relative}.bplus{display:none;position:absolute;top:10px;right:10px;z-index:6;width:42px;height:42px;border-radius:50%;background:#161616;color:#fff;font:400 28px/40px system-ui,sans-serif;text-align:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}body.editing .bplus{display:block}#bmore{display:none;width:100%;margin:12px 0 0;padding:18px;border:2px dashed #b9b9c0;border-radius:14px;background:none;color:#161616;font:600 16px Onest,system-ui,sans-serif;cursor:pointer}body.editing #bmore{display:block}.promo video.bvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.promo>.hasvid>img,.promo>.hasvid>.hbtn{visibility:hidden}.promo .btx{z-index:3}';document.head.append(mcss);
 window.ymedia(cfg);
 /* розміри за край (лише широкий екран) */
 const wide=matchMedia('(min-width:701px)'),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),sz=document.createElement('style');document.head.append(sz);
@@ -1320,7 +1321,7 @@ const local=window.ymine?.ads.find(a=>a.t===ad&&(!a.uid||a.uid===me));
 const find=uid=>db.collection('ads').where('off','==',false).where('uid','==',uid).get().then(q=>q.docs.map(d=>({id:d.id,...d.data()})).find(a=>a.t===ad));
 if(!db){if(local)show(local);return}
 find(peer).then(async a=>{a=a||local||(me&&await find(me));if(a)show(a)}).catch(()=>{if(local)show(local)})}}</script>
-<style>html body .chats>button>i{overflow:hidden;flex:none}html body .chats>button>i img{width:100%;height:100%;object-fit:cover}</style><style>html body #page .chats>button>i{overflow:hidden;flex:none}html body #page .chats>button>i img,html body #page .talk .peer i img{width:100%;height:100%;object-fit:cover;border-radius:50%}</style><style>.drow{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px 14px;border:1px solid #e8e8ea;border-radius:12px;background:#fff;color:#161616;text-align:left;font-size:14px}.drow span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.drow small{color:#777}.drow em{flex:none;font-style:normal;font-size:12px;padding:5px 9px;border-radius:8px;background:#f4f4f5}.drow em.ok{background:#e3f4e6;color:#1d6b2f}</style>
+<style>html body .chats>button>i{overflow:hidden;flex:none}html body .chats>button>i img{width:100%;height:100%;object-fit:cover}</style><style>html body #page .chats>button>i{overflow:hidden;flex:none}html body #page .chats>button>i img,html body #page .talk .peer i img{width:100%;height:100%;object-fit:cover;border-radius:50%}</style><style>.drowrap{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}html body #page .drowrap>.drow{flex:1;min-width:0;margin:0}html body #page .drowrap>.ddel{flex:none;display:grid;place-items:center;width:48px;margin:0;padding:0;border:1px solid #e8e8ea;border-radius:12px;background:#fff;color:#a33;cursor:pointer}.ddel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.drow{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px 14px;border:1px solid #e8e8ea;border-radius:12px;background:#fff;color:#161616;text-align:left;font-size:14px}.drow span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.drow small{color:#777}.drow em{flex:none;font-style:normal;font-size:12px;padding:5px 9px;border-radius:8px;background:#f4f4f5}.drow em.ok{background:#e3f4e6;color:#1d6b2f}</style>
 <script>{const page=document.getElementById('page');
 const el=(t,x,c)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n};
 const STATUS={requested:'Очікує підтвердження',confirmed:'Підтверджено',declined:'Відхилено'};
@@ -1341,12 +1342,12 @@ const fill=box=>{box.done=true;const side=box.dataset.deals,sale=side==='seller'
 const got={orders:null,deals:null},offs=[];let shown=false;
 const draw=error=>{if(box.isConnected)shown=true;else if(shown)return offs.forEach(f=>f());
 if(got.orders===null||got.deals===null)return;
-const all=new Map([...got.orders,...got.deals].map(d=>[d.seller+'_'+d.buyer+'_'+d.ts,d])),list=[...all.values()].sort((a,b)=>b.ts-a.ts);
+const all=new Map([...got.orders,...got.deals].map(d=>[d.seller+'_'+d.buyer+'_'+d.ts,d])),hk='yhide:'+u.uid+':'+side,hid=(()=>{try{return JSON.parse(localStorage.getItem(hk))||[]}catch(e){return[]}})(),list=[...all].filter(([k])=>!hid.includes(k)).map(x=>x[1]).sort((a,b)=>b.ts-a.ts);
 if(!list.length)return box.replaceChildren(el('p',error||(sale?'Продажів ще немає.':'Покупок із чатів ще немає.')));
 box.replaceChildren(...list.map(d=>{const peer=sale?d.buyer:d.seller,b=el('button',null,'drow'),t=el('span'),date=new Date(d.ts).toLocaleDateString('uk-UA'),who=el('small',(sale?'Покупець':'Продавець')+' · '+date);b.type='button';t.append(el('b',d.ad||'Товар'),who);
 const o=d.order;if(o)t.append(el('small',[o.ship,o.city,o.street].filter(Boolean).join(' · ')));
 b.append(t,el('em',label(d),d.status==='confirmed'&&!d.cancel?'ok':''));let name='Користувач';
-window.ypname?.(peer)?.then(n=>{if(n){name=n;who.textContent=n+' · '+date}});b.onclick=e=>{e.stopPropagation();details(d,sale,peer,name)};return b}),...(error?[el('p',error)]:[]))};
+window.ypname?.(peer)?.then(n=>{if(n){name=n;who.textContent=n+' · '+date}});b.onclick=e=>{e.stopPropagation();details(d,sale,peer,name)};const w=el('div',null,'drowrap'),x=el('button',null,'ddel');x.type='button';x.title='Видалити';x.setAttribute('aria-label','Видалити');x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';x.onclick=async e=>{e.stopPropagation();if(!await window.yconfirm('Видалити зі списку?','Запис зникне з вашого списку на цьому пристрої.','Видалити'))return;hid.push(d.seller+'_'+d.buyer+'_'+d.ts);try{localStorage.setItem(hk,JSON.stringify(hid))}catch(e){}draw(error)};w.append(b,x);return w}),...(error?[el('p',error)]:[]))};
 let error='';
 for(const name of['orders','deals'])offs.push(firebase.firestore().collection(name).where(side,'==',u.uid).onSnapshot(q=>{got[name]=q.docs.map(d=>d.data());draw(error)},e=>{got[name]=[];error=e?.code==='permission-denied'?'База не дозволяє показати список: опублікуйте нові правила Firestore.':'Не вдалося завантажити. Перевірте інтернет.';draw(error)}))};
 new MutationObserver(()=>page.querySelectorAll('[data-deals]').forEach(b=>{if(!b.done)fill(b)})).observe(page,{childList:true,subtree:true});}
@@ -2499,7 +2500,7 @@ const save=async patch=>{const next={...shop,...patch};await db.collection('shop
 const box=()=>{const h=page.querySelector(':scope>h2');let el=page.querySelector('.bizbox');
 if(h?.textContent!=='Мій кабінет'||!state.on){el?.remove();return}
 const card=page.querySelector(':scope>.cabcard');if(el){if(card&&el.parentNode!==card)card.append(el);return}el=document.createElement('section');el.className='bizbox';(card||page).append(el);render(el)};
-let draft={};
+let draft={none:true};
 const read=el=>{const v=n=>el.querySelector('[name='+n+']:checked')?.value;return style({color:v('adcolor'),size:v('adsize'),pos:v('adpos'),where:v('adwhere'),bg:v('adbg'),font:v('adfont'),fx:v('adfx'),fs:el.querySelector('[name=adfs]')?.value,x:el.querySelector('[name=adx]')?.value,y:el.querySelector('[name=ady]')?.value})};
 const bake=p=>{const c=document.createElement('canvas');c.width=600;c.height=800;const k=Math.max(600/p.im.width,800/p.im.height)*p.z,w=p.im.width*k,h=p.im.height*k;c.getContext('2d').drawImage(p.im,(600-w)/2*(1-p.x),(800-h)/2*(1-p.y),w,h);return c.toDataURL('image/jpeg',.8)};
 const load=async f=>{const u=URL.createObjectURL(f),im=new Image();try{im.src=u;await im.decode();const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}};
@@ -2551,7 +2552,7 @@ if(!t||!img){el.querySelector('[role=status]').textContent='Додайте те�
 const st={...read(el),video:draft.img?!!draft.vid:!!shop.adStyle?.video,n:draft.pics?draft.pics.length:draft.img?1:style(shop.adStyle).n},base={adTitle:t,adImg:img,adUntil:Math.min(until,Date.now()+30*864e5)};msg='Рекламу опубліковано.';
 if(draft.vid)try{await db.collection('adPhotos').doc(me().uid+'_ad').set({uid:me().uid,img:draft.vid});vids.delete(me().uid)}catch(x){st.video=false;msg='Опубліковано без відео: база його не прийняла.'}
 if(draft.pics?.length>1)try{await Promise.all(draft.pics.slice(1).map((q,n)=>db.collection('adPhotos').doc(me().uid+'_ad'+(n+1)).set({uid:me().uid,img:bake(q)})));more.delete(me().uid)}catch(x){st.n=1;msg='Опубліковано з одним фото: база не прийняла решту.'}
-try{await save({...base,adStyle:st})}catch(x){delete shop.adStyle;if(st.where==='page')throw x;await save(base);msg='Опубліковано без налаштувань тексту та відео: потрібно оновити правила Firestore.'}draft={}}
+try{await save({...base,adStyle:st})}catch(x){delete shop.adStyle;if(st.where==='page')throw x;await save(base);msg='Опубліковано без налаштувань тексту та відео: потрібно оновити правила Firestore.'}draft={none:true}}
 if(k==='stop'){await save({adUntil:0});msg='Рекламу знято.'}}catch(x){msg='Не вдалося зберегти. Перевірте інтернет і правила Firestore.'}
 render(el,msg)});
 /* свої категорії у формі нового оголошення */
