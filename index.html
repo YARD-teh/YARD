@@ -1,6 +1,6 @@
 <!doctype html><html lang="uk"><head><style id="boot-css">html.yboot body{visibility:hidden!important}html.yboot body *{visibility:hidden!important;transition:none!important}</style><script id="boot-js">{const h=document.documentElement,show=()=>h.classList.remove('yboot');h.classList.add('yboot');
 /* сторінка показується, коли всі стилі й скрипти вже застосовані */
-document.addEventListener('DOMContentLoaded',()=>setTimeout(show,60));setTimeout(show,4000)}</script><script>window.yno=t=>'YD-'+Number(t).toString(36).toUpperCase();</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YARD — твій маркетплейс</title>
+document.addEventListener('DOMContentLoaded',()=>setTimeout(show,60));setTimeout(show,4000)}</script><script>window.yno=t=>'YD-'+Number(t).toString(36).toUpperCase();</script><meta charset="utf-8"><style>html.ystay body{visibility:hidden}</style><script>try{if(sessionStorage.getItem('yard-where')){document.documentElement.classList.add('ystay');setTimeout(()=>document.documentElement.classList.remove('ystay'),5000)}}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1"><title>YARD — твій маркетплейс</title>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#161616;--soft:#f1f1f2;--line:#e8e8ea}
@@ -3713,15 +3713,17 @@ const chats=()=>all('button').find(b=>b.textContent.trim()==='Всі чати');
 const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch(e){return null}};
 const now=()=>{if(!document.body.classList.contains('page'))return null;const h=page.querySelector(':scope>h2')?.textContent||'';
 if(page.querySelector(':scope>.cabcard'))return{p:'cab',tab:q('#page .cabtabs [aria-pressed=true]')?.dataset.k||'',view:!!page.querySelector(':scope>.vend')};
-if(page.querySelector('.ysplit'))return{p:'chat'};const c=all('button.cat').findIndex(b=>b.textContent.trim()===h);return c<0?null:{p:'cat',c}};
+if(page.querySelector('.ysplit'))return{p:'chat'};
+const v=page.querySelector(':scope>.vend');if(v)return{p:'seller',uid:v.dataset.uid||'',name:v.querySelector('.top h3')?.textContent||''};const c=all('button.cat').findIndex(b=>b.textContent.trim()===h);return c<0?null:{p:'cat',c}};
 let saved=read(),busy=!!saved,t=0;
 const save=()=>{clearTimeout(t);t=setTimeout(()=>{if(busy)return;const v=now();try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}},150)};
 new MutationObserver(save).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
 new MutationObserver(save).observe(document.body,{attributes:true,attributeFilter:['class']});
-if(saved){const end=Date.now()+10000,stop=()=>{busy=false;save()};
-addEventListener('pointerdown',e=>{if(e.isTrusted)busy=false},true);
+if(saved){const end=Date.now()+10000,stop=()=>{busy=false;save();setTimeout(()=>document.documentElement.classList.remove('ystay'),120)};
+addEventListener('pointerdown',e=>{if(e.isTrusted)stop()},true);
 const step=()=>{if(!busy)return;if(Date.now()>end)return stop();let done=false;
-if(saved.p==='cat'){const b=all('button.cat')[saved.c];if(b){b.click();done=true}}
+if(saved.p==='seller'){if(window.yvend&&window.firebase?.apps?.length){window.yvend(saved.uid,saved.name);done=true}}
+else if(saved.p==='cat'){const b=all('button.cat')[saved.c];if(b){b.click();done=true}}
 else if(window.firebase?.apps?.length&&firebase.auth().currentUser){
 if(saved.p==='chat'){const b=chats();if(b){b.click();done=true}}
 else if(!page.querySelector(':scope>.cabcard')){if(!saved.view||!page.querySelector(':scope>.vend'))q('header .dark')?.click()}
@@ -3729,5 +3731,5 @@ else{const tab=saved.tab&&q('#page .cabtabs [data-k="'+saved.tab+'"]');
 if(saved.tab&&(!tab||tab.getAttribute('aria-pressed')!=='true'))tab?.click();
 else if(saved.view){const b=all('#page .ymode>button')[1];if(b){b.click();done=true}}else done=true}}
 done?stop():setTimeout(step,300)};
-setTimeout(step,600)}}</script>
+setTimeout(step,600)}else document.documentElement.classList.remove('ystay')}</script>
 </body></html>
