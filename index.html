@@ -3668,7 +3668,7 @@ document.fonts?.addEventListener('loadingdone',all);scan()}</script>
 <script id="shop-mode">{/* «Редагувати» / «Перегляд» на своєму магазині; перегляд = сторінка, яку бачать інші */
 const page=document.getElementById('page'),uid=()=>{try{return firebase.auth().currentUser?.uid||''}catch(e){return''}};let name='';
 /* повертаємо ту саму сторінку, що була до «Перегляду» (з оголошеннями), а не будуємо заново */
-let saved=null;const edit=()=>{const s=saved;saved=null;if(!s?.view?.isConnected)return window.yshop();s.card.classList.remove('peek');page.replaceChildren(...s.nodes);dispatchEvent(new Event('yads'))};
+let saved=null;const edit=()=>{const s=saved;saved=null;if(!s?.view?.isConnected){const me=document.querySelector('header .dark');return me?me.click():window.yshop()}s.card.classList.remove('peek');page.replaceChildren(...s.nodes);dispatchEvent(new Event('yads'))};
 /* у «Перегляді» картка профілю лишається зверху */
 const keep=card=>{const h=page.querySelector(':scope>h2'),v=page.querySelector(':scope>.vend');if(!h||!v)return;h.textContent='Мій профіль';card.classList.add('peek');v.before(card)};
 page.addEventListener('click',e=>{const b=e.target.closest('.cabcard.peek .cabtabs button');if(!b)return;e.stopPropagation();const k=b.dataset.k;edit();setTimeout(()=>{const n=page.querySelector('.cabtabs [data-k="'+k+'"]');if(n&&n.getAttribute('aria-pressed')!=='true')n.click()},50)},true);
