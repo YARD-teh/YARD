@@ -3557,4 +3557,15 @@ const scan=()=>document.querySelectorAll('.msgs>p:not(.me):not(.ocard):not(.risk
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()}</script>
 <style>html[lang=en] .msgs p.risk::after{content:'⚠ Be careful: do not send prepayment, card details or SMS codes, and do not follow unknown links.'}</style>
 <style>html body #page .stats>button{background:#fff!important;color:#161616!important;border:1px solid #d6d6da!important}html body #page .stats>button[aria-pressed=true]{background:#161616!important;color:#fff!important;border-color:#161616!important}</style>
+<script id="num-format">(()=>{const P='input[name="p"],input[aria-label="Ціна від"],input[aria-label="Ціна до"]',T='input[type="tel"]',N=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const raw=v=>{const[a,...b]=String(v??'').replace(/[^\d.,]/g,'').replace(/,/g,'.').split('.');return b.length?a+'.'+b.join('').slice(0,2):a};
+const money=v=>{const[a,b]=raw(v).split('.');return a.replace(/\B(?=(\d{3})+$)/g,' ')+(b===undefined?'':','+b)};
+const phone=v=>{const plus=/^\s*\+/.test(v),d=String(v).replace(/\D/g,''),g=d.startsWith('380')?[3,2,3,2,2]:d.startsWith('0')?[3,3,2,2]:null;if(!g||d.length>g.reduce((a,b)=>a+b))return v;let i=0;const out=[];for(const n of g){if(i>=d.length)break;out.push(d.slice(i,i+=n))}return(plus||d.startsWith('380')?'+':'')+out.join(' ')};
+/* показуємо з пробілами, а решта коду бачить чисту ціну */
+const format=(el,f)=>{const old=N.get.call(el),next=f(old);if(next===old)return;const at=el===document.activeElement?el.selectionStart:null;N.set.call(el,next);if(at===null)return;let left=old.slice(0,at).replace(/\D/g,'').length,i=0;if(at>=old.length)i=next.length;else while(i<next.length&&left){if(/\d/.test(next[i]))left--;i++}el.setSelectionRange(i,i)};
+const setup=el=>{if(el.dataset.fmt)return;if(el.matches(P)){el.dataset.fmt='p';const start=N.get.call(el);el.type='text';el.inputMode='decimal';Object.defineProperty(el,'value',{configurable:true,get:()=>raw(N.get.call(el)),set:v=>N.set.call(el,money(v))});N.set.call(el,money(start))}else if(el.matches(T)){el.dataset.fmt='t';format(el,phone)}};
+const scan=()=>document.querySelectorAll(P+','+T).forEach(setup);
+addEventListener('input',e=>{const el=e.target;if(!el.matches?.(P+','+T))return;setup(el);if(el.dataset.fmt==='p')format(el,money);else if(!e.inputType?.startsWith('delete'))format(el,phone)},true);
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()})();
+</script>
 </body></html>
