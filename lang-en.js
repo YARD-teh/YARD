@@ -181,4 +181,5 @@ Object.assign(window.YDICT,{"YARD — майданчик, де продавці 
 "Спочатку нові": "Newest first", "Спочатку старі": "Oldest first", "Нещодавно активні": "Recently active", "За рейтингом": "By rating", "За популярністю (замовлення)": "By popularity (orders)", "За кількістю товарів": "By number of items", "За кількістю продажів": "By number of sales", "За кількістю скарг": "By number of reports", "За містом": "By city", "За ім’ям": "By name", "Сортування": "Sort",
 "Видалити запис":"Delete record","Видалити запис?":"Delete record?",
 "При натисканні":"On click","Як зараз":"As it is now","Нічого не відкривати":"Open nothing","Інший сайт":"Another website",
-"Категорія":"Category","Введіть назву категорії":"Type a category name","Такої категорії немає. Виберіть зі списку.":"There is no such category. Choose from the list."});
+"Категорія":"Category","Введіть назву категорії":"Type a category name","Такої категорії немає. Виберіть зі списку.":"There is no such category. Choose from the list.",
+"Або виберіть зі списку":"Or choose from the list"});
