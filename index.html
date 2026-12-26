@@ -758,7 +758,7 @@ a.querySelectorAll('.btx').forEach(x=>x.remove());if(c.texts?.length){a.style.po
 (c.texts||[]).forEach(t=>{const d=document.createElement('span');d.className='btx';d.textContent=t.t;d.style.cssText=`left:${t.x}%;top:${t.y}%;color:${t.color};font-family:${FONTS[t.font]};font-size:${t.size}cqw`;a.append(d)})});
 {const now=[...promo.querySelectorAll(':scope>[data-bid]')].map(a=>a.dataset.bid),want=cfg.order.filter(id=>now.includes(id));if(want.join()!==now.filter(id=>want.includes(id)).join())want.forEach(id=>promo.append(promo.querySelector(`[data-bid="${id}"]`)))}document.querySelectorAll('[data-bid]').forEach(a=>a.classList.toggle('sel',a===sel));window.ymedia?.(cfg)};
 const pan=document.createElement('div'),btn=document.createElement('button');pan.id='bpan';btn.id='bbtn';btn.type='button';btn.textContent='Редагувати банери';btn.hidden=true;document.body.append(btn,pan);
-const keep=()=>{apply();try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){alert('Бракує місця в браузері. Виберіть менше фото.')}};
+const keep=()=>{apply();try{localStorage.setItem(KEY,JSON.stringify(cfg)),localStorage.setItem(KEY+'-dirty',Date.now())}catch(e){alert('Бракує місця в браузері. Виберіть менше фото.')}};
 const B=(a,l)=>`<button type="button" data-b="${a}">${l}</button>`;
 const draw=()=>{let h=B('done','Готово')+B('add','+ Банер')+B('reset','Повернути початкові');
 if(!sel)h+='<p>Натисніть на банер, який хочете змінити.</p>';else{const c=it(sel.dataset.bid),t=c.texts[ti];
@@ -783,7 +783,7 @@ addEventListener('click',e=>{if(!document.body.classList.contains('editing')||e.
 pan.onclick=e=>{e.stopPropagation();const k=e.target.closest('[data-b]')?.dataset.b;if(!k)return;
 if(k==='done')return stop();
 if(k==='delban'){const a=sel;window.yconfirm('Видалити банер?','Банер зникне з головної сторінки.','Видалити').then(v=>{if(!v)return;const id=a.dataset.bid;if(id[0]==='n'){delete cfg.items[id];cfg.order=cfg.order.filter(x=>x!==id)}else it(id).del=true;sel=null;ti=0;keep();draw()});return}
-if(k==='reset'){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Точно повернути?';return}localStorage.removeItem(KEY);return location.reload()}
+if(k==='reset'){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Точно повернути?';return}localStorage.setItem(KEY,'{"order":[],"items":{}}');localStorage.setItem(KEY+'-dirty',Date.now());return location.reload()}
 if(k==='add'){const id='n'+Date.now();cfg.items[id]={texts:[{t:'Ваша реклама',font:'Onest',color:'#161616',size:8,x:8,y:40}]};const c=document.createElement('canvas');c.width=900;c.height=480;const g=c.getContext('2d');g.fillStyle='#e9e9ec';g.fillRect(0,0,900,480);cfg.items[id].img=c.toDataURL();keep();sel=document.querySelector(`[data-bid="${id}"]`);ti=0}
 else{const c=it(sel.dataset.bid);
 if(k==='off')c.off=!c.off;
@@ -855,6 +855,7 @@ d.a.style.pointerEvents='none';const o=document.elementFromPoint(e.clientX,e.cli
 if(o&&o!==d.a&&o.parentNode===promo&&d.a.parentNode===promo){const l=[...promo.querySelectorAll(':scope>[data-bid]')].map(x=>x.dataset.bid),i=l.indexOf(d.a.dataset.bid),j=l.indexOf(o.dataset.bid);[l[i],l[j]]=[l[j],l[i]];cfg.order=l;sel=d.a;ti=0;keep();draw()}else selectBan(d.a)};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 const css=document.createElement('style');css.textContent='body.editing [data-bid]{cursor:grab;touch-action:none;user-select:none}body.editing [data-bid] img{-webkit-user-drag:none}body.editing .btx{cursor:move;pointer-events:auto!important;outline:1px dashed rgba(0,0,0,.45)}body.editing [data-bid].dragging{z-index:50;cursor:grabbing;opacity:.85;position:relative;box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}';document.head.append(css);
+;window.ybanners={KEY,get:vget,put:vput,load:o=>{cfg={order:[],items:{},...o};sel=null;apply()}};
 }</script><script id="my-ads-grid">{const g=document.getElementById('grid'),q=document.getElementById('q'),money=n=>(+n).toLocaleString('uk-UA')+' ₴',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const read=()=>{try{return JSON.parse(localStorage.getItem('ya'))||[]}catch(e){return[]}};
 const show=a=>yadOpen(a);
@@ -3557,6 +3558,36 @@ const scan=()=>document.querySelectorAll('.msgs>p:not(.me):not(.ocard):not(.risk
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()}</script>
 <style>html[lang=en] .msgs p.risk::after{content:'⚠ Be careful: do not send prepayment, card details or SMS codes, and do not follow unknown links.'}</style>
 <style>html body #page .stats>button{background:#fff!important;color:#161616!important;border:1px solid #d6d6da!important}html body #page .stats>button[aria-pressed=true]{background:#161616!important;color:#fff!important;border-color:#161616!important}</style>
+<script id="banner-sync">if(window.firebase?.firestore&&firebase.apps.length&&window.ybanners){const B=window.ybanners,col=firebase.firestore().collection('settings'),DIRTY='yard-banners-dirty',SEEN='yard-banners-seen',PART=900000,MAX=8*1048576;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const admin=()=>{const u=firebase.auth().currentUser;return !!u&&u.emailVerified&&u.email?.toLowerCase()==='mykhayloarch@gmail.com'};
+const say=t=>{let n=document.getElementById('bsync');if(!n){n=document.createElement('div');n.id='bsync';n.setAttribute('role','status');n.style.cssText='position:fixed;z-index:99;left:12px;bottom:12px;max-width:min(360px,calc(100vw - 24px));padding:12px 16px;border-radius:12px;background:#161616;color:#fff;font-size:13px';document.body.append(n)}n.textContent=t;clearTimeout(n.t);n.t=setTimeout(()=>n.remove(),7000)};
+let remote,busy=false,failed='',queue=Promise.resolve();
+const id=(name,m,i)=>'bm_'+name+'_'+m.size+'_'+i;
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return (h>>>0).toString(36)+s.length};
+const download=async(name,m)=>{const parts=await Promise.all(Array.from({length:m.n},(_,i)=>col.doc(id(name,m,i)).get()));return new Blob(parts.map(d=>d.data().data.toUint8Array()),{type:m.type})};
+const dataURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+/* відвідувач: забираємо те, що опублікував власник */
+const pull=async doc=>{if(get(DIRTY)||get(SEEN)===String(doc.ts))return;const cfg=JSON.parse(doc.cfg),media=doc.media||{};
+for(const c of Object.values(cfg.items))if(c.img?.startsWith('media:'))c.img=await dataURL(await download(c.img.slice(6),media[c.img.slice(6)]));
+for(const [name,m] of Object.entries(media))if(!name.startsWith('img-')){const old=await B.get(name).catch(()=>null);if(!old||old.size!==m.size)await B.put(name,await download(name,m))}
+if(get(DIRTY))return;set(B.KEY,JSON.stringify(cfg));set(SEEN,String(doc.ts));B.load(cfg)};
+/* власник: публікуємо свої зміни для всіх */
+const push=async()=>{const stamp=get(DIRTY),cfg=JSON.parse(get(B.KEY)||'{"order":[],"items":{}}'),old=remote?.media||{},media={};let skipped=0;
+const upload=async(name,blob)=>{if(blob.size>MAX)return false;const m={size:blob.size,type:blob.type,n:Math.ceil(blob.size/PART)};if(old[name]?.size!==m.size){const bytes=new Uint8Array(await blob.arrayBuffer());for(let i=0;i<m.n;i++)await col.doc(id(name,m,i)).set({data:firebase.firestore.Blob.fromUint8Array(bytes.slice(i*PART,(i+1)*PART))})}media[name]=m;return true};
+const file=async name=>{const f=await B.get(name);return !!f&&upload(name,f)};
+for(const [bid,c] of Object.entries(cfg.items)){if(c.img?.startsWith('data:')){const name='img-'+hash(c.img);if(await upload(name,await (await fetch(c.img)).blob()))c.img='media:'+name}
+if(c.vid&&!await file(bid)){delete c.vid;skipped++}
+if(c.slides){const ok=[];for(const s of c.slides)if(await file(s.k))ok.push(s);else skipped++;c.slides=ok}}
+const doc={cfg:JSON.stringify(cfg),media,ts:Date.now()};await col.doc('banners').set(doc);remote=doc;set(SEEN,String(doc.ts));if(get(DIRTY)===stamp)set(DIRTY,null);
+for(const [name,m] of Object.entries(old))if(media[name]?.size!==m.size)for(let i=0;i<m.n;i++)col.doc(id(name,m,i)).delete().catch(()=>{});
+say(skipped?'Опубліковано, але без '+skipped+' файлів: вони більші за 8 МБ або відсутні в цьому браузері.':'Банери опубліковано для всіх.')};
+col.doc('banners').onSnapshot(d=>{if(d.metadata.hasPendingWrites)return;remote=d.data()||null;if(remote){const doc=remote;queue=queue.then(()=>pull(doc)).catch(e=>console.warn('banners',e))}},e=>{console.warn('banners',e);if(admin())say('База не дає читати банери. Перевірте правила Firestore.')});
+setInterval(async()=>{if(busy||remote===undefined||!admin())return;
+/* зміни, зроблені до цього оновлення */
+if(remote===null&&!get(DIRTY)&&Object.keys(JSON.parse(get(B.KEY)||'{}').items||{}).length)set(DIRTY,'1');
+const d=get(DIRTY);if(!d||d===failed)return;busy=true;try{await push()}catch(e){console.warn('banners',e);failed=d;say('Не вдалося опублікувати банери: '+(e.code==='permission-denied'?'правила Firestore не дозволяють запис у settings.':'перевірте інтернет і оновіть сторінку.'))}busy=false},1500)}
+</script>
 <script id="num-format">(()=>{const P='input[name="p"],input[aria-label="Ціна від"],input[aria-label="Ціна до"]',T='input[type="tel"]',N=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 const raw=v=>{const[a,...b]=String(v??'').replace(/[^\d.,]/g,'').replace(/,/g,'.').split('.');return b.length?a+'.'+b.join('').slice(0,2):a};
 const money=v=>{const[a,b]=raw(v).split('.');return a.replace(/\B(?=(\d{3})+$)/g,' ')+(b===undefined?'':','+b)};
