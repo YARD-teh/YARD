@@ -2378,7 +2378,7 @@ const newest=l=>l.sort((a,b)=>(b.ts||0)-(a.ts||0));
 window.yvend=(uid,name)=>go({dataset:{uid},querySelector:()=>({textContent:name})});const go=async s=>{const uid=s.dataset.uid,name=s.querySelector('b').textContent;list=newest(local(uid));open_('','<div class="vend"></div>');const box=page.querySelector('.vend');box.dataset.uid=uid||'';draw(box,name);
 if(uid&&window.yshopInfo)window.yshopInfo(uid).then(i=>{if(i&&box.isConnected){info=i;draw(box,name)}}).catch(()=>{});info=null;
 if(uid&&window.yby)try{const far=await window.yby(uid);if(box.isConnected){list=newest(far);draw(box,name)}}catch(e){}};
-window.yvend=go;const act=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;const s=e.target.closest('.adv .seller');if(s&&!s.closest('.advprev')){e.stopPropagation();return go(s)}const t=e.target.closest('.vend [data-v]');if(t){e.stopPropagation();const f=e.target.closest('.fav');if(f){const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);f.textContent=on?'♥':'♡';return}const a=list[+t.dataset.v];if(a)yadOpen(a)}};
+window.yvend=(s,name)=>go(typeof s==='string'?{dataset:{uid:s},querySelector:()=>({textContent:name})}:s);const act=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;const s=e.target.closest('.adv .seller');if(s&&!s.closest('.advprev')){e.stopPropagation();return go(s)}const t=e.target.closest('.vend [data-v]');if(t){e.stopPropagation();const f=e.target.closest('.fav');if(f){const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);f.textContent=on?'♥':'♡';return}const a=list[+t.dataset.v];if(a)yadOpen(a)}};
 page.addEventListener('click',act);page.addEventListener('keydown',act)}</script>
 
 <style id="cab-tabs">
@@ -2498,7 +2498,7 @@ const link=v=>{let u=String(v||'').trim().slice(0,300);if(u&&!/^https?:\/\//i.te
 const extra=v=>{const l=(Array.isArray(v?.l)?v.l:[]).map(t=>String(t).trim().slice(0,60)).filter(Boolean).slice(0,3),u=link(v?.u);return l.length||u?{ex:{l,u}}:{}};
 const lines=st=>(st.ex?.l||[]).map(t=>`<em class="xl">${esc(t)}</em>`).join('');
 const visit=st=>{if(!st.ex?.u)return false;window.open(st.ex.u,'_blank','noopener,noreferrer');return true};
-const css=st=>`color:${st.color}`+(st.b?';font-weight:900!important;-webkit-text-stroke:.03em currentColor':'')+(st.rot?`;rotate:${st.rot}deg`:'')+`;font-size:${(st.fs||{s:15,m:21,l:28}[st.size])/2.5}cqw!important`+(st.x!=null?`;left:${st.x}%!important;top:${st.y}%!important;right:auto!important;bottom:auto!important;translate:-${st.x}% -${st.y}%!important;width:max-content;max-width:96%;box-sizing:border-box`:'');
+const css=st=>`color:${st.color}`+(st.b?';font-weight:900!important;-webkit-text-stroke:.03em currentColor':'')+(st.rot?`;rotate:${st.rot}deg`:'')+`;font-size:${(st.fs||{s:15,m:21,l:28}[st.size])/2.5}cqw!important`+(st.x!=null?`;left:${st.x}%!important;top:${st.y}%!important;right:auto!important;bottom:auto!important;translate:-${st.x}% -${st.y}%!important;width:max-content;max-width:100%;box-sizing:border-box;padding:4px 8px!important`:'');
 const cardHtml=(img,title,st,vid)=>`${vid?`<video src="${vid}" poster="${img}" autoplay muted loop playsinline></video>`:img?`<img src="${img}" alt="">`:''}<small>Реклама</small><h3 class="t-${st.size} p-${st.pos} b-${st.bg||'none'} f-${st.font||'sans'}" style="${css(st)}">${esc(title)}${lines(st)}</h3>`;
 const vids=new Map,getVid=id=>{if(!vids.has(id))vids.set(id,db.collection('adPhotos').doc(id+'_ad').get().then(d=>vidOk(d.data()?.img)).catch(()=>''));return vids.get(id)};
 const grid=document.getElementById('grid');let promos=[],cards=[];
@@ -2569,7 +2569,7 @@ card.onpointerup=card.onpointercancel=()=>{if(d){d=null;done()}};
 col.onclick=e=>{const a=e.target.closest('[data-pick]'),b=e.target.closest('[data-drop]');if(!a&&!b)return;e.stopPropagation();keepForm(el);if(a)draft.cur=+a.dataset.pick;else{pics.splice(+b.dataset.drop,1);draft.cur=0;if(pics.length)draft.img=bake(pics[0]);else{delete draft.pics;delete draft.img;draft.none=true}}render(el)}}
 page.addEventListener('pointerdown',e=>{const h=e.target.closest('.bizbox .vad-ed .card.vad>h3');if(!h)return;e.preventDefault();e.stopPropagation();
 const el=h.closest('.bizbox'),card=h.parentNode,r=card.getBoundingClientRect(),b=h.getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2),cl=v=>Math.round(Math.max(8,Math.min(92,v))*10)/10;
-const move=ev=>{const w=h.offsetWidth,q=h.offsetHeight,at=(p,all,own)=>Math.round(Math.max(0,Math.min(100,(p-own/2)/Math.max(1,all-own)*100))*10)/10;el.querySelector('[name=adx]').value=at(ev.clientX-dx-r.left,r.width,w);el.querySelector('[name=ady]').value=at(ev.clientY-dy-r.top,r.height,q);draft.st=read(el);h.style.cssText=css(draft.st)};
+const move=ev=>{const w=h.offsetWidth,q=h.offsetHeight,at=(p,all,own)=>Math.round(Math.max(0,Math.min(100,(p-own/2)/Math.max(1,all-own)*100))*10)/10;el.querySelector('[name=adx]').value=at(ev.clientX-dx-r.left,r.width,w);el.querySelector('[name=ady]').value=at(ev.clientY-dy-r.top,r.height,q);draft.st=read(el);h.style.cssText=css(draft.st);window.yfitAd?.(h)};
 const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
 page.addEventListener('input',e=>{if(e.target.name!=='adown')return;const sw=e.target.closest('.sw');let r=sw.querySelector('input[name=adcolor][hidden]');if(!r){r=document.createElement('input');r.type='radio';r.name='adcolor';r.hidden=true;sw.append(r)}r.value=e.target.value;r.checked=true;r.dispatchEvent(new Event('input',{bubbles:true}))});
 page.addEventListener('change',e=>{const el=e.target.closest('.bizbox');if(!el)return;if(e.target.name==='adfile'){const f=[...e.target.files];if(f.length)media(f,el)}});
@@ -3616,7 +3616,7 @@ const d=get(DIRTY);if(!d||d===failed)return;busy=true;try{await push()}catch(e){
 </script>
 <style id="vad-full">html body .card.card.vad.vad.vad{padding:0!important;border:0!important;aspect-ratio:3/4;overflow:hidden}html body .card.card.vad.vad.vad>:is(img,video,.vfx),html body .card.card.vad.vad.vad>.vfx>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;object-fit:cover!important}html body #page#page .bizbox .vcol{width:250px}html body #page#page .bizbox .vad-ed .card.card.vad,html body #page .vad-page .card.card.vad{width:250px!important;border-radius:22px}#page .vad-f:has([name=adgo][value=shop]:checked) input[name=adu]{display:none}</style>
 <style>.arch{margin-top:24px}.arch h3{margin:0 0 10px}.arow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px;margin-bottom:8px;border:1px solid #e8e8ea;border-radius:14px}.arow img{width:54px;height:72px;object-fit:cover;border-radius:8px}.arow div{flex:1 1 140px;display:grid;gap:4px}.arow small{color:#777}</style>
-<style id="vad-text">html body .card.vad.vad.vad{container-type:inline-size}html body .card.vad .va{display:none!important}html body .card.vad.vad.vad>h3{white-space:normal;text-align:center;line-height:1.2;box-sizing:border-box;max-width:96%}</style>
+<style id="vad-text">html body .card.vad.vad.vad{container-type:inline-size}html body .card.vad .va{display:none!important}html body .card.vad.vad.vad>h3{white-space:normal;text-align:center;line-height:1.2;box-sizing:border-box;max-width:96%}html body :is(#grid,.recs) .card.card.vad.vad>h3{margin:0;white-space:normal;overflow:visible;text-overflow:clip}html body .card.card.vad.vad>small{left:5px}</style>
 <script>addEventListener('click',e=>{const c=e.target.closest?.('.card.vad');if(!c?.yadGo)return;e.preventDefault();e.stopImmediatePropagation();c.yadGo()},true)</script>
 <script id="num-format">(()=>{const P='input[name="p"],input[aria-label="Ціна від"],input[aria-label="Ціна до"]',T='input[type="tel"]',N=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 const raw=v=>{const[a,...b]=String(v??'').replace(/[^\d.,]/g,'').replace(/,/g,'.').split('.');return b.length?a+'.'+b.join('').slice(0,2):a};
@@ -3629,4 +3629,14 @@ const scan=()=>document.querySelectorAll(P+','+T).forEach(setup);
 addEventListener('input',e=>{const el=e.target;if(!el.matches?.(P+','+T))return;setup(el);if(el.dataset.fmt==='p')format(el,money);else if(!e.inputType?.startsWith('delete'))format(el,phone)},true);
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()})();
 </script>
+<script id="vad-edge">{/* рамка тексту реклами = ширина найдовшого рядка, щоб текст доходив до країв */
+const fit=h=>{if(!h.style.left||!h.offsetWidth||h.style.cssText===h._fit)return;const rot=h.style.rotate;h.style.rotate='none';h.style.width='max-content';
+const k=h.getBoundingClientRect().width/h.offsetWidth||1,r=document.createRange(),w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT);let max=0,n;
+while(n=w.nextNode()){r.selectNodeContents(n);for(const b of r.getClientRects())max=Math.max(max,b.width/k)}
+const c=getComputedStyle(h);if(max)h.style.width=Math.ceil(max+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight))+1+'px';h.style.rotate=rot;h._fit=h.style.cssText};
+window.yfitAd=fit;
+const all=()=>document.querySelectorAll('.card.vad>h3').forEach(h=>{h._fit='';fit(h)}),sizes=new ResizeObserver(all),seen=new WeakSet;
+const scan=()=>document.querySelectorAll('.card.vad>h3').forEach(h=>{if(!seen.has(h.parentNode)){seen.add(h.parentNode);sizes.observe(h.parentNode)}fit(h)});
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+document.fonts?.addEventListener('loadingdone',all);scan()}</script>
 </body></html>
