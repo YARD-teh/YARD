@@ -3707,4 +3707,27 @@ document.getElementById('popular')?.addEventListener('click',wait);
 setInterval(()=>{if(document.hidden||Date.now()<hold||matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.matches('.page,.shop,.editing')||g.matches(':focus-within')||document.querySelector('dialog[open]'))return;
 const c=g.querySelector(':scope>:not([hidden])');if(!g.querySelector(':scope>.vad')||!c||g.scrollWidth-g.clientWidth<5)return;
 const end=g.scrollLeft>=g.scrollWidth-g.clientWidth-5;g.scrollTo({left:end?0:g.scrollLeft+c.offsetWidth+(parseFloat(getComputedStyle(g).columnGap)||0),behavior:'smooth'})},3500)}</script>
+<script id="stay-js">{/* після оновлення сторінки залишаємось там, де були */
+const KEY='yard-where',page=document.getElementById('page'),q=x=>document.querySelector(x),all=x=>[...document.querySelectorAll(x)];
+const chats=()=>all('button').find(b=>b.textContent.trim()==='Всі чати');
+const read=()=>{try{return JSON.parse(sessionStorage.getItem(KEY))}catch(e){return null}};
+const now=()=>{if(!document.body.classList.contains('page'))return null;const h=page.querySelector(':scope>h2')?.textContent||'';
+if(page.querySelector(':scope>.cabcard'))return{p:'cab',tab:q('#page .cabtabs [aria-pressed=true]')?.dataset.k||'',view:!!page.querySelector(':scope>.vend')};
+if(page.querySelector('.ysplit'))return{p:'chat'};const c=all('button.cat').findIndex(b=>b.textContent.trim()===h);return c<0?null:{p:'cat',c}};
+let saved=read(),busy=!!saved,t=0;
+const save=()=>{clearTimeout(t);t=setTimeout(()=>{if(busy)return;const v=now();try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}},150)};
+new MutationObserver(save).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+new MutationObserver(save).observe(document.body,{attributes:true,attributeFilter:['class']});
+if(saved){const end=Date.now()+10000,stop=()=>{busy=false;save()};
+addEventListener('pointerdown',e=>{if(e.isTrusted)busy=false},true);
+const step=()=>{if(!busy)return;if(Date.now()>end)return stop();let done=false;
+if(saved.p==='cat'){const b=all('button.cat')[saved.c];if(b){b.click();done=true}}
+else if(window.firebase?.apps?.length&&firebase.auth().currentUser){
+if(saved.p==='chat'){const b=chats();if(b){b.click();done=true}}
+else if(!page.querySelector(':scope>.cabcard')){if(!saved.view||!page.querySelector(':scope>.vend'))q('header .dark')?.click()}
+else{const tab=saved.tab&&q('#page .cabtabs [data-k="'+saved.tab+'"]');
+if(saved.tab&&(!tab||tab.getAttribute('aria-pressed')!=='true'))tab?.click();
+else if(saved.view){const b=all('#page .ymode>button')[1];if(b){b.click();done=true}}else done=true}}
+done?stop():setTimeout(step,300)};
+setTimeout(step,600)}}</script>
 </body></html>
