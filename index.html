@@ -1154,7 +1154,7 @@ const w=({one:'відгук',few:'відгуки'})[new Intl.PluralRules('uk').s
 line.innerHTML='<span aria-hidden="true">'+stars(avg)+'</span> '+(n?avg.toFixed(1)+' ('+n+' '+w+')':'Ще немає відгуків');
 const mine=list.find(r=>r.from===me()?.uid)?.stars||0;row.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.star<=mine))}catch(e){line.textContent='Рейтинг тимчасово недоступний';row.remove()}};
 if(me()?.uid!==uid){const hint=document.createElement('div');hint.className='rate';hint.textContent='Оцінити продавця можна після підтвердженої покупки (кнопка «Купити товар» у чаті).';card.after(hint);
-if(me())db.collection('deals').doc(uid+'_'+me().uid).get().then(d=>{if(d.data()?.status==='confirmed')hint.replaceWith(row)}).catch(()=>{});
+if(me())db.collection('deals').doc(uid+'_'+me().uid).get().then(d=>{if(d.data()?.status==='confirmed'&&d.data().got)hint.replaceWith(row)}).catch(()=>{});
 row.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button'),u=me();if(!b)return;if(!u)return say('Увійдіть, щоб оцінити продавця.');
 try{await db.collection('reviews').doc(uid+'_'+u.uid).set({seller:uid,from:u.uid,stars:+b.dataset.star,ts:Date.now()});await load();say('Дякуємо, оцінку збережено.')}catch(x){say('Не вдалося зберегти оцінку.')}}}
 load()};
@@ -1218,7 +1218,7 @@ const button=(text,fn,cls)=>{const b=el('button',text,cls||'act');b.disabled=bus
 const send=async order=>{const id=Date.now();await tell(TAG+id);const data={seller:peer,buyer:u.uid,ad:title,status:'requested',ts:id,chat:chatId,order},both=fs().batch();both.set(bought,data);both.set(fs().collection('orders').doc(peer+'_'+u.uid+'_'+id),data);let num='';try{const l=[...(await window.yby?.(peer)||[])],a=l.find(x=>x.t===title);if(a?.ts)num=window.yno(a.ts)}catch(e){}
 if(num){const d2={...data,order:{...order,num}},b2=fs().batch();b2.set(bought,d2);b2.set(fs().collection('orders').doc(peer+'_'+u.uid+'_'+id),d2);try{await b2.commit();form=false;return}catch(e){console.warn('num',e)}}
 await both.commit();form=false};
-const answer=status=>async()=>{const chat=sale.chat||chatId;const ts=sale.ts;await sold.update({status});await fs().collection('orders').doc(u.uid+'_'+peer+'_'+ts).update({status}).catch(e=>console.warn('history',e));await tell(status==='confirmed'?'✅ Продаж підтверджено. Тепер ви можете оцінити продавця.':'✖ Замовлення відхилено. Перевірте дані та надішліть ще раз.',chat)};
+const answer=status=>async()=>{const chat=sale.chat||chatId;const ts=sale.ts;await sold.update({status});await fs().collection('orders').doc(u.uid+'_'+peer+'_'+ts).update({status}).catch(e=>console.warn('history',e));await tell(status==='confirmed'?'✅ Продаж підтверджено. Оцінити продавця можна після отримання замовлення.':'✖ Замовлення відхилено. Перевірте дані та надішліть ще раз.',chat)};
 /* форма, якщо в кабінеті ще не заповнені дані доставки */
 let draft=null;
 const orderForm=()=>{const w=el('div','','oform');draft=draft||pack({name:u.displayName,ship:SHIP[0],...saved()});
@@ -1232,6 +1232,7 @@ for(const[k,text]of FIELDS){const l=el('label',text),list=k==='ship'?SHIP:k==='p
 if(list){if(k==='pay'){const none=el('option','Оберіть спосіб оплати');none.value='';i.append(none)}list.forEach(v=>i.append(el('option',v)))}i.value=draft[k]||(k==='ship'?SHIP[0]:'');if(k==='phone'){i.type='tel';i.placeholder='+380 67 123 45 67'}
 i.oninput=()=>draft[k]=i.value;i.onchange=()=>{draft[k]=i.value;const o=pack(draft);if(auto&&!busy&&full(o)&&phoneOk(o.phone))run(submit)};l.append(i);w.append(l)}
 if(note)w.append(el('p',note,'onote'));w.append(button('Надіслати замовлення',submit));return over};
+const ttnDraft=new Map;
 /* офіційна картка малюється лише з угоди в базі, тому текстом її не підробити */
 const cards=()=>msgs.querySelectorAll(':scope>p').forEach(p=>{if(!p.dataset.order){if(!p.textContent.startsWith(TAG))return;p.dataset.order=p.textContent.slice(TAG.length)}
 const mine=p.classList.contains('me'),d=mine?buy:sale;if(!d?.order||String(d.ts)!==p.dataset.order){p.classList.remove('ocard');p.textContent='📦 Замовлення';return}
@@ -1239,19 +1240,35 @@ p.classList.add('ocard');const head=el('div','','ohead');head.append(el('b','YAR
 const list=el('dl');for(const[k,text]of FIELDS)if(d.order[k])list.append(el('dt',text),el('dd',d.order[k]));
 const state={requested:mine?'Чекаємо, поки продавець перевірить і підтвердить.':'Звірте дані та підтвердіть замовлення.',confirmed:mine?'✓ Продавець підтвердив ваше замовлення':'✓ Ви підтвердили замовлення',declined:mine?'✖ Продавець відхилив ваше замовлення':'✖ Ви відхилили замовлення'}[d.status];
 p.replaceChildren(head,el('strong','Замовлення'+(d.ad?': '+d.ad:'')),...((n=>n?[el('span','Оголошення № '+n,'onum')]:[])(d.order.num||p.closest('.talk')?.dataset.ano)),list,el('div',state,'ostate '+d.status));
-if(!mine&&d.status==='requested'){const row=el('div','','obtns');row.append(button('Підтвердити',answer('confirmed')),button('Відхилити',answer('declined'),'no'));p.append(row)}});
+if(!mine&&d.status==='requested'){const row=el('div','','obtns');row.append(button('Підтвердити',answer('confirmed')),button('Відхилити',answer('declined'),'no'));p.append(row)}
+if(d.status==='confirmed'){const w=el('div','','oship'),ref=mine?bought:sold,num=String(d.ttn||''),ship=String(d.order.ship||'');
+const save=(data,text)=>async()=>{await ref.update(data);await fs().collection('orders').doc(d.seller+'_'+d.buyer+'_'+d.ts).update(data).catch(e=>console.warn('history',e));await tell(text,d.chat||chatId)};
+if(d.cancel)w.append(el('b','✖ Скасовано: '+d.cancel));
+if(num){w.append(el('b','ТТН: '+num));const row=el('div','','obtns');
+const url=/нова/i.test(ship)?'https://novaposhta.ua/tracking/?cargo_number=':/укр/i.test(ship)?'https://track.ukrposhta.ua/tracking_UA.html?barcode=':'';
+if(url){const a=el('a','Відстежити','act');a.href=url+encodeURIComponent(num);a.target='_blank';a.rel='noopener';a.onclick=e=>e.stopPropagation();row.append(a)}
+const copy=el('button','Копіювати','act');copy.type='button';copy.onclick=e=>{e.stopPropagation();navigator.clipboard?.writeText(num).then(()=>copy.textContent='Скопійовано').catch(()=>{})};row.append(copy);w.append(row)}
+if(d.got)w.append(el('span','✓ Замовлення отримано'));
+else if(d.cancel){}
+else if(!mine){const i=document.createElement('input');i.placeholder='Номер ТТН';i.setAttribute('aria-label','Номер ТТН');i.maxLength=40;i.value=ttnDraft.get(d.ts)??num;i.oninput=()=>ttnDraft.set(d.ts,i.value);i.onclick=e=>e.stopPropagation();
+w.append(i,button(num?'Змінити ТТН':'Відправлено',async()=>{const v=i.value.replace(/\s/g,'');if(!/^[A-Za-z0-9]{5,40}$/.test(v)){note='Перевірте номер ТТН.';return}await save({ttn:v},'📦 Замовлення відправлено. ТТН: '+v)();ttnDraft.delete(d.ts)}))}
+else w.append(button('Отримано',async()=>{if(!await window.yconfirm('Ви отримали замовлення?','Підтверджуйте лише після того, як товар у вас. Після цього можна залишити відгук.','Отримано'))return;await save({got:Date.now()},'✅ Замовлення отримано.')()}));
+if(!d.got&&!d.cancel){const row=el('div','','obtns'),stop=(text,reason)=>row.append(button(text,async()=>{if(!await window.yconfirm('Скасувати замовлення?','Причина: '+reason+'. Скасування не можна відмінити.','Скасувати замовлення'))return;await save({cancel:reason},'✖ Замовлення скасовано: '+reason+'.')()}));
+if(!mine){stop('Покупець відмовився','Покупець відмовився');if(num)stop('Не забрав','Покупець не забрав посилку')}else if(!num)stop('Відмовитися','Покупець відмовився');
+if(row.children.length)w.append(row)}
+p.append(w)}});
 const rate=async()=>{const ref=fs().collection('reviews').doc(peer+'_'+u.uid),old=(await ref.get().catch(()=>null))?.data()?.stars||0;
 const row=el('div','','dstars');for(let i=1;i<=5;i++){const b=button('★',async()=>{await ref.set({seller:peer,from:u.uid,stars:i,ts:Date.now()});note='Дякуємо, оцінку збережено.'},'star'+(i<=old?' on':''));b.setAttribute('aria-label','Оцінити на '+i+' з 5');row.append(b)}return row};
 let turn=0;
 const draw=async()=>{const t=++turn,out=[];cards();
 if(!isOwn()&&(sells||ad)&&(!sale||buy)){const pending=rawBuy?.status==='requested',b=button('Купити товар',async()=>{const o=pack({name:u.displayName,...saved()});if(full(o)&&buy?.status!=='declined')await send(o);else form=true});
-b.disabled=busy||buy===undefined||pending;if(buy?.status==='confirmed'){b.textContent='Покупку підтверджено';b.className='act done';b.disabled=true}out.push(b);
+b.disabled=busy||buy===undefined||pending;if(buy?.status==='confirmed'&&!buy.cancel){b.textContent='Покупку підтверджено';b.className='act done';b.disabled=true}out.push(b);
 if(pending&&!buy)out.push(el('span','Ваше інше замовлення в цього продавця ще чекає підтвердження.'));
 if(form&&!pending)out.push(orderForm())}
 if(sale?.status==='requested'){if(sale.order)out.push(el('span','Нове замовлення: перевірте картку в переписці.'));else out.push(el('span','Покупець хоче купити'+(sale.ad?' «'+sale.ad+'»':'')),button('Підтвердити продаж',answer('confirmed')))}
 if(buy?.status==='requested')out.push(el('span','Замовлення надіслано.'));
 else if(buy?.status==='declined')out.push(el('span','Продавець відхилив замовлення.'));
-else if(buy?.status==='confirmed'&&!box.classList.contains('qbuy'))out.push(el('span','Оцініть продавця:'),await rate());
+else if(buy?.status==='confirmed'&&buy.got&&!box.classList.contains('qbuy'))out.push(el('span','Оцініть продавця:'),await rate());
 if(note)out.push(el('small',note));
 if(t===turn){bar.replaceChildren(...out);bar.hidden=!out.length}};
 const stop=()=>offs.forEach(f=>f());
@@ -1308,6 +1325,19 @@ find(peer).then(async a=>{a=a||local||(me&&await find(me));if(a)show(a)}).catch(
 <script>{const page=document.getElementById('page');
 const el=(t,x,c)=>{const n=document.createElement(t);if(x!=null)n.textContent=x;if(c)n.className=c;return n};
 const STATUS={requested:'Очікує підтвердження',confirmed:'Підтверджено',declined:'Відхилено'};
+const label=d=>d.cancel?'Скасовано':d.got?'Отримано':d.status==='confirmed'&&d.ttn?'Відправлено':STATUS[d.status]||'';
+/* картка замовлення з усією інформацією */
+const details=(d,sale,peer,name)=>{const w=el('dialog',null,'ocardv'),list=el('dl'),ship=String(d.order?.ship||''),num=String(d.ttn||'');
+const row=(k,v)=>{if(v)list.append(el('dt',k),el('dd',String(v)))},when=t=>new Date(t).toLocaleString('uk-UA');
+row('Статус',label(d));row('Причина скасування',d.cancel);row('Оголошення №',d.order?.num);row('Замовлено',when(d.ts));row(sale?'Покупець':'Продавець',name);
+for(const[k,t]of[['name','Отримувач'],['phone','Телефон'],['city','Місто'],['ship','Доставка'],['street','Відділення / адреса'],['pay','Оплата']])row(t,d.order?.[k]);
+row('ТТН',num);row('Отримано',d.got&&when(d.got));
+const acts=el('div',null,'oacts'),button=(t,fn)=>{const b=el('button',t);b.type='button';b.onclick=e=>{e.stopPropagation();fn(b)};acts.append(b)};
+const url=/нова/i.test(ship)?'https://novaposhta.ua/tracking/?cargo_number=':/укр/i.test(ship)?'https://track.ukrposhta.ua/tracking_UA.html?barcode=':'';
+if(num&&url)button('Відстежити',()=>window.open(url+encodeURIComponent(num),'_blank','noopener'));
+if(num)button('Копіювати ТТН',b=>navigator.clipboard?.writeText(num).then(()=>b.textContent='Скопійовано').catch(()=>{}));
+button('Відкрити чат',()=>{w.close();window.ychat?.(peer,name,d.ad||'')});button('Закрити',()=>w.close());
+w.append(el('h3',d.ad||'Товар'),list,acts);w.onclick=e=>{e.stopPropagation();if(e.target===w)w.close()};w.onclose=()=>w.remove();document.body.append(w);w.showModal()};
 const fill=box=>{box.done=true;const side=box.dataset.deals,sale=side==='seller';let u=null;try{u=firebase.auth().currentUser}catch(e){}if(!u)return;box.replaceChildren(el('p','Завантаження…'));
 /* orders тримає всю історію, deals лише останню угоду кожної пари */
 const got={orders:null,deals:null},offs=[];let shown=false;
@@ -1317,8 +1347,8 @@ const all=new Map([...got.orders,...got.deals].map(d=>[d.seller+'_'+d.buyer+'_'+
 if(!list.length)return box.replaceChildren(el('p',error||(sale?'Продажів ще немає.':'Покупок із чатів ще немає.')));
 box.replaceChildren(...list.map(d=>{const peer=sale?d.buyer:d.seller,b=el('button',null,'drow'),t=el('span'),date=new Date(d.ts).toLocaleDateString('uk-UA'),who=el('small',(sale?'Покупець':'Продавець')+' · '+date);b.type='button';t.append(el('b',d.ad||'Товар'),who);
 const o=d.order;if(o)t.append(el('small',[o.ship,o.city,o.street].filter(Boolean).join(' · ')));
-b.append(t,el('em',STATUS[d.status]||'',d.status==='confirmed'?'ok':''));let name='Користувач';
-window.ypname?.(peer)?.then(n=>{if(n){name=n;who.textContent=n+' · '+date}});b.onclick=e=>{e.stopPropagation();window.ychat?.(peer,name,d.ad||'')};return b}),...(error?[el('p',error)]:[]))};
+b.append(t,el('em',label(d),d.status==='confirmed'&&!d.cancel?'ok':''));let name='Користувач';
+window.ypname?.(peer)?.then(n=>{if(n){name=n;who.textContent=n+' · '+date}});b.onclick=e=>{e.stopPropagation();details(d,sale,peer,name)};return b}),...(error?[el('p',error)]:[]))};
 let error='';
 for(const name of['orders','deals'])offs.push(firebase.firestore().collection(name).where(side,'==',u.uid).onSnapshot(q=>{got[name]=q.docs.map(d=>d.data());draw(error)},e=>{got[name]=[];error=e?.code==='permission-denied'?'База не дозволяє показати список: опублікуйте нові правила Firestore.':'Не вдалося завантажити. Перевірте інтернет.';draw(error)}))};
 new MutationObserver(()=>page.querySelectorAll('[data-deals]').forEach(b=>{if(!b.done)fill(b)})).observe(page,{childList:true,subtree:true});}
@@ -2653,8 +2683,8 @@ full.addEventListener('click',e=>e.stopPropagation());
 /* фото в базі: головне лежить у adPhotos/{id}, інші в adPhotos/{id}_1..4 */
 const ok=v=>typeof v==='string'&&v.startsWith('data:image/');
 const col=()=>{try{return firebase.apps.length?firebase.firestore().collection('adPhotos'):null}catch(e){return null}};
-const remote=async id=>{const c=col();if(!c||!id)return[];const d=await Promise.all([id,id+'_1',id+'_2',id+'_3',id+'_4'].map(x=>c.doc(x).get().then(s=>s.exists?s.data().img:'').catch(()=>'')));return d.filter(ok)};
-const local=a=>[a.img,...(a.imgs||[])].filter(Boolean).slice(0,5);
+const remote=async id=>{const c=col();if(!c||!id)return[];const d=await Promise.all([id,...[1,2,3,4,5,6,7].map(n=>id+'_'+n)].map(x=>c.doc(x).get().then(s=>s.exists?s.data().img:'').catch(()=>'')));return d.filter(ok)};
+const local=a=>[a.img,...(a.imgs||[])].filter(Boolean).slice(0,8);
 window.yextra=(box,a,list)=>{box.querySelector('.adv ul')?.remove();const pic=box.querySelector('.pic');if(!pic)return;
 const heart=pic.querySelector('.heart'),paint=l=>{if(!l.length)return;let w=pic.querySelector('.galw');if(!w){pic.querySelectorAll(':scope>img').forEach(x=>x.remove());[...pic.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});w=document.createElement('div');w.className='galw';w.style.cssText='width:100%;height:100%';pic.prepend(w)}gallery(w,l,k=>openFull(l,k));if(heart)pic.append(heart)};
 paint(list);if(a.id&&!a.imgs)remote(a.id).then(l=>{if(l.length&&box.isConnected)paint(l)});
@@ -2664,19 +2694,21 @@ if(seller&&rows.length){box.querySelector('.tag')?.remove();box.querySelector('.
 const prevOpen=window.yadOpen;window.yadOpen=a=>{prevOpen(a);const box=page.querySelector('.adv');if(box)window.yextra(box,a,local(a))};
 /* вибір фото у формі */
 const read=f=>new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};im.onerror=rej;im.src=u});
-const draw=f=>{const l=f._list,box=f.querySelector('.ed-img'),img=box.querySelector('img');if(l[0]){img.src=l[0];img.hidden=false}else img.hidden=true;box.querySelector('span').textContent=l.length<5?'+ Додати фото':'Максимум 5 фото';
-f.querySelector('.phs').innerHTML=l.map((s,i)=>`<span class="ph" data-i="${i}"><img src="${esc(s)}" alt="Фото ${i+1}" draggable="false"></span>`).join('')+`<small>${l.length} з 5 · перетягніть, щоб змінити порядок, перше головне · подвійний клік прибирає</small>`};
+const draw=f=>{const l=f._list,box=f.querySelector('.ed-img'),img=box.querySelector('img');if(l[0]){img.src=l[0];img.hidden=false}else img.hidden=true;box.querySelector('span').textContent=l.length<8?'+ Додати фото':'Максимум 8 фото';
+f.querySelector('.phs').innerHTML=l.map((s,i)=>`<span class="ph" data-i="${i}"><img src="${esc(s)}" alt="Фото ${i+1}" draggable="false"><button type="button" class="pe" aria-label="Масштабувати фото ${i+1}">✎</button><button type="button" class="px" aria-label="Прибрати фото ${i+1}">✕</button></span>`).join('')+`<small>${l.length} з 8 · ✎ масштаб і положення · ✕ прибрати · перетягніть, щоб змінити порядок</small>`};
 const setup=f=>{const save=f.querySelector('[data-my=save]'),input=f.querySelector('[name=img]');if(!save||!input||f._list)return;input.multiple=true;const ad=window.ymine?.ads[+save.dataset.n]||{};f._list=local(ad);
 const t=document.createElement('div');t.className='phs';(f.querySelector('.ed-top')||f.querySelector('.ed-img')).after(t);draw(f);
 if(ad.id&&!ad.imgs)remote(ad.id).then(l=>{if(l.length&&!f._dirty){f._list=l;draw(f)}})};
-window.addEventListener('change',async e=>{const i=e.target,f=i.closest?.('.myform');if(!f||i.name!=='img')return;e.stopImmediatePropagation();setup(f);const files=[...i.files];i.value='';const say=f.querySelector('[role=alert]');say.textContent=files.length+f._list.length>5?'Можна додати не більше 5 фото.':'';
-for(const file of files){if(f._list.length>=5)break;try{const s=await read(file);if(f._list.length<5){f._list.push(s);f._dirty=true}}catch(x){say.textContent='Не вдалося прочитати фото.'}}draw(f)},true);
+window.addEventListener('change',async e=>{const i=e.target,f=i.closest?.('.myform');if(!f||i.name!=='img')return;e.stopImmediatePropagation();setup(f);const files=[...i.files];i.value='';const say=f.querySelector('[role=alert]');say.textContent=files.length+f._list.length>8?'Можна додати не більше 8 фото.':'';
+for(const file of files){if(f._list.length>=8)break;try{const s=await read(file);if(f._list.length<8){f._list.push(s);f._dirty=true}}catch(x){say.textContent='Не вдалося прочитати фото.'}}draw(f)},true);
 let drag=null;
-page.addEventListener('pointerdown',e=>{const p=e.target.closest('.phs .ph');if(!p||e.button)return;e.preventDefault();drag={p,f:p.closest('.myform'),x:e.clientX,y:e.clientY,on:false}});
+page.addEventListener('pointerdown',e=>{const p=e.target.closest('.phs .ph');if(!p||e.button||e.target.closest('button'))return;e.preventDefault();drag={p,f:p.closest('.myform'),x:e.clientX,y:e.clientY,on:false}});
 addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;drag.p.classList.add('drag')}const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('.phs .ph');if(!o||o===drag.p||o.parentNode!==drag.p.parentNode)return;drag.p.compareDocumentPosition(o)&4?o.after(drag.p):o.before(drag.p)});
 const drop=()=>{if(!drag)return;const{p,f,on}=drag;drag=null;if(!on)return;const l=f._list;f._list=[...p.parentNode.querySelectorAll('.ph')].map(x=>l[+x.dataset.i]);f._dirty=true;draw(f)};
 addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
-page.addEventListener('dblclick',e=>{const p=e.target.closest('.phs .ph');if(!p)return;const f=p.closest('.myform');f._list.splice(+p.dataset.i,1);f._dirty=true;draw(f)});
+page.addEventListener('click',async e=>{const b=e.target.closest('.phs .pe,.phs .px');if(!b)return;e.preventDefault();e.stopPropagation();const f=b.closest('.myform'),i=+b.parentNode.dataset.i,src=f._list[i];
+if(b.className==='px')f._list.splice(i,1);else{const img=new Image();img.src=src;try{await img.decode()}catch(x){return}const c=await window.ycrop(img,900,675,false);if(!c||f._list[i]!==src)return;f._list[i]=c.toDataURL('image/jpeg',.8)}f._dirty=true;draw(f)});
+page.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;const p=e.target.closest('.phs .ph');if(!p)return;const f=p.closest('.myform');f._list.splice(+p.dataset.i,1);f._dirty=true;draw(f)});
 /* локація, як на головній */
 const picker=f=>{let inp=f.querySelector('[name=loc]');if(!inp){const p=f.querySelector('[name=p]'),save=f.querySelector('[data-my=save]');if(!p||!save||!window.ygeo)return;const w=document.createElement('div'),town=document.querySelector('header .hs .town')?.textContent||'';w.textContent='Місто або область';inp=document.createElement('input');inp.name='loc';inp.value=window.ymine?.ads[+save.dataset.n]?.loc??(town==='Україна'?'':town);w.append(inp);(p.closest('label')||p).after(w)}if(inp._lp||!window.ygeo)return;inp._lp=1;inp.type='hidden';
 const b=document.createElement('button');b.type='button';b.className='lp-btn';b.textContent=(inp.value||'Оберіть місто')+' ▾';const box=document.createElement('div');box.className='lp';box.hidden=true;inp.after(b,box);
@@ -2687,8 +2719,8 @@ b.onclick=e=>{e.preventDefault();e.stopPropagation();box.hidden=!box.hidden;if(!
 box.onclick=e=>{e.preventDefault();e.stopPropagation();const t=e.target.closest('button');if(!t)return;const v=t.dataset.v;if(v==='<'){region='';show(step-1)}else if(step===0){country=v;region='';show(1)}else if(step===1){if(v==='*')pick(country);else{region=v;show(2)}}else pick(v==='*'?full(region):v)}};
 const scan=()=>page.querySelectorAll('.myform').forEach(f=>{setup(f);picker(f)});new MutationObserver(scan).observe(page,{childList:true,subtree:true});scan();
 /* синхронізація додаткових фото */
-const put=window.yput;if(put)window.yput=async a=>{await put(a);const c=col(),u=firebase.auth().currentUser;if(!c||!u||!a?.id||!Array.isArray(a.imgs))return;try{await Promise.all([1,2,3,4].map(n=>a.imgs[n-1]?c.doc(a.id+'_'+n).set({uid:u.uid,img:a.imgs[n-1]}):c.doc(a.id+'_'+n).delete().catch(()=>{})))}catch(e){const s=document.createElement('div');s.setAttribute('role','alert');s.textContent='Додаткові фото не збережено в спільній базі.';s.style.cssText='position:fixed;left:50%;translate:-50%;bottom:70px;z-index:999;padding:12px 18px;border-radius:12px;background:#161616;color:#fff';document.body.append(s);setTimeout(()=>s.remove(),6000)}};
-const del=window.ydel;if(del)window.ydel=a=>{del(a);const c=col();if(c&&a?.id)[1,2,3,4].forEach(n=>c.doc(a.id+'_'+n).delete().catch(()=>{}))};
+const put=window.yput;if(put)window.yput=async a=>{await put(a);const c=col(),u=firebase.auth().currentUser;if(!c||!u||!a?.id||!Array.isArray(a.imgs))return;try{await Promise.all([1,2,3,4,5,6,7].map(n=>a.imgs[n-1]?c.doc(a.id+'_'+n).set({uid:u.uid,img:a.imgs[n-1]}):c.doc(a.id+'_'+n).delete().catch(()=>{})))}catch(e){const s=document.createElement('div');s.setAttribute('role','alert');s.textContent='Додаткові фото не збережено в спільній базі.';s.style.cssText='position:fixed;left:50%;translate:-50%;bottom:70px;z-index:999;padding:12px 18px;border-radius:12px;background:#161616;color:#fff';document.body.append(s);setTimeout(()=>s.remove(),6000)}};
+const del=window.ydel;if(del)window.ydel=a=>{del(a);const c=col();if(c&&a?.id)[1,2,3,4,5,6,7].forEach(n=>c.doc(a.id+'_'+n).delete().catch(()=>{}))};
 }</script>
 
 <style id="same-size">
@@ -3286,30 +3318,39 @@ if(last.lastElementChild!==b)last.append(b)};
 const fix=()=>{const c=page.querySelector('.chips [data-s][data-c]')?.dataset.c;if(c&&SUBS[c])put('[data-s][data-c="'+CSS.escape(c)+'"]',c,{c,s:P+c});put('[data-bt]',A,{bt:P+A})};
 new MutationObserver(fix).observe(page,{childList:true,subtree:true});fix()}</script>
 <style id="ava-noletter">html body .seller>i.hasava:not(#_a):not(#_b):not(#_c),html body .seller>i[style*="data:image"]:not(#_a):not(#_b):not(#_c),html body .logo-s.hasava:not(#_a):not(#_b):not(#_c),html body .logo-s[style*="data:image"]:not(#_a):not(#_b):not(#_c){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}html body .seller>i.hasava:not(#_a):not(#_b):not(#_c)::before,html body .seller>i.hasava:not(#_a):not(#_b):not(#_c)::after,html body .seller>i[style*="data:image"]:not(#_a):not(#_b):not(#_c)::before,html body .seller>i[style*="data:image"]:not(#_a):not(#_b):not(#_c)::after,html body .logo-s.hasava:not(#_a):not(#_b):not(#_c)::before,html body .logo-s.hasava:not(#_a):not(#_b):not(#_c)::after,html body .logo-s[style*="data:image"]:not(#_a):not(#_b):not(#_c)::before,html body .logo-s[style*="data:image"]:not(#_a):not(#_b):not(#_c)::after{content:none!important}</style>
-<style id="crop-css">.crop{border:0;border-radius:18px;padding:18px;width:min(340px,94vw);box-sizing:border-box;background:#fff;color:#161616;text-align:center}.crop::backdrop{background:rgba(0,0,0,.6)}
+<style id="crop-css">html body #page .phs .ph button{position:absolute;top:3px;width:24px;height:24px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(22,22,22,.8);color:#fff;font-size:12px;line-height:24px;cursor:pointer}html body #page .phs .ph .pe{left:3px;right:auto}html body #page .phs .ph .px{right:3px;left:auto}
+.crop{border:0;border-radius:18px;padding:18px;width:min(340px,94vw);box-sizing:border-box;background:#fff;color:#161616;text-align:center}.crop::backdrop{background:rgba(0,0,0,.6)}
 .crop canvas{width:100%;aspect-ratio:1;border-radius:12px;cursor:grab;touch-action:none;display:block}.crop input[type=range]{width:100%;margin:14px 0;accent-color:#161616}
 html body .crop button{padding:10px 18px;margin:0 4px;border:1px solid #d9d9de;border-radius:10px;background:#fff;color:#161616;cursor:pointer}html body .crop button.ok{background:#161616;border-color:#161616;color:#fff}</style>
 <script id="crop-js">{const ready=new WeakSet;
-/* перед завантаженням аватара: пересунути й масштабувати */
-addEventListener('change',async e=>{const input=e.target;if(!input.matches?.('input[type=file][name=ava],.avaset input[type=file]'))return;if(ready.delete(input))return;const file=input.files?.[0];if(!file)return;e.stopImmediatePropagation();
-let img;try{img=await createImageBitmap(file)}catch(x){alert('Не вдалося відкрити фото.');input.value='';return}
-const N=480,d=document.createElement('dialog');d.className='crop';
-d.innerHTML='<p>Пересуньте фото та виберіть масштаб</p><canvas width="480" height="480" aria-label="Область аватара"></canvas><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Масштаб"><button type="button">Скасувати</button><button type="button" class="ok">Зберегти</button>';
-const c=d.querySelector('canvas'),g=c.getContext('2d'),range=d.querySelector('input'),[no,ok]=d.querySelectorAll('button'),base=Math.max(N/img.width,N/img.height);let z=1,x=(N-img.width*base)/2,y=(N-img.height*base)/2,last=null;
-const draw=mask=>{const w=img.width*base*z,h=img.height*base*z;x=Math.min(0,Math.max(N-w,x));y=Math.min(0,Math.max(N-h,y));g.fillStyle='#fff';g.fillRect(0,0,N,N);g.drawImage(img,x,y,w,h);if(mask){g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.rect(0,0,N,N);g.arc(N/2,N/2,N/2,0,7,true);g.fill()}};
-const zoom=v=>{v=Math.min(4,Math.max(1,v));x=N/2-(N/2-x)*v/z;y=N/2-(N/2-y)*v/z;z=v;range.value=v;draw(true)};
+window.ycrop=(img,W,H,round)=>new Promise(done=>{const d=document.createElement('dialog');d.className='crop';let result=null;
+d.innerHTML='<p>Пересуньте фото та виберіть масштаб</p><canvas aria-label="Область фото"></canvas><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Масштаб"><button type="button">Скасувати</button><button type="button" class="ok">Зберегти</button>';
+const c=d.querySelector('canvas'),g=c.getContext('2d'),range=d.querySelector('input'),[no,ok]=d.querySelectorAll('button'),base=Math.max(W/img.width,H/img.height);c.width=W;c.height=H;c.style.aspectRatio=W+'/'+H;
+let z=1,x=(W-img.width*base)/2,y=(H-img.height*base)/2,last=null;
+const draw=mask=>{const w=img.width*base*z,h=img.height*base*z;x=Math.min(0,Math.max(W-w,x));y=Math.min(0,Math.max(H-h,y));g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,x,y,w,h);if(mask&&round){g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.rect(0,0,W,H);g.arc(W/2,H/2,W/2,0,7,true);g.fill()}};
+const zoom=v=>{v=Math.min(4,Math.max(1,v));x=W/2-(W/2-x)*v/z;y=H/2-(H/2-y)*v/z;z=v;range.value=v;draw(true)};
 range.oninput=()=>zoom(+range.value);c.onwheel=v=>{v.preventDefault();zoom(z*(v.deltaY<0?1.08:.92))};
 c.onpointerdown=v=>{last=[v.clientX,v.clientY];c.setPointerCapture(v.pointerId)};c.onpointerup=c.onpointercancel=()=>last=null;
-c.onpointermove=v=>{if(!last)return;const k=N/c.clientWidth;x+=(v.clientX-last[0])*k;y+=(v.clientY-last[1])*k;last=[v.clientX,v.clientY];draw(true)};
-d.onclick=v=>v.stopPropagation();d.onclose=()=>{d.remove();if(d.returnValue!=='ok')input.value=''};no.onclick=()=>d.close();
-ok.onclick=()=>{draw(false);c.toBlob(blob=>{const t=new DataTransfer;t.items.add(new File([blob],'avatar.jpg',{type:'image/jpeg'}));input.files=t.files;d.close('ok');ready.add(input);input.dispatchEvent(new Event('change',{bubbles:true}))},'image/jpeg',.9)};
-document.body.append(d);draw(true);d.showModal()},true)}</script>
+c.onpointermove=v=>{if(!last)return;const k=W/c.clientWidth;x+=(v.clientX-last[0])*k;y+=(v.clientY-last[1])*k;last=[v.clientX,v.clientY];draw(true)};
+d.onclick=v=>v.stopPropagation();d.onclose=()=>{d.remove();done(result)};no.onclick=()=>d.close();ok.onclick=()=>{draw(false);result=c;d.close()};
+document.body.append(d);draw(true);d.showModal()});
+/* аватар: вікно відкривається одразу після вибору фото */
+addEventListener('change',async e=>{const input=e.target;if(!input.matches?.('input[type=file][name=ava],.avaset input[type=file]'))return;if(ready.delete(input))return;const file=input.files?.[0];if(!file)return;e.stopImmediatePropagation();
+let img;try{img=await createImageBitmap(file)}catch(x){alert('Не вдалося відкрити фото.');input.value='';return}
+const c=await window.ycrop(img,480,480,true);if(!c){input.value='';return}
+c.toBlob(blob=>{const t=new DataTransfer;t.items.add(new File([blob],'avatar.jpg',{type:'image/jpeg'}));input.files=t.files;ready.add(input);input.dispatchEvent(new Event('change',{bubbles:true}))},'image/jpeg',.9)},true)}</script>
 <style id="admeta-css">html body .ythumb~small:not(#_a):not(#_b){display:inline-flex!important;gap:6px;align-items:center;margin:8px 0 0!important;padding:5px 11px!important;border-radius:999px;background:#f4f6f8;color:#66707a!important;font-size:11.5px!important;line-height:15px}
 html body .ythumb~small:not(#_a):not(#_b)::before{content:"ⓘ";font-size:13px}
 html body .adv small.adno:not(#_a):not(#_b),html body .adv small.adno+small:not(#_a):not(#_b){display:inline-block!important;vertical-align:top;width:auto!important;margin:10px 0 12px!important;padding:0 14px!important;color:#8a8a8f!important;font-size:12px!important;line-height:18px}
 html body .adv small.adno:not(#_a):not(#_b){padding-left:0!important;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 html body .adv small.adno+small:not(#_a):not(#_b){border-left:1px solid #dcdce0}
 html body .adv small.adno:not(#_a):not(#_b):empty{display:none!important}</style>
+<style id="ship-css">html body .oship:not(#_a){display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:10px;border-radius:12px;background:#f4f4f5;color:#161616;text-align:left}
+html body .oship:not(#_a) :is(b,span){color:#161616}html body .oship:not(#_a) input{width:100%;box-sizing:border-box;margin:0;padding:9px 10px;border:1px solid #d9d9de;border-radius:10px;background:#fff;color:#161616;font:inherit}
+html body .oship:not(#_a) .obtns{display:flex;gap:6px;margin:0}html body .oship:not(#_a) .act{flex:1;margin:0;padding:9px 12px;border:1px solid #d9d9de;border-radius:10px;background:#fff;color:#161616;font-size:13px;text-align:center;text-decoration:none;cursor:pointer}</style>
+<style id="ocardv-css">.ocardv{border:0;border-radius:18px;padding:20px;width:min(420px,94vw);max-height:88dvh;box-sizing:border-box;background:#fff;color:#161616}.ocardv::backdrop{background:rgba(0,0,0,.45)}.ocardv h3{margin:0 0 12px}
+.ocardv dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:14px}.ocardv dt{color:#8a8a8f}.ocardv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.ocardv .oacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}html body .ocardv .oacts button{flex:1;margin:0;padding:10px 12px;border:1px solid #d9d9de;border-radius:10px;background:#fff;color:#161616;cursor:pointer;white-space:nowrap}</style>
 <style id="rate-css">html body #page .adv .rate:not(#_a):not(#_b){display:flex!important;flex-wrap:wrap;align-items:center;gap:2px;margin:12px 0 0!important;padding:10px 14px!important;border:1px solid #ececee;border-radius:14px;background:#fafafb}
 html body #page .adv .rate:not(#_a):not(#_b)[hidden]{display:none!important}
 html body #page .adv .rate:not(#_a):not(#_b)>span{margin-right:auto;font-size:13px;font-weight:600;color:#161616}
