@@ -2635,7 +2635,7 @@ const showBar=(text,label,run)=>{hideBar();bar=el('div','','bzbar');bar.setAttri
 
 /* користувач: заявка після (поки умовної) оплати */
 window.ybizOffer=(price,url)=>{const u=auth.currentUser;if(!u)return;
-open_('Бізнес-профіль','<p class="bizprice"></p><p>Власний банер магазину, свої категорії товарів і реклама на головній сторінці.</p><p data-bz-pay></p><p role="status" data-bz-say></p>');
+open_('Бізнес-профіль','<p class="bizprice"></p><div style="text-align:left"><h3>Що дає бізнес-профіль</h3><ul style="line-height:1.6;padding-left:20px"><li>Власна назва та банер магазину на вашій сторінці.</li><li>Свої категорії товарів.</li><li>Реклама на головній («Популярні товари») або на вашій сторінці, строком до 30 днів. Зараз одночасно діє одна реклама.</li><li>До 3 фото або 1 відео в рекламі.</li><li>Свій текст: колір, шрифт, розмір і розташування.</li><li>Клік по рекламі веде в ваш магазин або на ваш сайт.</li><li>Архів реклами, термін якої закінчився.</li></ul></div><p data-bz-pay></p><p role="status" data-bz-say></p>');
 const say=document.querySelector('[data-bz-say]'),host=document.querySelector('[data-bz-pay]');if(!host)return;
 host.previousElementSibling.previousElementSibling.textContent=price;
 if(req?.status==='pending'){say.textContent='Заявку надіслано. Чекайте на підтвердження адміністратора.';return}
