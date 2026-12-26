@@ -270,12 +270,14 @@ new MutationObserver(paint).observe(document.querySelector('.wrap'),{childList:t
 </script>
 <style>.perks span{border-radius:0!important}</style><script>
 {const rooms={'Вітальня':'Дивани і крісла|Журнальні столики|ТВ-тумби|Стелажі|Килими|Освітлення','Спальня':'Ліжка і матраци|Шафи і комоди|Тумби|Туалетні столики|Штори','Кухня та їдальня':'Кухонні меблі|Обідні столи|Стільці|Барні стільці|Буфети','Дитяча':'Дитячі меблі|Дитячі ліжка|Письмові столи|Зберігання іграшок','Кабінет':'Офісні меблі|Комп’ютерні столи|Офісні крісла|Книжкові шафи','Передпокій':'Вішалки|Тумби для взуття|Дзеркала|Пуфи','Ванна кімната':'Меблі для ванної|Дзеркала для ванної|Пенали для ванної|Полиці'};
+(window.yextra||=[]).push(...Object.values(rooms).join('|').split('|'));
 const prev=openCat;openCat=c=>{prev(c);if(c!=='Меблі і інтер’єр')return;const p=$('page');p.querySelector('.chips').remove();p.insertAdjacentHTML('beforeend',Object.entries(rooms).map(([r,v])=>`<h2 style="margin-top:32px">${r}</h2><div class="chips">${v.split('|').map(x=>`<button class="chip" data-c="${c}" data-s="${x}">${x}</button>`).join('')}</div>`).join(''))}}
 </script>
 <script>
 {const garden='Садові меблі|Гойдалки|Шезлонги|Садовий декор|Садова техніка|Рослини|Насіння|Басейни|Мангали';
 const drop=(c,list)=>SUBS[c]=SUBS[c].split('|').filter(x=>!list.split('|').includes(x)).join('|');
 drop('Дім і сад','Побутова техніка|'+garden);drop('Дитячі товари','Дитячі меблі');drop('Одяг і взуття','Дитяче взуття');
+(window.yextra||=[]).push(...garden.split('|'));
 const prev=openCat;openCat=c=>{prev(c);if(c==='Дім і сад')$('page').insertAdjacentHTML('beforeend','<h2 style="margin-top:32px">Сад і балкон</h2><div class="chips">'+garden.split('|').map(x=>`<button class="chip" data-c="${c}" data-s="${x}">${x}</button>`).join('')+'</div>')}}
 </script><style>#page .back{display:none!important}.arrows{display:flex;flex:none;gap:2px}.arrows button{width:36px;height:36px;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;padding:0}.arrows button:disabled{opacity:.25;cursor:default}@media(hover:hover){.arrows button:not(:disabled):hover{background:#161616;color:#fff}}#q{min-width:0}</style>
 <script>
@@ -773,7 +775,7 @@ const ta=pan.querySelector('textarea');if(ta)ta.value=it(sel.dataset.bid).texts[
 btn.onclick=()=>{document.body.classList.add('editing');btn.hidden=true;draw()};
 addEventListener('click',e=>{if(document.body.classList.contains('editing')||e.target.closest?.('.bplus'))return;const a=e.target.closest?.('[data-bid]'),c=a&&cfg.items[a.dataset.bid];if(!c?.link)return;e.preventDefault();e.stopImmediatePropagation();
 if(c.link==='url'){if(/^https?:\/\//i.test(c.url||''))window.open(c.url,'_blank','noopener')}else if(c.link.startsWith('cat:')){const n=c.link.slice(4);if(!n)return;const main=[...document.querySelectorAll('.cats .cat')].find(b=>b.textContent.trim()===n);if(main)return main.click();const t=document.createElement('button');t.hidden=true;t.className='chip';t.dataset.s=t.dataset.c=t.textContent=n;document.body.append(t);t.click();t.remove();scrollTo(0,0)}},true);
-const catNames=()=>[...new Set([...[...document.querySelectorAll('.cats .cat')].map(b=>b.textContent.trim()),...(typeof SUBS==='object'?Object.values(SUBS).join('|').split('|'):[])])].filter(Boolean);
+const catNames=()=>[...new Set([...[...document.querySelectorAll('.cats .cat')].map(b=>b.textContent.trim()),...(typeof SUBS==='object'?Object.values(SUBS).join('|').split('|'):[]),...(window.yextra||[])])].filter(Boolean);
 const stop=()=>{document.body.classList.remove('editing');sel=null;apply()};
 addEventListener('click',e=>{if(!document.body.classList.contains('editing')||e.target.closest?.('.bplus'))return;const a=e.target.closest?.('[data-bid]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();if(sel!==a){sel=a;ti=0}apply();draw()},true);
 pan.onclick=e=>{e.stopPropagation();const k=e.target.closest('[data-b]')?.dataset.b;if(!k)return;
