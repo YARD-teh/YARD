@@ -3285,4 +3285,29 @@ const t=[...b.childNodes].find(x=>x.nodeType===3&&x.nodeValue===P+name);if(t){co
 if(last.lastElementChild!==b)last.append(b)};
 const fix=()=>{const c=page.querySelector('.chips [data-s][data-c]')?.dataset.c;if(c&&SUBS[c])put('[data-s][data-c="'+CSS.escape(c)+'"]',c,{c,s:P+c});put('[data-bt]',A,{bt:P+A})};
 new MutationObserver(fix).observe(page,{childList:true,subtree:true});fix()}</script>
+<style id="ava-noletter">html body .seller>i.hasava:not(#_a):not(#_b):not(#_c),html body .seller>i[style*="data:image"]:not(#_a):not(#_b):not(#_c),html body .logo-s.hasava:not(#_a):not(#_b):not(#_c),html body .logo-s[style*="data:image"]:not(#_a):not(#_b):not(#_c){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}html body .seller>i.hasava:not(#_a):not(#_b):not(#_c)::before,html body .seller>i.hasava:not(#_a):not(#_b):not(#_c)::after,html body .seller>i[style*="data:image"]:not(#_a):not(#_b):not(#_c)::before,html body .seller>i[style*="data:image"]:not(#_a):not(#_b):not(#_c)::after,html body .logo-s.hasava:not(#_a):not(#_b):not(#_c)::before,html body .logo-s.hasava:not(#_a):not(#_b):not(#_c)::after,html body .logo-s[style*="data:image"]:not(#_a):not(#_b):not(#_c)::before,html body .logo-s[style*="data:image"]:not(#_a):not(#_b):not(#_c)::after{content:none!important}</style>
+<style id="crop-css">.crop{border:0;border-radius:18px;padding:18px;width:min(340px,94vw);box-sizing:border-box;background:#fff;color:#161616;text-align:center}.crop::backdrop{background:rgba(0,0,0,.6)}
+.crop canvas{width:100%;aspect-ratio:1;border-radius:12px;cursor:grab;touch-action:none;display:block}.crop input[type=range]{width:100%;margin:14px 0;accent-color:#161616}
+html body .crop button{padding:10px 18px;margin:0 4px;border:1px solid #d9d9de;border-radius:10px;background:#fff;color:#161616;cursor:pointer}html body .crop button.ok{background:#161616;border-color:#161616;color:#fff}</style>
+<script id="crop-js">{const ready=new WeakSet;
+/* перед завантаженням аватара: пересунути й масштабувати */
+addEventListener('change',async e=>{const input=e.target;if(!input.matches?.('input[type=file][name=ava],.avaset input[type=file]'))return;if(ready.delete(input))return;const file=input.files?.[0];if(!file)return;e.stopImmediatePropagation();
+let img;try{img=await createImageBitmap(file)}catch(x){alert('Не вдалося відкрити фото.');input.value='';return}
+const N=480,d=document.createElement('dialog');d.className='crop';
+d.innerHTML='<p>Пересуньте фото та виберіть масштаб</p><canvas width="480" height="480" aria-label="Область аватара"></canvas><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Масштаб"><button type="button">Скасувати</button><button type="button" class="ok">Зберегти</button>';
+const c=d.querySelector('canvas'),g=c.getContext('2d'),range=d.querySelector('input'),[no,ok]=d.querySelectorAll('button'),base=Math.max(N/img.width,N/img.height);let z=1,x=(N-img.width*base)/2,y=(N-img.height*base)/2,last=null;
+const draw=mask=>{const w=img.width*base*z,h=img.height*base*z;x=Math.min(0,Math.max(N-w,x));y=Math.min(0,Math.max(N-h,y));g.fillStyle='#fff';g.fillRect(0,0,N,N);g.drawImage(img,x,y,w,h);if(mask){g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.rect(0,0,N,N);g.arc(N/2,N/2,N/2,0,7,true);g.fill()}};
+const zoom=v=>{v=Math.min(4,Math.max(1,v));x=N/2-(N/2-x)*v/z;y=N/2-(N/2-y)*v/z;z=v;range.value=v;draw(true)};
+range.oninput=()=>zoom(+range.value);c.onwheel=v=>{v.preventDefault();zoom(z*(v.deltaY<0?1.08:.92))};
+c.onpointerdown=v=>{last=[v.clientX,v.clientY];c.setPointerCapture(v.pointerId)};c.onpointerup=c.onpointercancel=()=>last=null;
+c.onpointermove=v=>{if(!last)return;const k=N/c.clientWidth;x+=(v.clientX-last[0])*k;y+=(v.clientY-last[1])*k;last=[v.clientX,v.clientY];draw(true)};
+d.onclick=v=>v.stopPropagation();d.onclose=()=>{d.remove();if(d.returnValue!=='ok')input.value=''};no.onclick=()=>d.close();
+ok.onclick=()=>{draw(false);c.toBlob(blob=>{const t=new DataTransfer;t.items.add(new File([blob],'avatar.jpg',{type:'image/jpeg'}));input.files=t.files;d.close('ok');ready.add(input);input.dispatchEvent(new Event('change',{bubbles:true}))},'image/jpeg',.9)};
+document.body.append(d);draw(true);d.showModal()},true)}</script>
+<style id="admeta-css">html body .ythumb~small:not(#_a):not(#_b){display:inline-flex!important;gap:6px;align-items:center;margin:8px 0 0!important;padding:5px 11px!important;border-radius:999px;background:#f4f6f8;color:#66707a!important;font-size:11.5px!important;line-height:15px}
+html body .ythumb~small:not(#_a):not(#_b)::before{content:"ⓘ";font-size:13px}
+html body .adv small.adno:not(#_a):not(#_b),html body .adv small.adno+small:not(#_a):not(#_b){display:inline-block!important;vertical-align:top;width:auto!important;margin:10px 0 12px!important;padding:0 14px!important;color:#8a8a8f!important;font-size:12px!important;line-height:18px}
+html body .adv small.adno:not(#_a):not(#_b){padding-left:0!important;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+html body .adv small.adno+small:not(#_a):not(#_b){border-left:1px solid #dcdce0}
+html body .adv small.adno:not(#_a):not(#_b):empty{display:none!important}</style>
 </body></html>
