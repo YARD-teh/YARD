@@ -2593,7 +2593,7 @@ page.addEventListener('click',e=>{const b=e.target.closest('[data-xl]');if(!b)re
 page.addEventListener('click',e=>{const b=e.target.closest('[data-pv],[data-move]');if(!b)return;const el=b.closest('.bizbox');if(!el)return;e.stopPropagation();keepForm(el);
 if(b.dataset.move){const i=draft.cur||0,j=i+ +b.dataset.move,q=draft.pics;if(!q||j<0||j>=q.length)return;[q[i],q[j]]=[q[j],q[i]];draft.cur=j;draft.img=bake(q[0]);return render(el)}
 if(b.dataset.pv==='novid'){draft.vid='';delete draft.img;draft.none=true;return render(el)}
-const img=pic(draft.none?'':draft.pics?bake(draft.pics[0]):draft.img||shop.adImg),d=document.createElement('dialog');d.className='advprevd';
+const img=pic(draft.none?'':draft.pics?bake(draft.pics[0]):draft.img||shop.adImg),d=document.createElement('dialog');d.className='advprevd'+(read(el).where==='home'?' home':'');
 d.innerHTML=`<div class="card vad">${cardHtml(img,el.querySelector('[name=adtitle]').value,read(el),draft.vid)}</div><button type="button" class="mini">Закрити</button>`;
 d.querySelector(':scope>button').onclick=()=>d.close();d.onclose=()=>d.remove();el.append(d);d.showModal();
 if(draft.pics?.length>1&&!draft.vid){const c=d.querySelector('.vad'),im=c.querySelector(':scope>img');if(im)slides(c,im,draft.pics.map(bake),read(el).fx)}{const st=read(el),c=d.querySelector('.vad');c.style.cursor='pointer';c.yadGo=()=>{d.close();d.remove();if(!visit(st))window.yvend?.(me().uid,shop.name||draft.title||shop.adTitle)}}},true);
@@ -3680,6 +3680,7 @@ catch(x){alert('Порядок не збережено. Опублікуйте �
 box.closest('.vad-pages')?.remove();const my=box.closest('.myactive');if(my)my._h=null;dispatchEvent(new Event('yads'))});
 addEventListener('pointercancel',()=>{d=null;clear()})}</script>
 <style id="bizdemo-css">html body .bizdemo{margin:24px auto;max-width:640px;padding:16px;border-radius:24px;background:#161616;color:#fff;text-align:center}html body .bizdemo figcaption b{display:block;font-size:17px}html body .bizdemo figcaption span{display:block;margin:4px 0 14px;font-size:13px;color:#bdbdc2}html body .bizwin{overflow:hidden;border-radius:14px;background:#fcfcfc}html body .bizbar{display:flex;gap:6px;padding:10px 12px;background:#ececee}html body .bizbar i{width:9px;height:9px;border-radius:50%;background:#c4c4c9}html body .bizdemo .bizwin img{display:block;width:100%!important;height:auto!important;margin:0!important;border-radius:0}</style>
+<style id="vad-fit">html body #grid>.card.card.vad.vad.vad{width:100%!important;min-width:0;min-height:240px;height:auto!important;aspect-ratio:auto!important;align-self:stretch}html body #page#page .bizbox:has([name=adwhere][value=home]:checked) .vad-ed .card.card.vad.vad.vad,html body .advprevd.home .card.card.vad.vad.vad{aspect-ratio:61/100!important;height:auto!important}</style>
 <script id="ad-loop">{/* поки є реклама, ряд популярних товарів крутиться по колу */
 const g=document.getElementById('grid');let hold=0;
 const wait=()=>hold=Date.now()+8000;['pointerdown','wheel','touchstart','touchmove','keydown','pointermove'].forEach(t=>g.addEventListener(t,wait,{passive:true}));
