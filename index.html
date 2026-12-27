@@ -3716,7 +3716,7 @@ if(page.querySelector(':scope>.cabcard'))return{p:'cab',tab:q('#page .cabtabs [a
 if(page.querySelector('.ysplit'))return{p:'chat'};
 const v=page.querySelector(':scope>.vend');if(v)return{p:'seller',uid:v.dataset.uid||'',name:v.querySelector('.top h3')?.textContent||''};const c=all('button.cat').findIndex(b=>b.textContent.trim()===h);return c<0?null:{p:'cat',c}};
 let saved=read(),busy=!!saved,t=0;
-const save=()=>{clearTimeout(t);t=setTimeout(()=>{if(busy)return;const v=now();try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}},150)};
+const save=()=>{if(t)return;t=setTimeout(()=>{t=0;if(busy)return;const v=now();try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}},150)};
 new MutationObserver(save).observe(page,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
 new MutationObserver(save).observe(document.body,{attributes:true,attributeFilter:['class']});
 if(saved){const end=Date.now()+10000,stop=()=>{busy=false;save();setTimeout(()=>document.documentElement.classList.remove('ystay'),120)};
