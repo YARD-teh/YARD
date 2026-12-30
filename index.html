@@ -2804,7 +2804,7 @@ if(seller&&rows.length){box.querySelector('.tag')?.remove();box.querySelector('.
 const prevOpen=window.yadOpen;window.yadOpen=a=>{prevOpen(a);const box=page.querySelector('.adv');if(box)window.yextra(box,a,local(a))};
 /* вибір фото у формі */
 const read=f=>new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};im.onerror=rej;im.src=u});
-const draw=f=>{const l=f._list,box=f.querySelector('.ed-img'),img=box.querySelector('img');if(l[0]){img.src=l[0];img.hidden=false}else img.hidden=true;box.querySelector('span').textContent=l.length<8?'+ Додати фото':'Максимум 8 фото';
+const draw=f=>{const l=f._list,box=f.querySelector('.ed-img'),img=box.querySelector('img');if(l[0]){img.src=l[0];img.hidden=false}else img.hidden=true;box.parentNode.querySelector('.ed-adj')?.remove();let pen=box.querySelector('.ed-pen');if(!pen){pen=document.createElement('button');pen.type='button';pen.className='ed-pen';pen.textContent='✎';pen.setAttribute('aria-label','Посунути або збільшити фото');box.append(pen)}pen.hidden=!l[0];box.querySelector('span').textContent=l.length<8?'+ Додати фото':'Максимум 8 фото';
 f.querySelector('.phs').innerHTML=l.map((s,i)=>`<span class="ph" data-i="${i}"><img src="${esc(s)}" alt="Фото ${i+1}" draggable="false"><button type="button" class="pe" aria-label="Масштабувати фото ${i+1}">✎</button><button type="button" class="px" aria-label="Прибрати фото ${i+1}">✕</button></span>`).join('')+`<small>${l.length} з 8 · ✎ масштаб і положення · ✕ прибрати · перетягніть, щоб змінити порядок</small>`};
 const setup=f=>{const save=f.querySelector('[data-my=save]'),input=f.querySelector('[name=img]');if(!save||!input||f._list)return;input.multiple=true;const ad=window.ymine?.ads[+save.dataset.n]||{};f._list=local(ad);
 const t=document.createElement('div');t.className='phs';(f.querySelector('.ed-top')||f.querySelector('.ed-img')).after(t);draw(f);
@@ -2819,6 +2819,26 @@ addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
 page.addEventListener('click',async e=>{const b=e.target.closest('.phs .pe,.phs .px');if(!b)return;e.preventDefault();e.stopPropagation();const f=b.closest('.myform'),i=+b.parentNode.dataset.i,src=f._list[i];
 if(b.className==='px')f._list.splice(i,1);else{const img=new Image();img.src=src;try{await img.decode()}catch(x){return}const c=await window.ycrop(img,900,675,false);if(!c||f._list[i]!==src)return;f._list[i]=c.toDataURL('image/jpeg',.8)}f._dirty=true;draw(f)});
 page.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;const p=e.target.closest('.phs .ph');if(!p)return;const f=p.closest('.myform');f._list.splice(+p.dataset.i,1);f._dirty=true;draw(f)});
+const edit=async(f)=>{const box=f.querySelector('.ed-img'),host=box.parentNode;if(host.querySelector('.ed-adj'))return;const cur=f._list[0];if(!cur)return;
+const saved=f._orig?.get(cur),src=saved?.src||cur,im=new Image();im.src=src;try{await im.decode()}catch(x){return}
+if(f._list[0]!==cur||host.querySelector('.ed-adj'))return;
+const W=990,H=900,cover=Math.max(W/im.width,H/im.height),min=Math.min(W/im.width,H/im.height)/cover;
+let z=saved?.z||1,x=saved?.x||0,y=saved?.y||0;
+const o=document.createElement('div');o.className='ed-adj';o.innerHTML='<canvas width="990" height="900" aria-label="Перетягніть, щоб посунути фото"></canvas><div class="ed-bar"><button type="button" data-a="no" aria-label="Скасувати">✕</button><input type="range" aria-label="Масштаб" step="0.01" max="4"><button type="button" data-a="ok" aria-label="Готово">✓</button></div>';
+o.style.cssText='left:'+box.offsetLeft+'px;top:'+box.offsetTop+'px;width:'+box.offsetWidth+'px;height:'+box.offsetHeight+'px';
+host.style.position='relative';host.append(o);
+const cv=o.querySelector('canvas'),g=cv.getContext('2d'),range=o.querySelector('input');range.min=min;
+const paint=()=>{const w=im.width*cover*z,h=im.height*cover*z,mx=Math.abs(w-W)/2,my=Math.abs(h-H)/2;x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2+x,(H-h)/2+y,w,h);range.value=z};
+const zoom=n=>{n=Math.max(min,Math.min(4,n));x*=n/z;y*=n/z;z=n;paint()};
+const pts=new Map(),dist=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const k=W/cv.getBoundingClientRect().width,before=pts.size>1?dist():0,dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;x+=dx*k/pts.size;y+=dy*k/pts.size;if(before)zoom(z*dist()/before);else paint()};
+cv.onpointerup=cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(z*Math.exp(-e.deltaY*.0015))},{passive:false});
+range.oninput=e=>{e.stopPropagation();zoom(+range.value)};
+o.onclick=e=>{e.preventDefault();e.stopPropagation();const a=e.target.dataset.a;if(!a)return;if(a==='ok'&&f._list[0]===cur){const out=cv.toDataURL('image/jpeg',.82);(f._orig||=new Map).set(out,{src,z,x,y});f._list[0]=out;f._dirty=true;o.remove();draw(f)}else o.remove()};
+paint()};
+page.addEventListener('click',e=>{const b=e.target.closest('.ed-pen');if(!b)return;e.preventDefault();e.stopPropagation();edit(b.closest('.myform'))});
 /* локація, як на головній */
 const picker=f=>{let inp=f.querySelector('[name=loc]');if(!inp){const p=f.querySelector('[name=p]'),save=f.querySelector('[data-my=save]');if(!p||!save||!window.ygeo)return;const w=document.createElement('div'),town=document.querySelector('header .hs .town')?.textContent||'';w.textContent='Місто або область';inp=document.createElement('input');inp.name='loc';inp.value=window.ymine?.ads[+save.dataset.n]?.loc??(town==='Україна'?'':town);w.append(inp);(p.closest('label')||p).after(w)}if(inp._lp||!window.ygeo)return;inp._lp=1;inp.type='hidden';
 const b=document.createElement('button');b.type='button';b.className='lp-btn';b.textContent=(inp.value||'Оберіть місто')+' ▾';const box=document.createElement('div');box.className='lp';box.hidden=true;inp.after(b,box);
@@ -3894,4 +3914,11 @@ html body #page#page .talk .deal.deal button.rsend:disabled{opacity:.35;cursor:d
 html body #page#page .talk .deal.deal button.rsend:focus-visible{outline:2px solid #f5a400;outline-offset:2px}</style>
 <style id="ed-frame-css">html body #page#page .ed :is(input[name=t],input[name=p],textarea){box-sizing:border-box;border:1px solid #e4e4e8!important;border-radius:14px!important;background:#fff;padding-left:14px;padding-right:14px}
 html body #page#page .ed :is(input[name=t],input[name=p],textarea):focus{border-color:#161616!important}</style>
+<style id="ed-adj-css">html body #page#page .ed .ed-img .ed-pen{all:unset;position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#161616;font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+html body #page#page .ed .ed-img .ed-pen[hidden]{display:none}
+html body #page#page .ed-adj{position:absolute;z-index:5;border-radius:14px;overflow:hidden;background:#161616;display:flex;align-items:center}
+html body #page#page .ed-adj canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+html body #page#page .ed-adj .ed-bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:6px;border-radius:999px;background:rgba(22,22,22,.72)}
+html body #page#page .ed-adj .ed-bar button{all:unset;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:#161616;font-weight:700;cursor:pointer}
+html body #page#page .ed-adj .ed-bar input{flex:1;min-width:0;margin:0;padding:0;border:0!important;background:transparent;accent-color:#fff}</style>
 </body></html>
