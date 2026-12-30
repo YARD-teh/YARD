@@ -2402,7 +2402,7 @@ page.addEventListener('click',act);page.addEventListener('keydown',act)}</script
 <style id="cab-tabs">
 .cabtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;margin:16px 0;background:#eee;border-radius:24px;overflow:hidden;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22)}
 html body #page .cabtabs button{display:flex;align-items:center;gap:10px;min-width:0;min-height:74px;margin:0;padding:10px 16px;border:0;border-radius:0;background:#fff;color:#161616;font:300 15px/1.25 inherit;font-family:inherit;text-align:left}
-html body #page .cabtabs button:hover,html body #page .cabtabs button[aria-pressed=true]{background:#f1f1f3}
+@media(hover:hover){html body #page .cabtabs button:hover{background:#f1f1f3}}html body #page .cabtabs button{-webkit-tap-highlight-color:transparent}html body #page .cabtabs button[aria-pressed=true]{background:#f1f1f3}
 html body #page .cabtabs button[aria-pressed=true]{font-weight:500}
 html body #page .cabtabs button:focus-visible{outline:2px solid #161616;outline-offset:-4px}
 .cabtabs svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -3640,16 +3640,17 @@ let model;const getModel=()=>model||(model=new Promise((ok,no)=>{if(window.nsfwj
 const badImage=async src=>{const m=await getModel(),i=new Image();i.src=src;await i.decode();const c=document.createElement('canvas');c.width=c.height=224;c.getContext('2d').drawImage(i,0,0,224,224);
 const p=Object.fromEntries((await m.classify(c)).map(x=>[x.className,x.probability]));return p.Porn+p.Hentai>.6||p.Sexy>.85};
 const warn=text=>window.yconfirm('Не опубліковано',text,'Зрозуміло');
-const check=async(text,srcs)=>{const why=badReason(text);if(why)return warn('Текст містить заборонене: '+why+'.'),false;
-try{for(const u of srcs)if(await badImage(u))return warn('Фото схоже на відверте або оголене. Виберіть інше.'),false}catch(e){console.warn('automod',e);return warn('Не вдалося перевірити фото. Перевірте інтернет і спробуйте ще раз.'),false}return true};
+const deny=(text,what='Оголошення')=>{window.ychime?.();try{if(window.Notification?.permission==='granted')new Notification('YARD: не дозволено',{body:what+' не пройшло перевірку. '+text})}catch(e){}return window.yconfirm('Не дозволено',what+' не пройшло автоматичну модерацію. '+text,'Зрозуміло')};
+const check=async(text,srcs,what)=>{const why=badReason(text);if(why)return deny('Текст містить заборонене: '+why+'.',what),false;
+try{for(const u of srcs)if(await badImage(u))return deny('Фото схоже на відверте або оголене. Виберіть інше.',what),false}catch(e){console.warn('automod',e);return warn('Не вдалося перевірити фото. Перевірте інтернет і спробуйте ще раз.'),false}return true};
 let busy=false;
 addEventListener('click',e=>{const t=e.target.closest?.('.myform [data-my=save],.bizbox [data-b=publish]');if(!t||t.dataset.checked)return;e.preventDefault();e.stopImmediatePropagation();if(busy)return;
 const ad=t.matches('[data-my=save]'),f=t.closest(ad?'.myform':'.bizbox'),temp=[];let text,srcs;
 if(ad){text=[...f.querySelectorAll('input:not([type=file]):not([type=tel]),textarea')].map(x=>x.value).join(' ');srcs=[...(f._list||[])];for(const file of f.querySelector('[name=img]')?.files||[]){const u=URL.createObjectURL(file);temp.push(u);srcs.push(u)}}
 else{text=f.querySelector('[name=adtitle]')?.value||'';srcs=[...f.querySelectorAll('.vad-ed .card.vad img,.vad-ed .th img')].map(x=>x.src).concat([...f.querySelectorAll('.vad-ed video')].map(v=>v.poster))}
 busy=true;const label=t.textContent;t.textContent='Перевіряю…';
-check(text,srcs.filter(Boolean)).then(ok=>{busy=false;t.textContent=label;temp.forEach(URL.revokeObjectURL);if(ok&&t.isConnected){t.dataset.checked='1';t.click();delete t.dataset.checked}})},true);
-const put=window.yput;if(put)window.yput=async a=>{if(a&&!a.off&&badText(a.t+' '+a.d)){warn('Оголошення містить заборонений текст.');return}return put(a)};
+check(text,srcs.filter(Boolean),ad?'Оголошення':'Рекламне оголошення').then(ok=>{busy=false;t.textContent=label;temp.forEach(URL.revokeObjectURL);if(ok&&t.isConnected){t.dataset.checked='1';t.click();delete t.dataset.checked}})},true);
+const put=window.yput;if(put)window.yput=async a=>{if(a&&!a.off&&badText(a.t+' '+a.d)){deny('Текст містить заборонений вміст.');return}return put(a)};
 }</script>
 <style>html body #page .yagree{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0 0;font-size:13px}html body #page .yagree input{width:18px;height:18px;margin:0;flex:none;accent-color:#161616}html body #page .yagree button{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}#yterms{width:min(520px,calc(100vw - 32px));max-height:80dvh;box-sizing:border-box;padding:22px;border:0;border-radius:20px;background:#fff;color:#161616}#yterms::backdrop{background:rgba(0,0,0,.45)}</style>
 <script>addEventListener('click',e=>{if(!e.target.closest?.('[data-terms]'))return;e.preventDefault();e.stopImmediatePropagation();const d=document.createElement('dialog');d.id='yterms';d.innerHTML='<h3>Умови користування</h3>'+window.yterms+'<button type="button" class="dark">Закрити</button>';d.onclick=x=>{x.stopPropagation();if(x.target.closest('button'))d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()},true);</script>
