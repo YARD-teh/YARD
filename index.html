@@ -4266,11 +4266,18 @@ const s=await split(main).catch(()=>({photo:main,page:main,cut:false})),key=[mai
 if(!f.isConnected)return;
 if(b.key!==key){const inp=f.querySelector('[name=img]'),t=new DataTransfer();[s.photo,...await Promise.all(more.map(shotPhoto))].forEach(x=>t.items.add(x));inp.files=t.files;inp.dispatchEvent(new Event('change',{bubbles:true}));b.key=key}added=true;
 say(b,'Розпізнаю текст…');await lib();w=await Tesseract.createWorker(['ukr','rus','eng']);
-const{data:md}=await w.recognize(s.page),uah=v=>String(v).replace(/(\d)\s*(?:rpH|rpн|rрн|rpn|грH|гpн|гph|rph)(?![\p{L}])/giu,'$1 грн'),top=parse(uah(md.text));
+const uah=v=>String(v).replace(/(\d)\s*(?:rpH|rpн|rрн|rpn|грH|гpн|гph|rph)(?![\p{L}])/giu,'$1 грн');
+const look=async img=>{const{data}=await w.recognize(img),lines=(data.lines||[]).map(l=>({text:uah(l.text).trim(),bbox:l.bbox,confidence:l.confidence})),r=parse(uah(data.text));
+/* ціна без «грн»: найбільший рядок, що складається з числа */
+if(!r.price){const n=lines.map(l=>({m:l.text.match(/^(\d{1,3}(?:[ .]\d{3})+|\d{2,7})(?:\s*[^\d\s:%]{1,3}|\s+\S)?$/),h:l.bbox.y1-l.bbox.y0})).filter(x=>x.m).sort((a,b)=>b.h-a.h)[0];if(n)r.price=n.m[1].replace(/\D/g,'')}
+return{title:head(lines)||r.title,price:r.price,cur:r.cur}};
+const top=await look(s.page);
+/* чогось бракує: перечитуємо весь скрін без вирізання */
+if(s.cut&&(!top.title||!top.price)){const all=await look(main);top.title||=all.title;if(!top.price){top.price=all.price;top.cur=all.cur}}
 if(shot){const{data}=await w.recognize(shot);text=(text+'\n'+(data.lines?data.lines.filter(l=>l.confidence>45).map(l=>l.text.trim()).join('\n'):data.text)).trim()}
 let desc=clean(text),fixed=null;if(desc){say(b,'Перевіряю правопис…');fixed=await spell(desc);desc=(fixed??desc).slice(0,1000)}
 if(!f.isConnected)return;
-const d={title:head((md.lines||[]).map(l=>({text:uah(l.text),bbox:l.bbox,confidence:l.confidence})))||top.title,price:top.price,cur:top.cur,desc},set=(n,v)=>{const x=f.querySelector(`[name=${n}]`);if(!x||!v)return;x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))},foreign=/\$|€/.test(d.cur);
+const d={title:top.title,price:top.price,cur:top.cur,desc},set=(n,v)=>{const x=f.querySelector(`[name=${n}]`);if(!x||!v)return;x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))},foreign=/\$|€/.test(d.cur);
 set('t',d.title);set('p',foreign?'':d.price);set('d',d.desc);
 /* телефон лише з акаунта */
 let tel='';try{tel=JSON.parse(localStorage.getItem('yard-cab'))?.phone||''}catch(e){}try{tel=tel||firebase.auth().currentUser?.phoneNumber||''}catch(e){}set('phone',tel);
