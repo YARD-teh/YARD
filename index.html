@@ -373,7 +373,7 @@ body .promo>a.hero-img img.fg{position:absolute;inset:0;width:100%!important;hei
 @media(min-width:1000px){#grid{grid-auto-columns:calc((100% - 60px)/6)!important}}</style><style>.flt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px}.flt h3{grid-column:1/-1;margin:0;font-size:20px}.flt label{font-size:12px;color:#666;min-width:0}#page .flt select,#page .flt input{margin:4px 0 0;padding:11px}.flt .pr{display:flex;gap:6px}.flt button{grid-column:-2/-1;padding:8px;border-radius:10px;font-size:13px}@media(max-width:700px){.flt{grid-template-columns:1fr 1fr}}</style>
 <script>{const page=document.getElementById('page');let last='';const seen=new Set();
 document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-s],.chip[data-bt]');if(c)seen.add(last=c.textContent.trim())},true);
-const NEW=[[/^Легкові авто$/i,"Acura|Alfa Romeo|Audi|BMW|BYD|Cadillac|Chery|Chevrolet|Chrysler|Citroën|Dacia|Daewoo|Dodge|Fiat|Ford|Geely|Honda|Hyundai|Infiniti|Jaguar|Jeep|Kia|Land Rover|Lexus|Mazda|Mercedes-Benz|MG|Mini|Mitsubishi|Nissan|Opel|Peugeot|Porsche|Renault|Seat|Skoda|Subaru|Suzuki|Tesla|Toyota|Volkswagen|Volvo|ЗАЗ|ВАЗ|Інша марка",'auto'],[/^Мотоцикли$/i,"Aprilia|BMW Motorrad|Ducati|Harley-Davidson|Honda|Husqvarna|Kawasaki|KTM|Piaggio|Suzuki|Triumph|Yamaha|Інша марка",'moto'],[/^Запчастини$/i,"Двигун|Гальмівна система|Підвіска|Кузовні деталі|Фільтри|Світло|Трансмісія|Електрика",'part'],[/^Шини й диски$/i,"Літні шини|Зимові шини|Всесезонні шини|Диски литі|Диски сталеві|Болти й гайки",'tyre'],[/^Автоелектроніка$/i,"Відеореєстратори|Автомагнітоли|Сигналізації|Камери заднього виду|GPS-навігатори",'ael'],[/^Автохімія$/i,"Автошампуні|Поліролі|Очищувачі|Склоомивачі|Присадки для пального|Засоби для салону|Герметики й клеї|Воски",'chem'],[/^Автоаксесуари$/i,"Чохли|Килимки|Автокрісла|Тримачі|Багажники|Освіжувачі",'other'],[/^Фітнес і тренажери$/i,"Гантелі|Штанги|Бігові доріжки|Велотренажери|Еспандери|Турніки й бруси|Силові тренажери|Орбітреки|М’ячі для фітнесу",'sport'],[/^Велосипеди$/i,"Гірські|Шосейні|Міські|Електровелосипеди|BMX",'bike'],[/^Туризм і кемпінг$/i,"Намети|Спальники|Пальники|Туристичні меблі|Термоси|Ліхтарі|Каремати|Казанки й посуд|Туристичні рюкзаки",'sport'],[/^Зимовий спорт$/i,"Лижі|Сноуборди|Ковзани|Санки|Шоломи|Окуляри|Лижні черевики|Кріплення|Гірськолижний одяг",'sport'],[/^Рибалка$/i,"Вудилища|Котушки|Приманки|Волосінь|Ехолоти|Садки|Човни надувні|Ящики й сумки|Екіпірування",'sport'],[/^Самокати$/i,"Електросамокати|Міські|Трюкові|Захист|Запчастини",'bike'],[/^Догляд за обличчям$/i,"Креми|Сироватки|Маски|Очищення|Тонізація|Сонцезахист",'beauty'],[/^Догляд за волоссям$/i,"Шампуні|Кондиціонери|Маски|Масла|Фарби|Стайлінг",'beauty'],[/^Макіяж$/i,"Тональні засоби|Помади|Туш|Тіні|Пудра|Пензлі|Косметички|Засоби для брів|Накладні вії",'beauty'],[/^Парфуми$/i,"Жіночі|Чоловічі|Унісекс|Мініатюри|Тестери|Розпивні",'perf'],[/^Прилади для краси$/i,"Фени|Випрямлячі|Епілятори|Стайлери|Плойки|Фени-щітки",'tech'],[/^Здоров.я$/i,"Вітаміни|Тонометри|Термометри|Ортопедія|Масажери|Аптечки",'health'],[/^Посуд і кухня$/i,"Сковорідки|Каструлі|Столові набори|Склянки й чашки|Ножі|Контейнери|Чайники заварювальні|Кухонне приладдя|Термопосуд|Форми для випікання",'kitchen'],[/^Текстиль$/i,"Постільна білизна|Рушники|Ковдри|Подушки|Пледи|Скатертини|Матрацники й наматрацники|Халати",'textile'],[/^Інструменти$/i,"Дрилі|Шуруповерти|Болгарки|Ручний інструмент|Вимірювальні|Набори|Перфоратори|Пили|Шліфмашини|Зварювальні апарати|Компресори|Генератори|Драбини",'tool'],[/^Садова техніка$/i,"Газонокосарки|Тримери|Мотоблоки|Бензопили|Поливальні системи|Мийки",'tool'],[/^Рослини$/i,"Кімнатні|Садові|Насіння|Саджанці|Горщики|Добрива",'plant'],[/^Іграшки$/i,"М’які іграшки|Машинки|Фігурки й персонажі|Роботи|Інтерактивні іграшки|Треки й гаражі|Іграшкова зброя|Рольові набори|Дитячі кухні|Набори лікаря|Набори інструментів|Антистрес|Слайми й кінетичний пісок|Іграшки для пісочниці|Надувні іграшки|Інші іграшки",'toy'],[/^Дитячий одяг$/i,"Для немовлят|Для хлопчиків|Для дівчаток|Верхній одяг|Білизна|Піжами|Комбінезони|Боді й чоловічки|Футболки|Штани|Сукні|Светри|Шкільний одяг|Шапки й аксесуари",'kidw'],[/^Коляски й автокрісла$/i,"Універсальні коляски|Прогулянкові|Трансформери|Автокрісла|Люльки|Аксесуари|Коляски для двійні|Бустери|Конверти й чохли",'pram'],[/^Школа$/i,"Пенали|Зошити|Канцелярія|Шкільна форма|Підручники|Щоденники|Ручки й олівці|Глобуси й карти|Сумки для взуття|Шкільні рюкзаки",'other'],[/^Квартири$/i,"Однокімнатні|Двокімнатні|Трикімнатні|Студії|Пентхауси|Багатокімнатні",'real'],[/^Будинки$/i,"Котеджі|Таунхауси|Частина будинку|Садиби|Приватні будинки|Дуплекси",'real'],[/^Земельні ділянки$/i,"Під забудову|Сільськогосподарські|Дачні|Комерційні|Приватизовані|Біля води",'land'],[/^Комерційна нерухомість$/i,"Ресторани|Готелі|Виробничі приміщення|Салони краси|Автосервіси|Окремі будівлі|Готовий бізнес",'real'],[/^Оренда$/i,"Квартири подобово|Квартири довгостроково|Будинки|Кімнати|Офіси|Склади|Котеджі|Хостели|Гаражі|Земельні ділянки|Магазини",'real'],[/^Гаражі й паркомісця$/i,"Гаражі|Паркомісця|Підземні паркінги|Бокси|Гаражні кооперативи",'land'],[/^Подарункові набори$/i,"Для неї|Для нього|Дитячі|Корпоративні|Святкові|Вишукані",'other'],[/^Книги$/i,"Художня література|Дитяча|Бізнес|Освіта|Комікси|Наукова|Фентезі й фантастика|Детективи|Романи|Психологія|Підручники",'book'],[/^Настільні ігри$/i,"Стратегії|Сімейні|Карткові|Логічні|Для компанії",'toy'],[/^Рукоділля$/i,"Вишивка|В’язання|Бісер|Малювання за номерами|Шиття|Декупаж|Тканини|Пряжа|Набори для творчості|Скрапбукінг",'other'],[/^Музичні інструменти$/i,"Гітари|Піаніно й синтезатори|Скрипки|Ударні|Духові|Аксесуари|Народні інструменти|Підсилювачі|Студійне обладнання",'music'],[/^Колекціонування$/i,"Монети|Марки|Значки|Листівки|Медалі",'other'],[/^Вакансії$/i,"IT|Продажі|Освіта|Будівництво|Логістика|Сервіс",'job'],[/^Шукаю роботу$/i,"IT|Продажі|Освіта|Будівництво|Логістика|Сервіс",'job'],[/^Ремонт і будівництво$/i,"Ремонт квартир|Сантехніка|Електрика|Оздоблення|Дах і фасад|Вікна й двері",'svc'],[/^Перевезення$/i,"Вантажні|Переїзд|Пасажирські|Кур’єрські|Міжнародні|Евакуатор",'svc'],[/^Краса$/i,"Манікюр|Стрижки|Макіяж|Масаж|Косметологія|Брови й вії",'svc'],[/^Навчання$/i,"Іноземні мови|Репетитори|Курси|Музика|Водіння|Спорт",'svc'],[/^Для собак$/i,"Корм|Ласощі|Іграшки|Нашийники й повідці|Одяг|Будки й вольєри|Миски|Лежаки й будиночки|Переноски|Грумінг",'pet'],[/^Для котів$/i,"Корм|Ласощі|Іграшки|Наповнювачі|Дряпки|Переноски|Лежаки й будиночки|Миски|Туалети|Нашийники й повідці|Грумінг",'pet'],[/^Для птахів$/i,"Корм|Клітки|Годівниці|Іграшки|Аксесуари",'pet'],[/^Для гризунів$/i,"Корм|Клітки|Наповнювачі|Іграшки|Колеса|Аксесуари",'pet'],[/^Акваріумістика$/i,"Акваріуми|Фільтри|Освітлення|Корм|Декор|Рибки",'pet'],[/^Ветаптека$/i,"Від паразитів|Вітаміни|Ліки|Шампуні|Вакцини|Ветеринарні корми",'pet']],FX={"auto": {"Тип автомобіля": "Легкові|Позашляховики|Мінівени|Купе|Кабріолети|Пікапи", "Умови продажу": "Продаж|Обмін|Розстрочка|Лізинг|Торг можливий", "Рік випуску": "~2026|2025|2024|2023|2022|2021|2020|2019|2018|2017|2016|2015|2014|2013|2012|2011|2010|2009|2008|2007|2006|2005|2004|2003|2002|2001|2000", "Пробіг": "~0 км|10 тис. км|50 тис. км|100 тис. км|150 тис. км|200 тис. км|300 тис. км|500 тис. км", "Коробка передач": "Автомат|Механіка|Робот|Варіатор|Типтронік", "Вид палива": "Бензин|Дизель|Гібрид|Плагін-гібрид|Електро|Газ / бензин|Газ", "Тип кузова": "Седан|Хетчбек|Універсал|Кросовер|Позашляховик|Мінівен|Купе|Кабріолет|Пікап", "Кількість місць": "2|4|5|6|7|8 і більше", "Тип приводу": "Передній|Задній|Повний", "Об’єм двигуна": "~1.0 л|1.4 л|1.6 л|2.0 л|2.5 л|3.0 л|4.0 л|5.0 л", "Колір": "Чорний|Білий|Сірий|Сріблястий|Синій|Червоний|Зелений|Бежевий|Коричневий|Жовтий|Інший", "Лакофарбове покриття": "Без пошкоджень|Є подряпини|Є вм’ятини|Перефарбований|Потребує фарбування", "Технічний стан": "Відмінний|Не бите|Після ДТП|Потребує ремонту|На запчастини", "Комфорт": "Кондиціонер|Клімат-контроль|Підігрів сидінь|Шкіряний салон|Круїз-контроль|Люк|Електропакет", "Мультимедіа": "Bluetooth|Apple CarPlay|Android Auto|Навігація|Камера заднього виду|Парктронік|Аудіосистема Premium", "Безпека": "ABS|ESP|Подушки безпеки|Датчик тиску в шинах|Антикрадійна система|Контроль «сліпих зон»|Утримання смуги", "Розмитнена": "Так|Ні", "Авто пригнано з": "США|Німеччини|Польщі|Литви|Франції|Італії|Канади|Кореї|Японії|Китаю|Іншої країни", "Інше": "Перший власник|Сервісна книжка|Гаражне зберігання|Не фарбований|Додаткові ключі|Гарантія"}, "moto": {"Тип": "Спортивний|Круїзер|Скутер|Ендуро|Туристичний|Класичний", "Об’єм двигуна": "до 125 см³|125–400 см³|400–800 см³|понад 800 см³", "Рік випуску": "2024–2026|2020–2023|2015–2019|до 2015"}, "part": {"Марка авто": "Toyota|Volkswagen|BMW|Mercedes-Benz|Audi|Skoda|Renault|Hyundai|Kia|Ford", "Виробник": "Bosch|Brembo|Sachs|Mann|Valeo|Original"}, "tyre": {"Діаметр": "R14|R15|R16|R17|R18|R19|R20|R21", "Виробник": "Michelin|Continental|Bridgestone|Goodyear|Nokian|Hankook", "Сезон": "Літо|Зима|Всесезонні"}, "ael": {"Бренд": "Pioneer|Xiaomi|Sony|Blaupunkt|Garmin|Philips", "Гарантія": "Є|Немає"}, "chem": {"Виробник": "Castrol|Shell|Mobil|Liqui Moly|Sonax|Motul", "Обʼєм": "до 1 л|1–5 л|5 л і більше"}, "sport": {"Бренд": "Adidas|Nike|Reebok|Decathlon|Puma|Under Armour", "Для кого": "Чоловіки|Жінки|Діти|Універсальні"}, "bike": {"Бренд": "Giant|Trek|Specialized|Merida|Cube|Xiaomi|Segway", "Діаметр колеса": "12–16\"|20\"|24\"|26\"|27.5\"|29\"", "Рівень": "Початківець|Любитель|Професіонал"}, "beauty": {"Бренд": "L’Oréal|Nivea|Garnier|Maybelline|Vichy|Bioderma", "Тип шкіри / волосся": "Нормальний|Сухий|Жирний|Комбінований|Чутливий"}, "perf": {"Бренд": "Chanel|Dior|Hugo Boss|Versace|Lacoste|Calvin Klein", "Обʼєм": "до 30 мл|30–50 мл|50–100 мл|100 мл і більше"}, "health": {"Бренд": "Omron|Microlife|Solgar|Now Foods|Pharmaton", "Для кого": "Дорослі|Діти|Літні люди"}, "kitchen": {"Бренд": "Tefal|Fissler|Ardesto|Zwilling|IKEA|Luminarc", "Матеріал": "Нержавіюча сталь|Кераміка|Скло|Чавун|Антипригарне"}, "textile": {"Розмір": "Односпальний|Полуторний|Двоспальний|Євро|Король", "Матеріал": "Бавовна|Льон|Шовк|Сатин|Мікрофібра"}, "tool": {"Бренд": "Bosch|Makita|DeWalt|Stanley|Einhell|Husqvarna", "Живлення": "Акумуляторні|Мережеві|Бензинові"}, "plant": {"Освітлення": "Світлолюбні|Тіньовитривалі", "Догляд": "Простий|Середній|Складний", "Висота": "до 30 см|30–80 см|понад 80 см"}, "toy": {"Вік": "0–1 рік|1–3 роки|3–6 років|6–12 років|12+", "Бренд": "LEGO|Hasbro|Fisher-Price|Barbie|Hot Wheels|Mattel"}, "kidw": {"Зріст": "50–62|68–80|86–98|104–116|122–134|140–152", "Сезон": "Зима|Весна / осінь|Літо", "Матеріал": "Бавовна|Флісе|Трикотаж"}, "pram": {"Бренд": "Chicco|Cybex|Bugaboo|Peg Perego|Anex|Joie", "Вік дитини": "0–6 міс|6–36 міс|1–4 роки|до 12 років"}, "real": {"Тип пропозиції": "Продаж|Оренда", "Площа": "до 40 м²|40–60 м²|60–90 м²|понад 90 м²", "Поверх": "1|2–5|6–10|понад 10", "Місто": "Київ|Львів|Одеса|Дніпро|Харків|Інше"}, "land": {"Тип пропозиції": "Продаж|Оренда", "Площа": "до 6 соток|6–25 соток|25 соток – 1 га|понад 1 га", "Область": "Київська|Львівська|Одеська|Дніпропетровська|Інша"}, "book": {"Мова": "Українська|Англійська|Польська|Німецька", "Формат": "Паперова|Електронна|Аудіо", "Жанр": "Фентезі|Детектив|Романи|Нон-фікшн|Історія"}, "music": {"Бренд": "Yamaha|Fender|Gibson|Roland|Casio|Korg", "Рівень": "Початківець|Середній|Професійний"}, "job": {"Зайнятість": "Повна|Часткова|Віддалено|Стажування", "Зарплата": "до 20 000 ₴|20–40 000 ₴|40–60 000 ₴|понад 60 000 ₴", "Досвід": "Без досвіду|1–3 роки|3+ роки"}, "svc": {"Формат": "Виїзд до клієнта|У майстра|Онлайн", "Досвід майстра": "до 1 року|1–5 років|понад 5 років", "Область": "Київ|Львів|Одеса|Дніпро|Харків|Уся Україна"}, "pet": {"Бренд": "Royal Canin|Purina|Hill’s|Acana|Brit|Trixie", "Розмір упаковки": "до 1 кг|1–5 кг|5–15 кг|понад 15 кг", "Вік тварини": "Малюк|Дорослий|Літній"}};const NEWX=(()=>{const A='Bosch|Samsung|LG|Siemens|Electrolux|Whirlpool|Gorenje|Beko|Indesit|Miele|Zanussi';return `Смартфони::tech::Підкатегорія::Смартфони|Кнопкові телефони|Захищені телефони|Чохли й скла|Запчастини|Тримачі::Apple|Samsung|Xiaomi|Google|Huawei|Honor|Motorola|Nokia|OnePlus|Oppo|Realme|Sony|ZTE|Інша марка
+const NEW=[[/^Легкові авто$/i,"Acura|Alfa Romeo|Audi|BMW|BYD|Cadillac|Chery|Chevrolet|Chrysler|Citroën|Dacia|Daewoo|Dodge|Fiat|Ford|Geely|Honda|Hyundai|Infiniti|Jaguar|Jeep|Kia|Land Rover|Lexus|Mazda|Mercedes-Benz|MG|Mini|Mitsubishi|Nissan|Opel|Peugeot|Porsche|Renault|Seat|Skoda|Subaru|Suzuki|Tesla|Toyota|Volkswagen|Volvo|ЗАЗ|ВАЗ|Інша марка",'auto'],[/^Мотоцикли$/i,"Aprilia|BMW Motorrad|Ducati|Harley-Davidson|Honda|Husqvarna|Kawasaki|KTM|Piaggio|Suzuki|Triumph|Yamaha|Інша марка",'moto'],[/^Запчастини$/i,"Двигун|Гальмівна система|Підвіска|Кузовні деталі|Фільтри|Світло|Трансмісія|Електрика",'part'],[/^Шини й диски$/i,"Літні шини|Зимові шини|Всесезонні шини|Диски литі|Диски сталеві|Болти й гайки",'tyre'],[/^Автоелектроніка$/i,"Відеореєстратори|Автомагнітоли|Сигналізації|Камери заднього виду|GPS-навігатори",'ael'],[/^Автохімія$/i,"Автошампуні|Поліролі|Очищувачі|Склоомивачі|Присадки для пального|Засоби для салону|Герметики й клеї|Воски",'chem'],[/^Автоаксесуари$/i,"Чохли|Килимки|Автокрісла|Тримачі|Багажники|Освіжувачі",'other'],[/^Фітнес і тренажери$/i,"Гантелі|Штанги|Бігові доріжки|Велотренажери|Еспандери|Турніки й бруси|Силові тренажери|Орбітреки|М’ячі для фітнесу",'sport'],[/^Велосипеди$/i,"Гірські|Шосейні|Міські|Електровелосипеди|BMX",'bike'],[/^Туризм і кемпінг$/i,"Намети|Спальники|Пальники|Туристичні меблі|Термоси|Ліхтарі|Каремати|Казанки й посуд|Туристичні рюкзаки",'sport'],[/^Зимовий спорт$/i,"Лижі|Сноуборди|Ковзани|Санки|Шоломи|Окуляри|Лижні черевики|Кріплення|Гірськолижний одяг",'sport'],[/^Рибалка$/i,"Вудилища|Котушки|Приманки|Волосінь|Ехолоти|Садки|Човни надувні|Ящики й сумки|Екіпірування",'sport'],[/^Самокати$/i,"Електросамокати|Міські|Трюкові|Захист|Запчастини",'bike'],[/^Догляд за обличчям$/i,"Креми|Сироватки|Маски|Очищення|Тонізація|Сонцезахист",'beauty'],[/^Догляд за волоссям$/i,"Шампуні|Кондиціонери|Маски|Масла|Фарби|Стайлінг",'beauty'],[/^Макіяж$/i,"Тональні засоби|Помади|Туш|Тіні|Пудра|Пензлі|Косметички|Засоби для брів|Накладні вії",'beauty'],[/^Парфуми$/i,"Жіночі|Чоловічі|Унісекс|Мініатюри|Тестери|Розпивні",'perf'],[/^Прилади для краси$/i,"Фени|Випрямлячі|Епілятори|Стайлери|Плойки|Фени-щітки",'tech'],[/^Здоров.я$/i,"Вітаміни|Тонометри|Термометри|Ортопедія|Масажери|Аптечки",'health'],[/^Посуд і кухня$/i,"Сковорідки|Каструлі|Столові набори|Склянки й чашки|Ножі|Контейнери|Чайники заварювальні|Кухонне приладдя|Термопосуд|Форми для випікання",'kitchen'],[/^Текстиль$/i,"Постільна білизна|Рушники|Ковдри|Подушки|Пледи|Скатертини|Матрацники й наматрацники|Халати",'textile'],[/^Інструменти$/i,"Дрилі|Шуруповерти|Болгарки|Ручний інструмент|Вимірювальні|Набори|Перфоратори|Пили|Шліфмашини|Зварювальні апарати|Компресори|Генератори|Драбини",'tool'],[/^Садова техніка$/i,"Газонокосарки|Тримери|Мотоблоки|Бензопили|Поливальні системи|Мийки",'tool'],[/^Рослини$/i,"Кімнатні|Садові|Насіння|Саджанці|Горщики|Добрива",'plant'],[/^Іграшки$/i,"М’які іграшки|Машинки|Фігурки й персонажі|Роботи|Інтерактивні іграшки|Треки й гаражі|Іграшкова зброя|Рольові набори|Дитячі кухні|Набори лікаря|Набори інструментів|Антистрес|Слайми й кінетичний пісок|Іграшки для пісочниці|Надувні іграшки|Інші іграшки",'toy'],[/^Дитячий одяг$/i,"Для немовлят|Для хлопчиків|Для дівчаток|Верхній одяг|Білизна|Піжами|Комбінезони|Боді й чоловічки|Футболки|Штани|Сукні|Светри|Шкільний одяг|Шапки й аксесуари",'kidw'],[/^Коляски й автокрісла$/i,"Універсальні коляски|Прогулянкові|Трансформери|Автокрісла|Люльки|Аксесуари|Коляски для двійні|Бустери|Конверти й чохли",'pram'],[/^Школа$/i,"Пенали|Зошити|Канцелярія|Шкільна форма|Підручники|Щоденники|Ручки й олівці|Глобуси й карти|Сумки для взуття|Шкільні рюкзаки",'other'],[/^Квартири$/i,"Однокімнатні|Двокімнатні|Трикімнатні|Студії|Пентхауси|Багатокімнатні",'real'],[/^Будинки$/i,"Котеджі|Таунхауси|Частина будинку|Садиби|Приватні будинки|Дуплекси",'real'],[/^Земельні ділянки$/i,"Під забудову|Сільськогосподарські|Дачні|Комерційні|Приватизовані|Біля води",'land'],[/^Комерційна нерухомість$/i,"Ресторани|Готелі|Виробничі приміщення|Салони краси|Автосервіси|Окремі будівлі|Готовий бізнес",'real'],[/^Оренда$/i,"Квартири подобово|Квартири довгостроково|Будинки|Кімнати|Офіси|Склади|Котеджі|Хостели|Гаражі|Земельні ділянки|Магазини",'real'],[/^Гаражі й паркомісця$/i,"Гаражі|Паркомісця|Підземні паркінги|Бокси|Гаражні кооперативи",'land'],[/^Подарункові набори$/i,"Для неї|Для нього|Дитячі|Корпоративні|Святкові|Вишукані",'other'],[/^Книги$/i,"Художня література|Дитяча|Бізнес|Освіта|Комікси|Наукова|Фентезі й фантастика|Детективи|Романи|Психологія|Підручники",'book'],[/^Настільні ігри$/i,"Стратегії|Сімейні|Карткові|Логічні|Для компанії",'toy'],[/^Рукоділля$/i,"Вишивка|В’язання|Бісер|Малювання за номерами|Шиття|Декупаж|Тканини|Пряжа|Набори для творчості|Скрапбукінг",'other'],[/^Музичні інструменти$/i,"Гітари|Піаніно й синтезатори|Скрипки|Ударні|Духові|Аксесуари|Народні інструменти|Підсилювачі|Студійне обладнання",'music'],[/^Колекціонування$/i,"Монети|Марки|Значки|Листівки|Медалі",'other'],[/^Вакансії$/i,"IT|Продажі|Освіта|Будівництво|Логістика|Сервіс",'job'],[/^Шукаю роботу$/i,"IT|Продажі|Освіта|Будівництво|Логістика|Сервіс",'job'],[/^Ремонт і будівництво$/i,"Ремонт квартир|Сантехніка|Електрика|Оздоблення|Дах і фасад|Вікна й двері",'svc'],[/^Перевезення$/i,"Вантажні|Переїзд|Пасажирські|Кур’єрські|Міжнародні|Евакуатор",'svc'],[/^Краса$/i,"Манікюр|Стрижки|Макіяж|Масаж|Косметологія|Брови й вії",'svc'],[/^Навчання$/i,"Іноземні мови|Репетитори|Курси|Музика|Водіння|Спорт",'svc'],[/^Для собак$/i,"Корм|Ласощі|Іграшки|Нашийники й повідці|Одяг|Будки й вольєри|Миски|Лежаки й будиночки|Переноски|Грумінг",'pet'],[/^Для котів$/i,"Корм|Ласощі|Іграшки|Наповнювачі|Дряпки|Переноски|Лежаки й будиночки|Миски|Туалети|Нашийники й повідці|Грумінг",'pet'],[/^Для птахів$/i,"Корм|Клітки|Годівниці|Іграшки|Аксесуари",'pet'],[/^Для гризунів$/i,"Корм|Клітки|Наповнювачі|Іграшки|Колеса|Аксесуари",'pet'],[/^Акваріумістика$/i,"Акваріуми|Фільтри|Освітлення|Корм|Декор|Рибки",'pet'],[/^Ветаптека$/i,"Від паразитів|Вітаміни|Ліки|Шампуні|Вакцини|Ветеринарні корми",'pet']],FX={"auto": {"Тип автомобіля": "Легкові|Позашляховики|Мінівени|Купе|Кабріолети|Пікапи", "Умови продажу": "Продаж|Обмін|Розстрочка|Лізинг|Торг можливий", "Рік випуску": "~2026|2025|2024|2023|2022|2021|2020|2019|2018|2017|2016|2015|2014|2013|2012|2011|2010|2009|2008|2007|2006|2005|2004|2003|2002|2001|2000", "Пробіг": "~0 км|10 тис. км|50 тис. км|100 тис. км|150 тис. км|200 тис. км|300 тис. км|500 тис. км", "Коробка передач": "Автомат|Механіка|Робот|Варіатор|Типтронік", "Вид палива": "Бензин|Дизель|Гібрид|Плагін-гібрид|Електро|Газ / бензин|Газ", "Тип кузова": "Седан|Хетчбек|Універсал|Кросовер|Позашляховик|Мінівен|Купе|Кабріолет|Пікап", "Кількість місць": "2|4|5|6|7|8 і більше", "Тип приводу": "Передній|Задній|Повний", "Об’єм двигуна": "~1.0 л|1.4 л|1.6 л|2.0 л|2.5 л|3.0 л|4.0 л|5.0 л", "Потужність": "~50 к.с.|75 к.с.|100 к.с.|125 к.с.|150 к.с.|175 к.с.|200 к.с.|250 к.с.|300 к.с.|400 к.с.|500 к.с.|600 к.с.", "Колір": "Чорний|Білий|Сірий|Сріблястий|Синій|Червоний|Зелений|Бежевий|Коричневий|Жовтий|Інший", "Лакофарбове покриття": "Без пошкоджень|Є подряпини|Є вм’ятини|Перефарбований|Потребує фарбування", "Технічний стан": "Відмінний|Не бите|Після ДТП|Потребує ремонту|На запчастини", "Комфорт": "Кондиціонер|Клімат-контроль|Підігрів сидінь|Шкіряний салон|Круїз-контроль|Люк|Електропакет", "Мультимедіа": "Bluetooth|Apple CarPlay|Android Auto|Навігація|Камера заднього виду|Парктронік|Аудіосистема Premium", "Безпека": "ABS|ESP|Подушки безпеки|Датчик тиску в шинах|Антикрадійна система|Контроль «сліпих зон»|Утримання смуги", "Розмитнена": "Так|Ні", "Авто пригнано з": "США|Німеччини|Польщі|Литви|Франції|Італії|Канади|Кореї|Японії|Китаю|Іншої країни", "Інше": "Перший власник|Сервісна книжка|Гаражне зберігання|Не фарбований|Додаткові ключі|Гарантія"}, "moto": {"Тип": "Спортивний|Круїзер|Скутер|Ендуро|Туристичний|Класичний", "Об’єм двигуна": "~50 см³|125 см³|250 см³|400 см³|600 см³|800 см³|1000 см³|1300 см³|1800 см³", "Потужність": "~5 к.с.|15 к.с.|30 к.с.|50 к.с.|100 к.с.|150 к.с.|200 к.с.|300 к.с.", "Рік випуску": "~2026|2025|2024|2023|2022|2021|2020|2019|2018|2017|2016|2015|2014|2013|2012|2011|2010|2009|2008|2007|2006|2005|2004|2003|2002|2001|2000", "Пробіг": "~0 км|1 тис. км|5 тис. км|10 тис. км|25 тис. км|50 тис. км|100 тис. км"}, "part": {"Марка авто": "Toyota|Volkswagen|BMW|Mercedes-Benz|Audi|Skoda|Renault|Hyundai|Kia|Ford", "Виробник": "Bosch|Brembo|Sachs|Mann|Valeo|Original"}, "tyre": {"Діаметр": "R14|R15|R16|R17|R18|R19|R20|R21", "Виробник": "Michelin|Continental|Bridgestone|Goodyear|Nokian|Hankook", "Сезон": "Літо|Зима|Всесезонні"}, "ael": {"Бренд": "Pioneer|Xiaomi|Sony|Blaupunkt|Garmin|Philips", "Гарантія": "Є|Немає"}, "chem": {"Виробник": "Castrol|Shell|Mobil|Liqui Moly|Sonax|Motul", "Обʼєм": "до 1 л|1–5 л|5 л і більше"}, "sport": {"Бренд": "Adidas|Nike|Reebok|Decathlon|Puma|Under Armour", "Для кого": "Чоловіки|Жінки|Діти|Універсальні"}, "bike": {"Бренд": "Giant|Trek|Specialized|Merida|Cube|Xiaomi|Segway", "Діаметр колеса": "12–16\"|20\"|24\"|26\"|27.5\"|29\"", "Рівень": "Початківець|Любитель|Професіонал"}, "beauty": {"Бренд": "L’Oréal|Nivea|Garnier|Maybelline|Vichy|Bioderma", "Тип шкіри / волосся": "Нормальний|Сухий|Жирний|Комбінований|Чутливий"}, "perf": {"Бренд": "Chanel|Dior|Hugo Boss|Versace|Lacoste|Calvin Klein", "Обʼєм": "до 30 мл|30–50 мл|50–100 мл|100 мл і більше"}, "health": {"Бренд": "Omron|Microlife|Solgar|Now Foods|Pharmaton", "Для кого": "Дорослі|Діти|Літні люди"}, "kitchen": {"Бренд": "Tefal|Fissler|Ardesto|Zwilling|IKEA|Luminarc", "Матеріал": "Нержавіюча сталь|Кераміка|Скло|Чавун|Антипригарне"}, "textile": {"Розмір": "Односпальний|Полуторний|Двоспальний|Євро|Король", "Матеріал": "Бавовна|Льон|Шовк|Сатин|Мікрофібра"}, "tool": {"Бренд": "Bosch|Makita|DeWalt|Stanley|Einhell|Husqvarna", "Живлення": "Акумуляторні|Мережеві|Бензинові"}, "plant": {"Освітлення": "Світлолюбні|Тіньовитривалі", "Догляд": "Простий|Середній|Складний", "Висота": "до 30 см|30–80 см|понад 80 см"}, "toy": {"Вік": "0–1 рік|1–3 роки|3–6 років|6–12 років|12+", "Бренд": "LEGO|Hasbro|Fisher-Price|Barbie|Hot Wheels|Mattel"}, "kidw": {"Зріст": "50–62|68–80|86–98|104–116|122–134|140–152", "Сезон": "Зима|Весна / осінь|Літо", "Матеріал": "Бавовна|Флісе|Трикотаж"}, "pram": {"Бренд": "Chicco|Cybex|Bugaboo|Peg Perego|Anex|Joie", "Вік дитини": "0–6 міс|6–36 міс|1–4 роки|до 12 років"}, "real": {"Тип пропозиції": "Продаж|Оренда", "Площа": "до 40 м²|40–60 м²|60–90 м²|понад 90 м²", "Поверх": "1|2–5|6–10|понад 10", "Місто": "Київ|Львів|Одеса|Дніпро|Харків|Інше"}, "land": {"Тип пропозиції": "Продаж|Оренда", "Площа": "до 6 соток|6–25 соток|25 соток – 1 га|понад 1 га", "Область": "Київська|Львівська|Одеська|Дніпропетровська|Інша"}, "book": {"Мова": "Українська|Англійська|Польська|Німецька", "Формат": "Паперова|Електронна|Аудіо", "Жанр": "Фентезі|Детектив|Романи|Нон-фікшн|Історія"}, "music": {"Бренд": "Yamaha|Fender|Gibson|Roland|Casio|Korg", "Рівень": "Початківець|Середній|Професійний"}, "job": {"Зайнятість": "Повна|Часткова|Віддалено|Стажування", "Зарплата": "до 20 000 ₴|20–40 000 ₴|40–60 000 ₴|понад 60 000 ₴", "Досвід": "Без досвіду|1–3 роки|3+ роки"}, "svc": {"Формат": "Виїзд до клієнта|У майстра|Онлайн", "Досвід майстра": "до 1 року|1–5 років|понад 5 років", "Область": "Київ|Львів|Одеса|Дніпро|Харків|Уся Україна"}, "pet": {"Бренд": "Royal Canin|Purina|Hill’s|Acana|Brit|Trixie", "Розмір упаковки": "до 1 кг|1–5 кг|5–15 кг|понад 15 кг", "Вік тварини": "Малюк|Дорослий|Літній"}};const NEWX=(()=>{const A='Bosch|Samsung|LG|Siemens|Electrolux|Whirlpool|Gorenje|Beko|Indesit|Miele|Zanussi';return `Смартфони::tech::Підкатегорія::Смартфони|Кнопкові телефони|Захищені телефони|Чохли й скла|Запчастини|Тримачі::Apple|Samsung|Xiaomi|Google|Huawei|Honor|Motorola|Nokia|OnePlus|Oppo|Realme|Sony|ZTE|Інша марка
 Ноутбуки::tech::Підкатегорія::Ігрові|Для роботи|Ультрабуки|Трансформери|Чохли й сумки|Запчастини|Підставки охолодження::Apple|Acer|Asus|Dell|Gigabyte|HP|Huawei|Lenovo|Microsoft|MSI|Razer|Samsung|Xiaomi|Інша марка
 Планшети::tech::Підкатегорія::Планшети|Графічні планшети|Електронні книги|Чохли|Захисні скла|Стилуси::Apple|Samsung|Xiaomi|Lenovo|Huawei|Honor|Realme|Microsoft|Amazon|Інша марка
 Телевізори::tech::Підкатегорія::LED|OLED|QLED|Smart TV|Проєктори|Кронштейни|Пульти|ТВ-приставки::Samsung|LG|Sony|Philips|Xiaomi|TCL|Hisense|Panasonic|Toshiba|Sharp|Kivi|Ergo|Інша марка
@@ -558,10 +558,10 @@ if(!is('Тумби для взуття')&&(k==='wear'||k==='shoe'||is('Спід�
 if(!is('Прилади для краси')&&(k==='beauty'||k==='perf'||k==='chem'||is('Підгузки|Макіяж|Парфуми|Автохімія')))return 'Нове|Відкрите, частково використане|Вживане';
 if(k==='tech'||k==='ael'||is('Побутова техніка|Автоелектроніка|Садова техніка|Інструменти|Прилади для краси'))return 'Нове|Вживане|Мінімальні сліди використання|З дефектами|Потребує ремонту|На запчастини / не працює';
 return 'Нове|Вживане|Мінімальні сліди використання|З дефектами'};window.yfields=n=>{const[,subs,k,lab,br]=T.find(t=>t[0].test(n)),a=[[lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs]];if(br)a.push(['Марка',br]);const st=window.ycond(n,k);if(st)a.push(['Стан',st]);window.yext(n,Object.entries(F[k])).forEach(([l,v])=>{if(!(br&&l==='Бренд'))a.push([l,v.replace(/^~/,'')])});if(k==='shoe'||k==='wear')a.push(['Бренд','Nike|Adidas|Puma|Zara|Reserved|H&M|Mango|Massimo Dutti|Bershka|Pull&Bear|Stradivarius|Sinsay|Cropp|House|Mohito|Uniqlo|Levi’s|Wrangler|Tommy Hilfiger|Calvin Klein|Guess|Lacoste|Hugo Boss|Armani|Ralph Lauren|Michael Kors|Columbia|The North Face|Under Armour|Reebok|New Balance|Asics|Converse|Vans|Timberland|Ecco|Geox|Skechers|Salomon|Crocs|Dr. Martens|Clarks|Colin’s|LC Waikiki|Інший бренд']);return a.map(([l,v])=>[l,v.split('|')])};
-const sel=(l,v)=>`<label><select aria-label="${l}"><option>${l}</option>${v.split('|').map(o=>`<option>${o}</option>`).join('')}</select></label>`;
+const sel=(l,v)=>`<label><select aria-label="${l}"${/^(Комфорт|Мультимедіа|Безпека)$/.test(l)?' multiple':''}><option>${l}</option>${v.split('|').map(o=>`<option>${o}</option>`).join('')}</select></label>`;
 const add=()=>{const h=page.querySelector('h2');if(!h||!seen.has(h.textContent.trim()))return;const old=page.querySelector('.flt');if((old&&old.ok)||page.querySelector('.chips'))return;if(old){old.remove();page.querySelector('.srt')?.remove()}last=h.textContent.trim();
 const[,subs,k,lab,br]=T.find(t=>t[0].test(last)),box=document.createElement('div');box.className='flt';
-box.innerHTML='<h3>Фільтри</h3>'+sel(lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs)+(br?sel('Марка',br):'')+(window.ycond(last,k)?sel('Стан',window.ycond(last,k)):'')+'<label><span class="pr"><input type="number" min="0" aria-label="Ціна від" placeholder="Ціна від"><input type="number" min="0" aria-label="Ціна до" placeholder="до"></span></label>'+window.yext(last,Object.entries(F[k])).filter(([l])=>!(br&&l==='Бренд')).map(([l,v])=>v[0]==='~'?sel(l+': від',v.slice(1))+sel(l+': до',v.slice(1)):sel(l,v)).join('')+(k==='shoe'||k==='wear'?sel('Бренд','Nike|Adidas|Puma|Zara|Reserved'):'')+'<button type="button">Скинути фільтри</button>';
+box.innerHTML='<h3>Фільтри</h3>'+sel(lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs)+(br?sel('Марка',br):'')+(window.ycond(last,k)?sel('Стан',window.ycond(last,k)):'')+'<label><span class="pr"><input type="number" min="0" aria-label="Ціна від" placeholder="Ціна від"><input type="number" min="0" aria-label="Ціна до" placeholder="до"></span></label>'+window.yext(last,Object.entries(F[k])).filter(([l])=>!(br&&l==='Бренд')).map(([l,v])=>v[0]==='~'?`<label class="rng" data-t="${l}">${(sel(l+': від',v.slice(1))+sel(l+': до',v.slice(1))).replace(/<\/?label[^>]*>/g,'')}</label>`:sel(l,v)).join('')+(k==='shoe'||k==='wear'?sel('Бренд','Nike|Adidas|Puma|Zara|Reserved'):'')+'<button type="button">Скинути фільтри</button>';
 h.after(box);box.ok=1;const bar=document.createElement('div');bar.className='srt';bar.innerHTML='<label>Сортувати за: <select><option>Рекомендоване вам</option><option>Спочатку дешевші</option><option>Спочатку дорожчі</option></select></label><span role="group" aria-label="Тип розміщення"><button type="button" data-view="list" class="on" aria-label="Списком">☰</button><button type="button" data-view="grid" aria-label="Плиткою">⊞</button></span><span>Валюта: <button type="button" data-cur="грн" class="on">грн</button><button type="button" data-cur="$">$</button><button type="button" data-cur="€">€</button></span><small></small>';box.after(bar);page.classList.remove('gridv');const rows=()=>[...page.querySelectorAll('.row[data-p]')],uah=r=>+(r.dataset.v||=r.querySelector('b').textContent.replace(/\D/g,''));rows().forEach(r=>{if(r.dataset.v)r.querySelector('b').textContent=(+r.dataset.v).toLocaleString('uk-UA')+' ₴'});bar.querySelector('select').onchange=e=>{const i=e.target.selectedIndex,l=rows();if(!l.length)return;const mark=document.createComment('');page.append(mark);l.sort((x,y)=>i===1?uah(x)-uah(y):i===2?uah(y)-uah(x):x.dataset.p-y.dataset.p).forEach(r=>mark.before(r));mark.remove()};bar.onclick=e=>{const t=e.target.closest('button');if(!t)return;t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));if(t.dataset.view)page.classList.toggle('gridv',t.dataset.view==='grid');else{const c=t.dataset.cur,k={'$':45.24,'€':48.40}[c];rows().forEach(r=>{const v=uah(r);r.querySelector('b').textContent=k?Math.round(v/k).toLocaleString('uk-UA')+' '+c:v.toLocaleString('uk-UA')+' ₴'});bar.querySelector('small').textContent=k?'Курс НБУ на 22.12.2026: 1 '+c+' = '+k.toFixed(2)+' грн':''}};const[a,b]=box.querySelectorAll('input');
 box.oninput=()=>page.querySelectorAll('.row[data-p]').forEach(r=>{const p=+(r.dataset.v||r.querySelector('b').textContent.replace(/\D/g,''));const q=box.querySelector('.q')?.value.trim().toLowerCase()||'';r.style.display=(q&&!r.querySelector('span').textContent.toLowerCase().includes(q))||(a.value&&p<+a.value)||(b.value&&p>+b.value)?'none':''});
 box.querySelector('button').onclick=()=>{box.querySelectorAll('select').forEach(x=>x.selectedIndex=0);a.value=b.value='';box.querySelectorAll('.sb input').forEach(x=>x.value='');box.oninput()};const sb=document.createElement('div');sb.className='sb';sb.innerHTML='<input class="q" type="search" placeholder="Що шукаєте?" aria-label="Що шукаєте?"><select aria-label="Область"><option>Уся Україна</option>'+'м. Київ|Вінницька|Волинська|Дніпропетровська|Донецька|Житомирська|Закарпатська|Запорізька|Івано-Франківська|Київська|Кіровоградська|Луганська|Львівська|Миколаївська|Одеська|Полтавська|Рівненська|Сумська|Тернопільська|Харківська|Херсонська|Хмельницька|Черкаська|Чернівецька|Чернігівська|АР Крим'.split('|').map(o=>'<option>'+o+(o.endsWith('ка')?' область':'')+'</option>').join('')+'</select><input class="town" placeholder="Місто, село чи район" aria-label="Місто, село чи район"><button type="button">Пошук</button>';box.querySelector('h3').before(sb);const run=()=>{box.oninput();const t=sb.querySelector('.town').value.trim(),o=sb.querySelector('select');document.querySelector('.city').textContent='⌖ '+(t||o.value)};sb.querySelector('button').onclick=run;sb.onkeydown=e=>{if(e.key==='Enter')run()}};
@@ -680,11 +680,11 @@ header .hs .loc button:hover{background:#f1f1f2}header .hs .loc .bk{font-weight:
 #page .dd-o[aria-selected=true]{background:#161616;color:#fff}
 #page .dd-b:focus-visible{outline:2px solid #161616;outline-offset:2px}</style>
 <script>{const page=document.getElementById('page');
-const sync=d=>{const s=d.previousElementSibling,o=[...d.querySelectorAll('.dd-o')];d.querySelector('.dd-b').textContent=s.options[s.selectedIndex]?.text||'';o.forEach((x,i)=>x.setAttribute('aria-selected',i===s.selectedIndex))};
+const sync=d=>{const s=d.previousElementSibling,o=[...d.querySelectorAll('.dd-o')];d.querySelector('.dd-b').textContent=s.multiple?[...s.selectedOptions].map(x=>x.text).join(', '):s.options[s.selectedIndex]?.text||'';o.forEach((x,i)=>x.setAttribute('aria-selected',s.multiple?s.options[i].selected:i===s.selectedIndex))};
 const build=()=>page.querySelectorAll('select').forEach(s=>{if(s.closest('.sb'))return;let d=s.nextElementSibling;if(!d?.classList.contains('dd')){s.classList.add('dd-src');d=document.createElement('div');d.className='dd';d.innerHTML='<div class="dd-b" role="button" tabindex="0" aria-haspopup="listbox"></div><div class="dd-l" role="listbox"></div>';[...s.options].forEach(o=>{const x=document.createElement('div');x.className='dd-o';x.setAttribute('role','option');x.tabIndex=0;x.textContent=o.text;d.lastChild.append(x)});s.after(d);sync(d)}});
 new MutationObserver(build).observe(page,{childList:true,subtree:true});build();
 const closeAll=k=>page.querySelectorAll('.dd.open').forEach(d=>d!==k&&d.classList.remove('open'));
-addEventListener('click',e=>{const d=e.target.closest?.('.dd');closeAll(d);if(!d){setTimeout(()=>page.querySelectorAll('.dd').forEach(sync));return}e.preventDefault();e.stopPropagation();const o=e.target.closest('.dd-o');if(o){const s=d.previousElementSibling;s.selectedIndex=[...o.parentNode.children].indexOf(o);sync(d);d.classList.remove('open');s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}else if(e.target.closest('.dd-b'))d.classList.toggle('open')},true);
+addEventListener('click',e=>{const d=e.target.closest?.('.dd');closeAll(d);if(!d){setTimeout(()=>page.querySelectorAll('.dd').forEach(sync));return}e.preventDefault();e.stopPropagation();const o=e.target.closest('.dd-o');if(o){const s=d.previousElementSibling;const i=[...o.parentNode.children].indexOf(o);if(s.multiple&&i){s.options[0].selected=false;s.options[i].selected=!s.options[i].selected}else s.selectedIndex=i;sync(d);if(!s.multiple||!i)d.classList.remove('open');s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}else if(e.target.closest('.dd-b'))d.classList.toggle('open')},true);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();else if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.dd-b,.dd-o')){e.preventDefault();e.stopPropagation();e.target.click()}},true)}</script><style>body.shop:not(.page) .cats{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:0!important;width:min(960px,100% - 16px)!important}body.shop:not(.page) .cats .cat{min-width:0;overflow:hidden}@media(max-width:700px){body.shop:not(.page) .cats .cat{flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center;padding:12px 4px!important}}</style><style>body.shop:not(.page) .cats .cat{border:0!important;border-radius:0!important;box-shadow:inset -1px -1px 0 #d9d9de!important}body.shop:not(.page) .cats .cat:nth-child(3n){box-shadow:inset 0 -1px 0 #d9d9de!important}body.shop:not(.page) .cats .cat:nth-child(n+10){box-shadow:inset -1px 0 0 #d9d9de!important}body.shop:not(.page) .cats .cat:nth-child(12){box-shadow:none!important}</style><style id="h2-lines">body.shop.page #page h2:has(+h2){display:flex!important;align-items:center;justify-content:center;gap:20px;margin:0 0 16px!important;font-weight:300;font-size:20px;letter-spacing:.02em}body.shop.page #page h2:has(+h2)::before,body.shop.page #page h2:has(+h2)::after{content:"";flex:1;height:1px;background:#ededef}#page h2+h2{margin-top:0!important}@media(max-width:700px){body.shop.page #page h2:has(+h2){font-size:18px;gap:14px}}</style><style id="ads">
 .row[data-p]{overflow:hidden;padding:0 0 14px!important;gap:6px!important;border:0!important;border-radius:24px!important;background:#fff;box-shadow:0 0 0 1px #e9e9eb,0 18px 40px -24px rgba(0,0,0,.22);justify-content:flex-start!important;align-items:stretch!important;text-align:left}
 .row[data-p] .ri{display:block;width:100%;height:150px;object-fit:contain;background:#f4f4f5;padding:10px;box-sizing:border-box}
@@ -1082,7 +1082,7 @@ new MutationObserver(apply).observe(page,{childList:true,subtree:true});apply();
 <script>{const page=document.getElementById('page');
 const O=(list,v)=>list.map(o=>`<option${o===v?' selected':''}>${o.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}</option>`).join('');
 /* характеристики, де можна вибрати кілька значень */
-const MULTI=/^(Комфорт|Мультимедіа|Безпека|Інше|Розмір|Зріст|Вбудована пам’ять|Оперативна пам’ять|Діагональ екрана)$/,X=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const MULTI=/^(Комфорт|Мультимедіа|Безпека|Інше|Розмір|Зріст|Вбудована пам’ять|Оперативна пам’ять|Діагональ екрана|Рік авто)$/,X=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=(l,list,v)=>{const on=String(v||'').split(', ').filter(x=>x&&(l==='Розмір'||list.includes(x)));list=[...on.filter(x=>!list.includes(x)),...list];return `<div class="multi"><span>${X(l)}</span><details><summary>${X(on.join(', ')||'Не вказано')}</summary><div>${list.map(o=>`<label><input type="checkbox" value="${X(o)}"${on.includes(o)?' checked':''}>${X(o)}</label>`).join('')}</div></details><input type="hidden" data-fl="${X(l)}" value="${X(on.join(', '))}"></div>`};
 page.addEventListener('change',e=>{const m=e.target.closest('.myform .multi');if(!m)return;const v=[...m.querySelectorAll('[type=checkbox]:checked')].map(x=>x.value).join(', ');m.querySelector('[data-fl]').value=v;m.querySelector('summary').textContent=v||'Не вказано'});
 document.addEventListener('click',e=>document.querySelectorAll('.multi details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}),true);
@@ -2354,7 +2354,7 @@ const local=()=>{if(window.yfeed)return window.yfeed;try{return (JSON.parse(loca
 const title=()=>page.querySelector('.flt')?page.querySelector(':scope>h2')?.textContent.trim():'';
 const names={iPhone:'Apple','Google Pixel':'Google'};
 const brandSel=()=>[...page.querySelectorAll('.flt select')].find(s=>/^(Марка|Бренд)$/.test(s.getAttribute('aria-label')));
-const narrow=()=>{const s=brandSel(),b=s&&s.selectedIndex>0?s.value:'';const picked=[...page.querySelectorAll('.flt select')].filter(x=>x!==s&&x.selectedIndex>0);page.querySelectorAll('.row[data-y]').forEach(r=>{const a=known.get(r.dataset.y);if(!a)return;const f=a.f||{};if(b){const p=f['Марка']||f['Бренд']||window.yplace(a)[1];if((names[p]||p)!==b)r.style.display='none'}picked.forEach(x=>{const m=x.getAttribute('aria-label').match(/^(.*?)(?:: (від|до))?$/),have=f[m[1]],n=parseFloat(have),w=parseFloat(x.value);if(!m[2]?!String(have||'').split(', ').includes(x.value):!(m[2]==='від'?n>=w:n<=w))r.style.display='none'})})};
+const narrow=()=>{const s=brandSel(),b=s&&s.selectedIndex>0?s.value:'';const picked=[...page.querySelectorAll('.flt select')].filter(x=>x!==s&&x.selectedIndex>0);page.querySelectorAll('.row[data-y]').forEach(r=>{const a=known.get(r.dataset.y);if(!a)return;const f=a.f||{};if(b){const p=f['Марка']||f['Бренд']||window.yplace(a)[1];if((names[p]||p)!==b)r.style.display='none'}picked.forEach(x=>{const m=x.getAttribute('aria-label').match(/^(.*?)(?:: (від|до))?$/),have=f[m[1]],n=parseFloat(have),w=parseFloat(x.value);if(!m[2]?![...x.selectedOptions].every(o=>String(have||'').split(', ').includes(o.value)):!(m[2]==='від'?n>=w:n<=w))r.style.display='none'})})};
 const fill=()=>{const name=title();if(!name)return;
 if(!fetched[name]&&window.ysec){fetched[name]=[];window.ysec(name).then(l=>{fetched[name]=l;fill()}).catch(()=>delete fetched[name])}
 const w=words(query),all=new Map([...(fetched[name]||[]),...local()].map(a=>[a.id||a.t,a]));
@@ -3246,7 +3246,7 @@ fix('Електрика|Будматеріали|Басейни|Мангали',
 fix('Прибирання',no('Матеріал'));
 fix('Квитки та сертифікати',no('Колір'));
 fix('Вантажівки',no('Тип автомобіля','Тип кузова','Кількість місць','Комфорт','Мультимедіа'));
-fix('Причепи|Водний транспорт|Спецтехніка',no('Марка авто','Виробник'));
+fix('Причепи|Водний транспорт|Спецтехніка',no('Марка авто','Виробник'));fix("Причепи",{"Рік випуску":"~2026|2025|2024|2023|2022|2021|2020|2019|2018|2017|2016|2015|2014|2013|2012|2011|2010|2009|2008|2007|2006|2005|2004|2003|2002|2001|2000"});fix("Водний транспорт",{"Рік випуску":"~2026|2025|2024|2023|2022|2021|2020|2019|2018|2017|2016|2015|2014|2013|2012|2011|2010|2009|2008|2007|2006|2005|2004|2003|2002|2001|2000","Об’єм двигуна":"~0.1 л|0.3 л|0.6 л|1.0 л|1.5 л|2.0 л|3.0 л|5.0 л","Потужність":"~2 к.с.|5 к.с.|10 к.с.|20 к.с.|50 к.с.|100 к.с.|150 к.с.|200 к.с.|300 к.с."});fix("Спецтехніка",{"Рік випуску":"~2026|2025|2024|2023|2022|2021|2020|2019|2018|2017|2016|2015|2014|2013|2012|2011|2010|2009|2008|2007|2006|2005|2004|2003|2002|2001|2000","Пробіг":"~0 км|10 тис. км|50 тис. км|100 тис. км|300 тис. км|500 тис. км","Об’єм двигуна":"~1 л|2 л|3 л|4 л|5 л|7 л|9 л|12 л|16 л","Потужність":"~25 к.с.|50 к.с.|100 к.с.|150 к.с.|200 к.с.|300 к.с.|400 к.с.|500 к.с."});fix("Вантажівки",{"Пробіг":"~0 км|50 тис. км|100 тис. км|300 тис. км|500 тис. км|800 тис. км|1000 тис. км|1500 тис. км","Об’єм двигуна":"~2 л|3 л|4 л|6 л|8 л|10 л|12 л|14 л|16 л","Потужність":"~100 к.с.|150 к.с.|200 к.с.|300 к.с.|400 к.с.|500 к.с.|600 к.с.|700 к.с."});fix("Фотоапарати",{"Бренд":"Canon|Nikon|Sony|Fujifilm|Panasonic|Olympus|Інший бренд"});fix("Дрони",{"Бренд":"DJI|Autel|FIMI|Інший бренд"});fix("Екшн-камери",{"Бренд":"GoPro|DJI|Insta360|Інший бренд"});fix("Відеокарти",{"Бренд":"NVIDIA GeForce|AMD Radeon|Intel Arc|Інший бренд"});fix("Електросамокати",{"Бренд":"Xiaomi|Segway|Kugoo|Інший бренд"});fix("Електровелосипеди",{"Бренд":"Xiaomi|Cube|Giant|Інший бренд"});fix("Електроінструмент",{"Бренд":"Bosch|Makita|DeWalt|Milwaukee|Metabo|Dnipro-M|Інший бренд"});fix("Електроінструменти",{"Бренд":"Bosch|Makita|DeWalt|Milwaukee|Metabo|Dnipro-M|Інший бренд"});fix("Водний транспорт",{"Бренд":"Yamaha|Sea-Doo|Mercury|Suzuki|Tohatsu|Kolibri|Bark|Інший бренд"});fix("Причепи",{"Бренд":"Кремень|Лев|Schmitz|Krone|Wielton|Інший бренд"});fix("Запчастини",{"Рік авто":"2026|2025|2024|2023|2022|2021|2020|2019|2018|2017|2016|2015|2014|2013|2012|2011|2010|2009|2008|2007|2006|2005|2004|2003|2002|2001|2000|1999|1998|1997|1996|1995|1994|1993|1992|1991|1990"});
 fix('Мотоекіпірування',{...no('Марка авто','Виробник'),'Розмір':'XS|S|M|L|XL|XXL'});
 fix('Інструменти для авто',no('Марка авто'));
 fix('Склади|Гаражі й паркомісця',{'Площа':'до 20 м²|20–100 м²|100–500 м²|понад 500 м²'});
@@ -3387,16 +3387,17 @@ html body #page .talk .deal.deal:has(.dstars)>small{grid-column:1/-1;margin-top:
 <script>{const page=document.getElementById('page');const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 const me=()=>{try{return firebase.auth().currentUser}catch(e){return null}},ref=id=>firebase.firestore().collection('support').doc(id);
 const why=e=>e?.code==='permission-denied'?'База не дозволяє: опублікуйте нові правила Firestore.':'Не вдалося. Перевірте інтернет.';
-const thread=(host,id,name)=>{const u=me(),w=el('div','sth'),list=el('div','sm'),say=el('small'),f=el('form'),t=el('textarea'),b=el('button','','Надіслати');t.rows=2;t.maxLength=1000;t.placeholder='Ваше повідомлення';t.setAttribute('aria-label','Повідомлення');say.setAttribute('role','status');list.setAttribute('aria-live','polite');f.append(t,b);w.append(list,say,f);host.append(w);
+const thread=(host,id,name,idea)=>{const u=me(),w=el('div','sth'),list=el('div','sm'),say=el('small'),f=el('form'),t=el('textarea'),b=el('button','','Надіслати');t.rows=2;t.maxLength=1000;t.placeholder='Ваше повідомлення';t.setAttribute('aria-label','Повідомлення');say.setAttribute('role','status');list.setAttribute('aria-live','polite');f.append(t,b);w.append(list,say,f);host.append(w);
 if(id!==u.uid){const q=el('div','yq');for(const[label,text]of[['Перевіряємо','Дякуємо за звернення! Ми вже перевіряємо ваше питання й невдовзі відповімо.'],['Потрібні деталі','Опишіть, будь ласка, докладніше, що сталося. За можливості надішліть скриншот.'],['Вирішено','Ваше питання вирішено. Якщо щось залишилось незрозумілим, напишіть нам.']]){const x=el('button','',label);x.type='button';x.onclick=e=>{e.stopPropagation();if(b.disabled)return;t.value=text;f.requestSubmit()};q.append(x)}w.insertBefore(q,f)}
-let off=()=>{};off=ref(id).collection('messages').orderBy('ts','desc').limit(100).onSnapshot(q=>{if(!w.isConnected)return off();const all=q.docs.map(d=>d.data()).reverse().filter(m=>id!==u.uid||m.ts>(window.ysupHidden?.(id)||0));if(id!==u.uid&&all.length)document.querySelector('.yrow.on')?.done?.(all[all.length-1].from===u.uid);list.replaceChildren(...all.map(m=>el('p',m.from===u.uid?'me':'',String(m.text))));if(id===u.uid&&all.length&&all[all.length-1].from===u.uid)list.append(el('p','auto','Дякуємо за звернення! Ми незабаром з вами зв’яжемось.'));list.scrollTop=list.scrollHeight},e=>say.textContent=why(e));
-f.onsubmit=async e=>{e.preventDefault();e.stopPropagation();const text=t.value.trim();if(!text||b.disabled)return;b.disabled=true;say.textContent='';const ts=Date.now();
+let off=()=>{};off=ref(id).collection('messages').orderBy('ts','desc').limit(100).onSnapshot(q=>{if(!w.isConnected)return off();const all=q.docs.map(d=>d.data()).reverse().filter(m=>id!==u.uid||m.ts>(window.ysupHidden?.(id)||0));if(id!==u.uid&&all.length)document.querySelector('.yrow.on')?.done?.(all[all.length-1].from===u.uid);list.replaceChildren(...all.map(m=>el('p',m.from===u.uid?'me':'',String(m.text))));if(id===u.uid&&all.length&&all[all.length-1].from===u.uid)list.append(el('p','auto',String(all[all.length-1].text).startsWith('💡')?'Дякуємо за відгук! Ми читаємо всі ідеї та пропозиції.':'Дякуємо за звернення! Ми незабаром з вами зв’яжемось.'));list.scrollTop=list.scrollHeight},e=>say.textContent=why(e));
+f.onsubmit=async e=>{e.preventDefault();e.stopPropagation();let text=t.value.trim();if(!text||b.disabled)return;if(idea)text=('💡 '+text).slice(0,1000);b.disabled=true;say.textContent='';const ts=Date.now();
 try{await ref(id).set({name:String(name).slice(0,80),last:text.slice(0,200),ts});await ref(id).collection('messages').add({from:u.uid,text,ts});t.value=''}catch(x){say.textContent=why(x)}b.disabled=false};
 t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();f.requestSubmit()}}};
 const FAQ=[['Як додати оголошення?','Натисніть «+ Додати оголошення» вгорі, додайте фото, назву, ціну та опис і натисніть «Опублікувати».'],['Як зв’язатися з продавцем?','Відкрийте оголошення й натисніть «Написати продавцю».'],['Як оформити покупку?','Напишіть продавцю й натисніть «Купити товар» у чаті. Продавець підтверджує замовлення.'],['Як повернути товар?','Повернути товар можна протягом 14 днів, якщо збережено його вигляд і чек.'],['Як поскаржитися на користувача?','Відкрийте переписку з ним і натисніть «Поскаржитись».']];
 window.ysupport={open(){open_('Підтримка','<div class="sup"></div>');const box=page.querySelector('.sup')||document.querySelector('.sup');if(!box)return;box.append(...FAQ.map(([q,a])=>{const d=el('details');d.append(el('summary','',q),el('p','',a));return d}));
 const go=el('button','','Зв’язатись');go.type='button';const note=el('p');box.append(go,note);go.onclick=e=>{e.stopPropagation();const u=me();if(!u){note.textContent='Увійдіть, щоб написати нам.';return}window.ysupport.chat()}},
-chat(){const u=me();if(!u)return;if(!page.querySelector('.ysplit'))window.ychatList();page.querySelector('.ysplit .ctabs [data-k=sup][aria-pressed=false]')?.click();const dlg=window.ydlg('YARD Підтримка ✓','Офіційний чат','Y');if(!dlg)return;dlg.body.parentElement.classList.add('offpane');dlg.body.append(el('p','hello','Вітаємо! Опишіть ваше питання.'));window.ysupTrash?.(dlg,u.uid);thread(dlg.body,u.uid,u.displayName||u.email||'Користувач')},
+idea(){if(!me()){open_('Ідеї та пропозиції','<p>Увійдіть, щоб надіслати ідею чи пропозицію.</p>');return}this.chat(true)},
+chat(idea){const u=me();if(!u)return;if(!page.querySelector('.ysplit'))window.ychatList();page.querySelector('.ysplit .ctabs [data-k=sup][aria-pressed=false]')?.click();const dlg=window.ydlg('YARD Підтримка ✓','Офіційний чат','Y');if(!dlg)return;dlg.body.parentElement.classList.add('offpane');dlg.body.append(el('p','hello',idea?'Поділіться ідеєю чи пропозицією.':'Вітаємо! Опишіть ваше питання.'));window.ysupTrash?.(dlg,u.uid);thread(dlg.body,u.uid,u.displayName||u.email||'Користувач',idea)},
 row(){const b=el('button','suprow');b.type='button';b.append(el('i','','Y'),el('b','','YARD Підтримка ✓'),el('small','','Офіційний чат'));b.onclick=e=>{e.stopPropagation();window.ysupport.chat()};return b},
 async inbox(box,tabs){const show=(...n)=>box.replaceChildren(tabs(),window.ysupport.row(),...n);show(el('p','','Завантаження…'));try{const q=await firebase.firestore().collection('support').orderBy('ts','desc').limit(100).get();if(!box.isConnected)return;if(!q.docs.length)return show(el('p','','Звернень ще немає.'));
 show(...q.docs.map(d=>{const x=d.data(),name=x.name||'Користувач',r=window.yrow(name,x.last||'',x.ts);
@@ -3924,4 +3925,315 @@ html body #page#page .ed-adj .ed-bar button{all:unset;position:absolute;top:10px
 html body #page#page .ed-adj .ed-bar button[data-a=no]{left:10px}html body #page#page .ed-adj .ed-bar button[data-a=ok]{right:10px}
 html body #page#page .ed-adj input[type=range]{position:absolute;left:25%;width:50%;bottom:12px;margin:0;padding:0;border:0!important;background:transparent;accent-color:#161616;filter:drop-shadow(0 0 2px #fff)}</style>
 <style id="ed-gap">@media(max-width:700px){html body #page#page .ed>input[name=t]{display:block;margin:0 0 16px!important}}</style>
+<style id="rng-css">html body #page#page .flt>label.rng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:0 12px;padding:8px 20px}
+html body #page#page .flt>label.rng::before{content:attr(data-t);grid-column:1/-1;font-size:11px;color:#8a8a8f}
+html body #page#page .flt>label.rng .dd{min-width:0;height:auto}
+html body #page#page .flt>label.rng .dd-b{display:flex;justify-content:flex-start;gap:6px;height:28px;padding:0;background:none;border:0;border-bottom:1px solid #ddd;border-radius:0;font-size:15px;overflow:hidden}
+html body #page#page .flt>label.rng .dd-b::before{font-size:13px;color:#8a8a8f}
+html body #page#page .flt>label.rng .dd-b::after{margin-left:auto}
+html body #page#page .flt>label.rng select:first-of-type+.dd .dd-b::before{content:"від"}
+html body #page#page .flt>label.rng select:last-of-type+.dd .dd-b::before{content:"до"}
+html body #page#page .flt>label.rng select:last-of-type+.dd .dd-l{left:auto;right:0}
+@media(max-width:700px){html body #page#page .flt>label.rng{padding:8px 14px}}</style>
+<script id="models">(()=>{const page=document.getElementById('page');if(!page)return;
+const M={'Легкові авто':`Acura:ILX,MDX,RDX,TLX
+Alfa Romeo:147,156,159,Giulia,Giulietta,Stelvio
+Audi:80,100,A1,A3,A4,A5,A6,A7,A8,Q2,Q3,Q5,Q7,Q8,TT,e-tron
+BMW:1 серія,2 серія,3 серія,4 серія,5 серія,7 серія,X1,X3,X4,X5,X6,X7,i3,i4,iX
+BYD:Atto 3,Dolphin,Han,Seal,Song Plus,Yuan
+Cadillac:CTS,Escalade,SRX,XT5
+Chery:Amulet,QQ,Tiggo 4,Tiggo 7,Tiggo 8
+Chevrolet:Aveo,Bolt,Captiva,Cruze,Lacetti,Malibu,Niva,Volt
+Chrysler:200,300C,Pacifica,Voyager
+Citroën:Berlingo,C1,C3,C4,C5,C-Elysee,Jumpy
+Dacia:Dokker,Duster,Lodgy,Logan,Sandero
+Daewoo:Gentra,Lanos,Matiz,Nexia,Nubira,Sens
+Dodge:Caliber,Challenger,Charger,Durango,Journey,Ram
+Fiat:500,Doblo,Ducato,Punto,Scudo,Tipo
+Ford:C-Max,EcoSport,Edge,Escape,Explorer,F-150,Fiesta,Focus,Fusion,Kuga,Mondeo,Mustang,Transit
+Geely:CK,Coolray,Emgrand,Atlas,MK
+Honda:Accord,Civic,CR-V,HR-V,Jazz,Pilot
+Hyundai:Accent,Creta,Elantra,Getz,i10,i20,i30,Ioniq,Kona,Santa Fe,Sonata,Tucson
+Infiniti:FX,Q50,QX50,QX60,QX80
+Jaguar:F-Pace,XE,XF,XJ
+Jeep:Cherokee,Compass,Grand Cherokee,Renegade,Wrangler
+Kia:Carens,Ceed,Cerato,Niro,Optima,Picanto,Rio,Sorento,Soul,Sportage
+Land Rover:Defender,Discovery,Freelander,Range Rover,Range Rover Sport,Evoque
+Lexus:ES,GS,GX,IS,LS,LX,NX,RX,UX
+Mazda:2,3,5,6,CX-3,CX-30,CX-5,CX-7,CX-9,MX-5
+Mercedes-Benz:A-Class,B-Class,C-Class,E-Class,S-Class,CLA,CLS,GLA,GLC,GLE,GLS,G-Class,Vito,V-Class,Sprinter
+MG:3,4,5,HS,ZS
+Mini:Cooper,Clubman,Countryman
+Mitsubishi:ASX,Colt,Eclipse Cross,L200,Lancer,Outlander,Pajero
+Nissan:Juke,Leaf,Micra,Note,Pathfinder,Patrol,Primera,Qashqai,Rogue,Tiida,X-Trail
+Opel:Astra,Combo,Corsa,Insignia,Meriva,Mokka,Omega,Vectra,Vivaro,Zafira
+Peugeot:206,207,208,301,307,308,407,508,2008,3008,5008,Partner
+Porsche:911,Cayenne,Macan,Panamera,Taycan
+Renault:Captur,Clio,Duster,Fluence,Kadjar,Kangoo,Koleos,Laguna,Logan,Megane,Sandero,Scenic,Trafic
+Seat:Altea,Arona,Ateca,Ibiza,Leon,Toledo
+Skoda:Fabia,Kamiq,Karoq,Kodiaq,Octavia,Rapid,Roomster,Scala,Superb,Yeti
+Subaru:Forester,Impreza,Legacy,Outback,XV
+Suzuki:Grand Vitara,Jimny,Swift,SX4,Vitara
+Tesla:Model 3,Model S,Model X,Model Y,Cybertruck
+Toyota:Auris,Avensis,Camry,C-HR,Corolla,Highlander,Hilux,Land Cruiser,Land Cruiser Prado,Prius,RAV4,Yaris
+Volkswagen:Amarok,Bora,Caddy,Golf,ID.3,ID.4,Jetta,Passat,Polo,Sharan,Tiguan,Touareg,Touran,Transporter
+Volvo:S40,S60,S80,S90,V40,V60,V90,XC40,XC60,XC90
+ЗАЗ:Forza,Lanos,Sens,Vida,Славута,Таврія,968
+ВАЗ:2101,2103,2105,2106,2107,2108,2109,21099,2110,2115,Kalina,Priora,Niva`,
+'Мотоцикли':`Aprilia:RS 125,RSV4,Tuono,SR 50
+Bajaj:Boxer,Dominar 400,Pulsar
+Benelli:302S,502C,TRK 502
+Beta:RR 250,RR 300,Xtrainer
+BSE:J1,J2,Z1,Z4
+BMW Motorrad:F 750 GS,F 900 R,G 310 R,R 1250 GS,R 1300 GS,S 1000 RR
+CFMoto:300NK,450SR,650MT,800MT,CForce
+Ducati:Monster,Multistrada,Panigale,Scrambler,Diavel
+Geon:Dakar,Scrambler,Terrax,X-Road
+GasGas:EC 250,EC 300,MC 450
+Harley-Davidson:Sportster,Softail,Street Glide,Fat Boy,Pan America
+Honda:Africa Twin,CB500,CB650R,CBR600RR,CRF250,Dio,Gold Wing,PCX,Shadow
+Husqvarna:FE 350,TE 300,Svartpilen,Vitpilen
+Indian:Chief,Scout,Chieftain
+Kawasaki:ER-6n,Ninja 400,Ninja ZX-6R,Versys,Vulcan,Z650,Z900
+KTM:125 Duke,390 Duke,690 SMC R,890 Adventure,300 EXC
+Lifan:KP200,KPT 200,LF150
+Loncin:LX200,LX250,Voge
+Moto Guzzi:V7,V85 TT,V100
+MV Agusta:Brutale,F3,Dragster
+Piaggio:Beverly,Liberty,MP3,Vespa
+Royal Enfield:Classic 350,Himalayan,Meteor 350,Interceptor 650
+Suzuki:Address,Bandit,Burgman,DR-Z400,GSX-R600,GSX-R1000,SV650,V-Strom
+Triumph:Bonneville,Speed Triple,Street Triple,Tiger
+Yamaha:FZ6,Jog,MT-07,MT-09,R1,R6,TMAX,Ténéré 700,WR250,XMAX`,
+'Вантажівки':`DAF:CF,LF,XF,XG
+MAN:TGA,TGL,TGM,TGS,TGX
+Mercedes-Benz:Actros,Atego,Axor,Arocs
+Volvo:FH,FL,FM,FMX
+Scania:G-серія,P-серія,R-серія,S-серія
+Iveco:Daily,Eurocargo,Stralis,S-Way
+Renault:Magnum,Premium,Midlum,T-серія
+Ford:Cargo,F-MAX
+Isuzu:NLR,NMR,NPR,NQR
+КамАЗ:4308,5320,5511,6520,65115
+МАЗ:4370,5337,5440,5516,6430
+ЗІЛ:130,131,5301
+КрАЗ:255,256,65055
+ГАЗ:53,3307,3309,Газель,Valdai
+Fuso:Canter,Fighter
+Hino:300,500,700
+Foton:Auman,Aumark
+JAC:N56,N75,N120
+Mitsubishi:Canter`,
+'Спецтехніка':`МТЗ:80,82,892,920,1221
+ЮМЗ:6,8040
+John Deere:6M,7R,8R,S-серія
+Claas:Arion,Axion,Lexion,Tucano
+Case:Magnum,Puma,580
+New Holland:T6,T7,T8,CX
+Caterpillar:320,330,428,D6,950
+Komatsu:PC200,PC300,D65,WA380
+JCB:3CX,4CX,JS220,531-70
+Bobcat:S530,S650,E35,T590
+Kubota:B-серія,L-серія,M-серія,KX`,
+'Смартфони':`Apple:iPhone 11,iPhone 12,iPhone 13,iPhone 14,iPhone 15,iPhone 15 Pro,iPhone 16,iPhone 16 Pro,iPhone 16 Pro Max,iPhone 17,iPhone 17 Pro,iPhone 17 Pro Max,iPhone Air,iPhone SE
+Samsung:Galaxy A16,Galaxy A26,Galaxy A36,Galaxy A56,Galaxy S23,Galaxy S24,Galaxy S24 Ultra,Galaxy S25,Galaxy S25 Ultra,Galaxy Z Flip7,Galaxy Z Fold7
+Xiaomi:13T,14T,15,15 Ultra,15T,Mi 11
+Redmi:Note 12,Note 13,Note 14,Note 14 Pro,13C,14C,15C
+Poco:C75,F6,F7,M7 Pro,X6 Pro,X7,X7 Pro
+Google:Pixel 7,Pixel 8,Pixel 8a,Pixel 9,Pixel 9 Pro,Pixel 10,Pixel 10 Pro
+Huawei:P30,P40,Pura 70,Mate 60,nova 13
+Honor:200,400,Magic6 Pro,Magic7 Pro,X8c,X9c
+Motorola:Edge 50,Edge 60,Moto G35,Moto G55,Moto G85,Razr 60
+Nokia:105,3310,G22,G42,X30
+OnePlus:12,13,13R,Nord 4,Nord CE4
+Oppo:A60,A80,Find X8,Reno12,Reno13
+Realme:12,13,14 Pro,C65,C75,GT 7
+Sony:Xperia 1 VI,Xperia 5 V,Xperia 10 VI
+Tecno:Camon 40,Pova 7,Spark 30,Spark 40
+Infinix:Hot 50,Note 50,Smart 9
+Vivo:V40,V50,X200,Y36
+Nothing:Phone (2),Phone (3),Phone (3a)`,
+'Ноутбуки':`Apple:MacBook Air 13,MacBook Air 15,MacBook Pro 13,MacBook Pro 14,MacBook Pro 16
+Acer:Aspire,Extensa,Nitro,Predator,Swift,TravelMate
+Asus:ExpertBook,ROG Strix,ROG Zephyrus,TUF Gaming,VivoBook,ZenBook
+Dell:Inspiron,Latitude,Precision,Vostro,XPS,G15
+HP:250,EliteBook,Envy,Omen,Pavilion,ProBook,Spectre,Victus,ZBook
+Lenovo:IdeaPad,Legion,LOQ,ThinkBook,ThinkPad,V15,Yoga
+MSI:Cyborg,Katana,Modern,Prestige,Stealth,Thin
+Gigabyte:Aero,Aorus,G5
+Huawei:MateBook 14,MateBook D15,MateBook D16
+Microsoft:Surface Laptop,Surface Laptop Studio
+Razer:Blade 14,Blade 16,Blade 18
+Samsung:Galaxy Book4,Galaxy Book5
+Alienware:m16,x16,Area-51`,
+'Планшети':`Apple:iPad,iPad mini,iPad Air 11,iPad Air 13,iPad Pro 11,iPad Pro 13
+Samsung:Galaxy Tab A9,Galaxy Tab A11,Galaxy Tab S9,Galaxy Tab S10,Galaxy Tab S11
+Xiaomi:Pad 6,Pad 7,Pad 7 Pro,Redmi Pad 2,Redmi Pad SE
+Lenovo:Tab M10,Tab M11,Tab P12,Idea Tab,Legion Tab
+Huawei:MatePad 11.5,MatePad Pro,MatePad SE
+Honor:Pad 9,Pad X8a,Pad X9
+Realme:Pad 2,Pad Mini
+Microsoft:Surface Go,Surface Pro
+Amazon:Fire 7,Fire HD 8,Fire HD 10
+Google:Pixel Tablet
+OnePlus:Pad 2,Pad 3,Pad Go
+Oppo:Pad 3,Pad Air
+PocketBook:Verse,Era,InkPad 4
+reMarkable:2,Paper Pro
+Wacom:Cintiq,Intuos,One`,
+'Смарт-годинники':`Apple:Watch SE,Watch Series 9,Watch Series 10,Watch Series 11,Watch Ultra 2,Watch Ultra 3
+Samsung:Galaxy Watch6,Galaxy Watch7,Galaxy Watch8,Galaxy Watch Ultra,Galaxy Fit3
+Xiaomi:Smart Band 8,Smart Band 9,Smart Band 10,Watch S4,Redmi Watch 5
+Garmin:Fenix 7,Fenix 8,Forerunner 265,Forerunner 965,Venu 3,Instinct 3
+Huawei:Band 10,Watch Fit 4,Watch GT 5,Watch GT 6
+Amazfit:Active 2,Balance,Bip 6,GTR 4,T-Rex 3
+Google:Pixel Watch 2,Pixel Watch 3,Pixel Watch 4`,
+'Годинники':`Casio:G-Shock,Edifice,Baby-G,Pro Trek,Vintage
+Seiko:5 Sports,Presage,Prospex
+Citizen:Eco-Drive,Promaster,Tsuyosa
+Orient:Bambino,Kamasu,Mako
+Tissot:Gentleman,PRX,Seastar,T-Race`,
+'Навушники':`Apple:AirPods 2,AirPods 3,AirPods 4,AirPods Pro 2,AirPods Pro 3,AirPods Max
+Sony:WH-1000XM4,WH-1000XM5,WH-1000XM6,WF-1000XM5,WH-CH520
+JBL:Tune 520BT,Tune 770NC,Wave Beam,Live 770NC,Quantum 100
+Samsung:Galaxy Buds FE,Galaxy Buds3,Galaxy Buds3 Pro
+Marshall:Major IV,Major V,Minor IV,Monitor III
+Bose:QuietComfort,QuietComfort Ultra
+HyperX:Cloud II,Cloud III,Cloud Stinger 2`,
+'Ігрові приставки':`Sony:PlayStation 3,PlayStation 4,PlayStation 4 Slim,PlayStation 4 Pro,PlayStation 5,PlayStation 5 Slim,PlayStation 5 Pro,PS Portal,PS Vita
+Microsoft:Xbox 360,Xbox One,Xbox Series S,Xbox Series X
+Nintendo:3DS,Switch,Switch Lite,Switch OLED,Switch 2
+Valve:Steam Deck LCD,Steam Deck OLED
+Asus:ROG Ally,ROG Ally X
+Lenovo:Legion Go,Legion Go S`,
+'Телевізори':`Samsung:Crystal UHD,QLED,Neo QLED,OLED,The Frame
+LG:UHD,QNED,NanoCell,OLED B4,OLED C4,OLED C5
+Sony:Bravia 3,Bravia 7,Bravia 8
+TCL:P6K,C6K,C7K
+Hisense:A6,E7,U7,U8
+Kivi:U710,U740,H740`,
+'Монітори':`Samsung:Odyssey G3,Odyssey G5,Odyssey G7,ViewFinity S6
+LG:UltraGear,UltraWide,UltraFine
+Dell:P-серія,S-серія,UltraSharp,Alienware
+Asus:ProArt,ROG Swift,TUF Gaming
+AOC:24G2,27G2,24B2
+MSI:G24,G27,MAG,MPG`,
+'Фотоапарати':`Canon:EOS 600D,EOS 90D,EOS R50,EOS R6,EOS R8,PowerShot
+Nikon:D3500,D5600,D750,Z50,Z6,Z8
+Sony:A6400,A6700,A7 III,A7 IV,ZV-E10
+Fujifilm:Instax Mini,X100VI,X-T5,X-T30
+Panasonic:Lumix G,Lumix S
+Olympus:OM-D E-M10,PEN`,
+'Дрони':`DJI:Mini 3,Mini 4 Pro,Mini 5 Pro,Air 3,Air 3S,Mavic 3,Mavic 4 Pro,Avata 2,Neo,Matrice
+Autel:EVO Lite,EVO II,EVO Max
+FIMI:X8 Mini,X8 SE`,
+'Екшн-камери':`GoPro:Hero 10,Hero 11,Hero 12,Hero 13,Max
+DJI:Osmo Action 4,Osmo Action 5 Pro,Osmo Pocket 3
+Insta360:Ace Pro 2,X3,X4,X5,GO 3S`,
+'Відеокарти':`NVIDIA GeForce:GTX 1060,GTX 1660,RTX 2060,RTX 3060,RTX 3070,RTX 3080,RTX 4060,RTX 4070,RTX 4080,RTX 4090,RTX 5060,RTX 5070,RTX 5080,RTX 5090
+AMD Radeon:RX 580,RX 6600,RX 6700 XT,RX 7600,RX 7800 XT,RX 9060 XT,RX 9070,RX 9070 XT
+Intel Arc:A750,A770,B570,B580`,
+'Холодильники':`Bosch:Serie 2,Serie 4,Serie 6,Serie 8
+Samsung:RB34,RB38,Side-by-Side RS
+LG:GA-B459,GA-B509,InstaView
+Gorenje:NRK6,NRK619
+Beko:CNA,RCNA`,
+'Пральні машини':`Bosch:Serie 2,Serie 4,Serie 6,Serie 8
+Samsung:AddWash,EcoBubble
+LG:AI DD,TurboWash
+Electrolux:PerfectCare 600,PerfectCare 700
+Beko:ProSmart,SteamCure`,
+'Велосипеди':`Giant:ATX,Talon,Escape,Defy
+Trek:Marlin,FX,Domane
+Specialized:Rockhopper,Sirrus,Allez
+Merida:Big.Nine,Big.Seven,Crossway,Scultura
+Cube:Aim,Analog,Nature
+Comanche:Niagara,Tomahawk
+Discovery:Rider,Trek
+Formula:Dakar,Thor`,
+'Самокати':`Xiaomi:Electric Scooter 4,Electric Scooter 4 Pro,Electric Scooter 5
+Segway:Ninebot E2,Ninebot F2,Ninebot Max G2
+Ninebot:E2,F2,Max G30,Max G2
+Kugoo:S3,M4 Pro,G2 Pro`,
+'Електросамокати':`Xiaomi:Electric Scooter 4,Electric Scooter 4 Pro,Electric Scooter 5
+Segway:Ninebot E2,Ninebot F2,Ninebot Max G2
+Kugoo:S3,M4 Pro,G2 Pro`,
+'Електровелосипеди':`Xiaomi:Himo C20,Himo Z20
+Cube:Reaction Hybrid,Touring Hybrid
+Giant:Talon E+,Explore E+`,
+'Електроінструмент':`Bosch:GSR,GSB,GBH,GWS
+Makita:DDF,DHP,HR,GA
+DeWalt:DCD,DCF,DCH,DWE
+Milwaukee:M12,M18
+Metabo:BS,SB,W
+Dnipro-M:CD-серія,GL-серія,DHR`,
+'Водний транспорт':`Yamaha:FX,VX,GP,EX (гідроцикли),F (мотори)
+Sea-Doo:GTI,GTX,RXP,Spark
+Mercury:FourStroke,Verado
+Suzuki:DF-серія
+Tohatsu:M-серія,MFS
+Kolibri:K-серія,KM-серія
+Bark:BT-серія,BN-серія`,
+'Причепи':`Кремень:КРД,ПГМФ
+Лев:Лев-11,Лев-16,Лев-21
+Schmitz:S.CS,S.KO
+Krone:Profi Liner,Cool Liner
+Wielton:Curtain Master,NW`,
+'Електроінструменти':`Bosch:GSR,GSB,GBH,GWS
+Makita:DDF,DHP,HR,GA
+DeWalt:DCD,DCF,DCH,DWE
+Milwaukee:M12,M18
+Metabo:BS,SB,W
+Dnipro-M:CD-серія,GL-серія,DHR`};
+for(const k in M)if(k!=='Запчастини')M[k]=Object.fromEntries(M[k].split('\n').map(l=>{const[b,m]=l.split(':');return[b,m.split(',')]}));M['Запчастини']=M['Легкові авто'];
+const kept=new WeakMap;
+const put=(s,cat,form)=>{const host=s.closest('label');if(!host)return;const list=M[cat]?.[s.value],key=cat+'|'+s.value;let n=host.parentNode.querySelector(':scope>label.mdl');
+if(n&&n.dataset.k===key&&list)return;n?.remove();if(!list)return;
+n=document.createElement('label');n.className='mdl';n.dataset.k=key;if(form)n.append('Модель');const x=document.createElement('select');
+if(form)x.dataset.fl='Модель';else x.setAttribute('aria-label','Модель');
+x.add(new Option(form?'Не вказано':'Модель',''));[...list,'Інша модель'].forEach(m=>x.add(new Option(m)));
+if(form){const b=host.closest('.ed-f'),v=kept.get(b)||b?.saved?.['Модель'];if(list.includes(v)||v==='Інша модель')x.value=v}
+n.append(x);host.after(n)};
+const sync=()=>{const h=page.querySelector('h2')?.textContent.trim();page.querySelectorAll('.flt select:is([aria-label="Марка"],[aria-label="Бренд"],[aria-label="Марка авто"])').forEach(s=>put(s,h,false));
+page.querySelectorAll('select:is([data-fl="Марка"],[data-fl="Бренд"],[data-fl="Марка авто"])').forEach(s=>put(s,(s.closest('form')||page).querySelector('[name=sub]')?.value,true))};
+['input','change'].forEach(t=>addEventListener(t,e=>{const s=e.target;if(s.dataset?.fl==='Модель')kept.set(s.closest('.ed-f'),s.value);else if(s.matches?.('select'))sync()},true));
+addEventListener('click',e=>{if(e.target.closest?.('.flt>button'))setTimeout(sync)},true);
+new MutationObserver(sync).observe(page,{childList:true,subtree:true});sync()})();</script>
+<style>html body #page#page .flt .dd-b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html body #page#page .flt label,html body #page#page .flt .dd{min-width:0}</style><style id="idea-css">html body footer.services.perks.perks{grid-template-columns:repeat(5,1fr) auto!important}@media(max-width:700px){html body footer.services.perks.perks{grid-template-columns:1fr 1fr!important}}</style>
+<script id="idea">(()=>{const put=()=>{const a=document.querySelector('.services.perks [data-k="Підтримка"]');if(!a||a.parentNode.querySelector('[data-k="Ідеї"]'))return;const b=document.createElement('span');b.dataset.k='Ідеї';b.className='click';b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label','Ідеї та пропозиції');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.500 10.900c.6.5 1 1.3 1 2.100h5c0-.8.4-1.600 1-2.100A6 6 0 0012 3z"/></svg><em>Ідеї та пропозиції</em>';a.after(b)};
+new MutationObserver(put).observe(document.body,{childList:true,subtree:true});put();
+const go=e=>{if(!e.target.closest?.('[data-k="Ідеї"]'))return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopImmediatePropagation();window.ysupport?.idea();scrollTo(0,0)};
+addEventListener('click',go,true);addEventListener('keydown',go,true)})();</script>
+<style id="imp-css">#page .imp{display:grid;gap:10px;margin:0 0 16px}#page .imp>button{justify-self:start;padding:11px 16px;border:1px solid #161616;border-radius:12px;font-weight:600}#page .imp small{color:#777}#page .imp-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center}#page .imp-row img{width:52px;height:52px;object-fit:cover;border-radius:10px}#page .imp-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#page .imp-row button{padding:8px 12px;border:1px solid #e2e2e5;border-radius:10px}</style>
+<script id="imp">(()=>{const page=document.getElementById('page');if(!page)return;const MAX=5,HOUR=36e5,drafts=[];let busy=false,msg='';
+const uid=()=>{try{return firebase.auth().currentUser?.uid||'guest'}catch(e){return'guest'}};
+const used=()=>{try{return JSON.parse(localStorage.getItem('yard-imp-'+uid())||'[]').filter(t=>Date.now()-t<HOUR)}catch(e){return[]}};
+const mark=()=>{try{localStorage.setItem('yard-imp-'+uid(),JSON.stringify([...used(),Date.now()]))}catch(e){}};
+const lib=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+const parse=text=>{const lines=String(text).split('\n').map(x=>x.trim()).filter(x=>(x.match(/[\p{L}\d]/gu)||[]).length>2);
+const PR=/(\d[\d \u00a0.,]*)\s*(грн|₴|uah|\$|€)|(\$|€)\s*(\d[\d ]*)/i,m=lines.map(l=>l.match(PR)).find(Boolean);
+const price=m?String(m[1]||m[4]).replace(/[.,]\d{2}$/,'').replace(/\D/g,''):'',cur=m?(m[2]||m[3]):'';
+const phone=(String(text).match(/(?:\+?38)?[ (-]*0\d{2}[ )-]*\d{3}[ -]?\d{2}[ -]?\d{2}/)||[''])[0].trim();
+const good=lines.filter(l=>!PR.test(l)&&(l.match(/\p{L}/gu)||[]).length>5);
+const k=good.findIndex(l=>/^(опис|описание|description)/i.test(l));
+const title=(good.find((l,i)=>i!==k&&l.length>=15)||good[0]||'').slice(0,80);
+const desc=(k>=0?good.slice(k+1):good.filter(l=>!title||!l.startsWith(title))).join('\n').slice(0,1000);
+return{title,price,cur,phone,desc}};
+const draw=()=>{const box=page.querySelector('.imp-list'),note=page.querySelector('.imp small');if(!box)return;note.textContent=msg||`Залишилось ${Math.max(0,MAX-used().length)} з ${MAX} скріншотів на годину.`;
+box.replaceChildren(...drafts.map((d,i)=>{const r=document.createElement('div');r.className='imp-row';const im=new Image();im.src=d.url;im.alt='';const s=document.createElement('span');s.textContent=(d.done?'✓ ':'')+(d.title||'Без назви')+(d.price?' · '+d.price+' '+d.cur:'');
+const a=document.createElement('button'),x=document.createElement('button');a.type=x.type='button';a.textContent='Перевірити';x.textContent='✕';x.setAttribute('aria-label','Прибрати');
+a.onclick=e=>{e.stopPropagation();fill(d)};x.onclick=e=>{e.stopPropagation();URL.revokeObjectURL(d.url);drafts.splice(i,1);draw()};r.append(im,s,a,x);return r}))};
+const fill=d=>{const f=page.querySelector('.myform');if(!f)return;const set=(n,v)=>{const x=f.querySelector(`[name=${n}]`);if(!x)return;x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))};
+set('t',d.title);set('p',/\$|€/.test(d.cur)?'':d.price);set('d',d.desc);if(d.phone)set('phone',d.phone);
+const inp=f.querySelector('[name=img]');if(inp&&!d.done){const t=new DataTransfer();t.items.add(d.file);inp.files=t.files;inp.dispatchEvent(new Event('change',{bubbles:true}))}
+d.done=true;msg=/\$|€/.test(d.cur)?`Ціна на скріншоті ${d.price} ${d.cur}: впишіть її в гривнях.`:'Перевірте й виправте поля, за потреби обріжте фото.';draw();f.querySelector('[name=t]')?.scrollIntoView({block:'center',behavior:'smooth'})};
+const run=async files=>{if(busy)return;const left=MAX-used().length,list=[...files].slice(0,Math.max(0,left));if(!list.length){msg='Ліміт 5 скріншотів на годину вичерпано.';return draw()}
+busy=true;let w;try{msg='Завантажую розпізнавання…';draw();await lib();w=await Tesseract.createWorker(['ukr','rus','eng']);
+for(const[i,file]of list.entries()){msg=`Розпізнаю ${i+1} з ${list.length}…`;draw();const{data}=await w.recognize(file);mark();drafts.push({...parse(data.text),file,url:URL.createObjectURL(file)});draw()}
+msg='Готово. Натисніть «Перевірити» біля кожного.'+(files.length>list.length?' Решту пропущено через ліміт.':'')}catch(e){msg='Не вдалося розпізнати. Перевірте інтернет і спробуйте ще раз.'}finally{await w?.terminate();busy=false;draw()}};
+const attach=()=>{const f=page.querySelector('.myform [data-my=save][data-n="-1"]')?.closest('.myform');if(!f||f.querySelector('.imp'))return;
+const b=document.createElement('div');b.className='imp';b.innerHTML='<button type="button">📷 Перенести оголошення зі скріншотів</button><input type="file" accept="image/*" multiple hidden><small role="status"></small><div class="imp-list"></div>';
+const inp=b.querySelector('input');b.querySelector('button').onclick=e=>{e.stopPropagation();if(uid()==='guest'){msg='Увійдіть в акаунт.';return draw()}msg='';inp.click()};
+inp.onchange=e=>{e.stopPropagation();run([...inp.files]);inp.value=''};f.prepend(b);draw()};
+new MutationObserver(attach).observe(page,{childList:true,subtree:true});attach();window.yimport={parse}})();</script>
 </body></html>
