@@ -4222,7 +4222,7 @@ return{title,price,cur,phone,desc}};
 /* прямокутник фото на скріні: найбільша суцільна пляма, що не є рівним фоном сайту */
 const photoRect=(px,W,H)=>{const n={};for(let i=0;i<px.length;i+=4){const r=px[i],g=px[i+1],b=px[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);if(hi-lo<20&&(lo>232||hi<50)){const k=r<<16|g<<8|b;n[k]=(n[k]||0)+1}}
 const bg=Object.keys(n).filter(k=>n[k]>W*H*.04).sort((a,b)=>n[b]-n[a]).slice(0,3).map(k=>[k>>16,k>>8&255,k&255]);
-const fg=new Uint8Array(W*H);for(let p=0;p<W*H;p++){const i=p*4;fg[p]=bg.some(c=>Math.abs(px[i]-c[0])+Math.abs(px[i+1]-c[1])+Math.abs(px[i+2]-c[2])<7)?0:1}
+const fg=new Uint8Array(W*H);for(let p=0;p<W*H;p++){const i=p*4;fg[p]=bg.some(c=>Math.abs(px[i]-c[0])+Math.abs(px[i+1]-c[1])+Math.abs(px[i+2]-c[2])<(c[0]<50?16:7))?0:1}
 let best=null;const q=new Int32Array(W*H);for(let s=0;s<W*H;s++){if(!fg[s])continue;let h=0,t=0,x0=W,x1=0,y0=H,y1=0;q[t++]=s;fg[s]=0;
 while(h<t){const p=q[h++],x=p%W,y=p/W|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);for(const m of[x?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(m>=0&&m<W*H&&fg[m]){fg[m]=0;q[t++]=m}}
 const w=x1-x0+1,hh=y1-y0+1;if(w>=W*.3&&hh>=H*.18&&t>w*hh*.55&&(!best||t>best.n))best={x:x0,y:y0,w,h:hh,n:t}}
