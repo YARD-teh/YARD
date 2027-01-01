@@ -4280,9 +4280,11 @@ out=out.slice(0,m.offset)+v+out.slice(m.offset+m.length)}return out}catch(e){ret
 /* послуги архітектора: щоб слово «відео» в назві не відправляло в «Електроніку» */
 const guess0=window.yguess;if(guess0)window.yguess=t=>/архітектор|архитектор|архітектурн\S* про[еє]кт|архитектурн\S* проект/i.test(t)?'Ремонт і будівництво':guess0(t);
 const say=(b,m)=>b.querySelector('small[role=status]').textContent=m||`Залишилось ${Math.max(0,MAX-used().length)} з ${MAX} на годину.`;
+/* коротке сповіщення внизу екрана */
+const done=m=>{const t=document.createElement('div');t.className='imp-toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)};
 const run=async b=>{if(busy)return;const f=b.closest('.myform'),q=n=>b.querySelector(`[data-imp=${n}]`),main=q('main').files[0],more=[...q('more').files].slice(0,7),shot=q('shot').files[0];let text=q('text').value.trim();
 if(uid()==='guest')return say(b,'Увійдіть в акаунт.');if(!main)return say(b,'Додайте скрін головного фото.');if(used().length>=MAX)return say(b,'Ліміт 5 оголошень зі скрінів на годину вичерпано.');
-busy=true;let w,added=false;try{say(b,'Додаю фото…');
+busy=true;b.classList.add('busy');let w,added=false;try{say(b,'Додаю фото…');
 /* спершу фото: вони мають додатися, навіть якщо текст не розпізнається */
 const s=await split(main).catch(()=>({photo:main,page:main,cut:false})),key=[main,...more].map(x=>x.name+x.size+x.lastModified).join('|');
 if(!f.isConnected)return;
@@ -4302,12 +4304,19 @@ set('t',d.title);set('p',foreign?'':d.price);set('d',d.desc);
 /* телефон лише з акаунта */
 let tel='';try{tel=JSON.parse(localStorage.getItem('yard-cab'))?.phone||''}catch(e){}try{tel=tel||firebase.auth().currentUser?.phoneNumber||''}catch(e){}set('phone',tel);
 await pick(f,d.title);
-mark();b.key='';b.querySelectorAll('input,textarea').forEach(x=>x.value='');say(b,(foreign?`Ціна на скріні ${d.price} ${d.cur}: впишіть її в гривнях. `:'Перевірте й виправте поля. ')+(s.cut?'':'Фото не вдалося вирізати, додано весь скрін. ')+(d.title?'':'Назву не знайдено. ')+(d.price?'':'Ціну не знайдено. ')+(tel?'':'У кабінеті немає телефону. ')+(desc&&fixed===null?'Правопис не перевірено. ':'')+`Залишилось ${MAX-used().length} з ${MAX}.`)}
-catch(e){console.warn('import',e);say(b,added?'Фото додано, але текст не розпізнано. Перевірте інтернет і натисніть ще раз або впишіть вручну.':'Не вдалося додати фото. Спробуйте скрін у форматі JPG або PNG.')}finally{await w?.en?.terminate();await w?.terminate();busy=false}};
+mark();b.key='';b.querySelectorAll('input,textarea').forEach(x=>x.value='');say(b,'Готово. '+(foreign?`Ціна на скріні ${d.price} ${d.cur}: впишіть її в гривнях. `:'Перевірте й виправте поля. ')+(s.cut?'':'Фото не вдалося вирізати, додано весь скрін. ')+(d.title?'':'Назву не знайдено. ')+(d.price?'':'Ціну не знайдено. ')+(tel?'':'У кабінеті немає телефону. ')+(desc&&fixed===null?'Правопис не перевірено. ':'')+`Залишилось ${MAX-used().length} з ${MAX}.`);done('✓ Готово: оголошення заповнено')}
+catch(e){console.warn('import',e);say(b,added?'Фото додано, але текст не розпізнано. Перевірте інтернет і натисніть ще раз або впишіть вручну.':'Не вдалося додати фото. Спробуйте скрін у форматі JPG або PNG.')}finally{b.classList.remove('busy');await w?.en?.terminate();await w?.terminate();busy=false}};
 const attach=()=>{const f=page.querySelector('.myform [data-my=save][data-n="-1"]')?.closest('.myform');if(!f||f.querySelector('.imp'))return;
 const b=document.createElement('div');b.className='imp';b.innerHTML='<button type="button" data-a="open" style="display:inline-flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Перенести оголошення зі скріншотів</button><div class="imp-box" hidden><label>1. Головний скрін (фото, назва, ціна)<input type="file" accept="image/*" data-imp="main"></label><label>2. Додаткові фото (до 7)<input type="file" accept="image/*" multiple data-imp="more"></label><label>3. Опис: скрін<input type="file" accept="image/*" data-imp="shot"></label><textarea data-imp="text" rows="4" placeholder="або вставте текст тут" aria-label="Текст оголошення"></textarea><button type="button" data-a="go">Заповнити оголошення</button><small>Опис перевіряється на помилки сервісом <a href="https://languagetool.org" target="_blank">LanguageTool</a>.</small></div><small role="status"></small>';
 b.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;e.stopPropagation();if(a==='open'){const x=b.querySelector('.imp-box');x.hidden=!x.hidden}else run(b)});
 ['input','change'].forEach(n=>b.addEventListener(n,e=>e.stopPropagation()));f.prepend(b);say(b)};
 new MutationObserver(attach).observe(page,{childList:true,subtree:true});attach();window.yimport={parse}})();</script>
 <style id="ed-ph-css">html body #page#page .ed :is(input[name=t],input[name=p])::placeholder{color:#a8a8ae!important;-webkit-text-fill-color:#a8a8ae!important;opacity:1}</style>
+<style id="imp-load-css">
+.imp.busy [data-a=go]{opacity:.45;pointer-events:none}
+.imp.busy small[role=status]{display:flex;align-items:center;gap:8px}
+.imp.busy small[role=status]::before{content:"";flex:none;width:14px;height:14px;border:2px solid #8884;border-top-color:currentColor;border-radius:50%;animation:imp-spin .8s linear infinite}
+@keyframes imp-spin{to{transform:rotate(360deg)}}
+.imp-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;background:#161616;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;white-space:nowrap;box-shadow:0 6px 24px #0003}
+</style>
 </body></html>
