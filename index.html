@@ -4230,12 +4230,13 @@ return best&&{x:best.x,y:best.y,w:best.w,h:best.h}};
 /* з головного скріна: фото окремо, а текст читаємо збільшеним (якщо є колонка праворуч від фото — тільки її) */
 const split=async file=>{const im=await createImageBitmap(file),cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const k=Math.min(1,720/im.width),sm=cv(Math.round(im.width*k),Math.round(im.height*k)),sg=sm.getContext('2d',{willReadFrequently:true});sg.drawImage(im,0,0,sm.width,sm.height);
-const r=photoRect(sg.getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height),z=im.width<2000?2:1;
+const r=photoRect(sg.getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height),z=im.height>im.width*1.6?Math.min(2,Math.max(1,1200/im.width)):im.width<2000?2:1;
 const text=(x0,hole)=>{const t=cv((im.width-x0)*z,im.height*z),g=t.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);g.drawImage(im,x0,0,im.width-x0,im.height,0,0,t.width,t.height);if(hole)g.fillRect(hole[0]*z,hole[1]*z,hole[2]*z,hole[3]*z);return t};
 if(!r)return{photo:file,page:text(0),cut:false};
 const x=Math.round(r.x/k),y=Math.round(r.y/k),w=Math.min(im.width-x,Math.round(r.w/k)),h=Math.min(im.height-y,Math.round(r.h/k));
 const c=cv(w,h);c.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)),side=im.width-x-w>im.width*.25;
-return{photo:new File([blob],'photo.jpg',{type:'image/jpeg'}),page:side?text(x+w):text(0,[x,y,w,h]),cut:true}};
+let under=null;if(!side&&im.height>im.width*1.6&&y+h<im.height*.7){under=cv(im.width*z,(im.height-y-h)*z);under.getContext('2d').drawImage(im,0,y+h,im.width,im.height-y-h,0,0,under.width,under.height)}
+return{under,photo:new File([blob],'photo.jpg',{type:'image/jpeg'}),page:side?text(x+w):text(0,[x,y,w,h]),cut:true}};
 /* назва: рядки одразу над ціною (або під нею); ціна: найбільший рядок із валютою */
 const noise=/грн|₴|uah|\$|€|опубліков|опубликов|сьогодні|сегодня|договірн|договорн|приватн|частн|бізнес|бизнес|подзвон|позвон|повідомл|сообщ|написати|написать|купити|купить|кошик|корзин|доставк|наявност|наличи|відправк|отправк|замовит|заказат|відгук|отзыв|^код\b|артикул|оптом|роздріб|розниц|гарант|оплат|продав|rozetka|prom\.ua|olx|^топ\b/i;
 const priceLine=L=>L.filter(l=>/\d\s*(грн|₴|uah|\$|€)/i.test(l.text)&&!/^(від|от)\s/i.test(l.text.trim())).sort((a,b)=>(b.bbox.y1-b.bbox.y0)-(a.bbox.y1-a.bbox.y0))[0];
@@ -4244,7 +4245,7 @@ const pl=priceLine(lines),p=L.findIndex(l=>l.l===pl);
 const walk=d=>{const got=[];let prev=L[p];for(let i=p+d;i>=0&&i<L.length&&got.length<4;i+=d){const l=L[i],gap=d<0?prev.y-l.e:l.y-prev.e;if(!got.length&&!good(l)&&Math.abs(L[p].y-l.y)<L[p].h*9)continue;if(!good(l)||gap>Math.max(l.h,prev.h)*(got.length?1.2:6)||got.length&&Math.abs(l.h-got[0].h)>got[0].h*.4)break;got.push(l);prev=l}return(d<0?got.reverse():got).map(l=>l.t).join(' ')};
 let t=p<0?'':walk(-1)||walk(1);
 if(!t){const G=L.filter(good);if(G.length)t=G.reduce((a,l)=>l.h>a.h*1.12?l:a).t}
-return t.slice(0,80)};
+return t.replace(/(\s+([a-zа-яіїєґ]|[^\p{L}\p{N}\s]+))+$/u,'').slice(0,80)};
 /* марка, модель і колір: вибираємо варіант, який дослівно є в назві */
 const pick=async(f,title)=>{const n=v=>' '+String(v).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ',t=n(title);
 for(const re of[/^(Бренд|Марка|Марка авто|Виробник)$/,/^Модель$/,/^Колір$/]){await new Promise(ok=>setTimeout(ok,60));
@@ -4260,9 +4261,15 @@ if(/^(характеристики|інформація для замовлен�
 if(/(рекламувати|рекламировать)|приватна особа|частное лицо|olx\s*доставка|^стан\s*:/i.test(l))continue;l=l.replace(/`/g,'’');if(/^(id\s*:|перегляд|просмотр|поскаржит|пожаловат|написати|написать|повідомлення$|сообщение$|подзвонити|позвонить|показати|показать|користувач|пользователь|продавець$|продавец$|на olx|на сайті з|місцезнаходження|местоположение|інші оголошення|другие объявления|схожі|похожие|olx доставка|купити з доставкою|купить с доставкой)/i.test(l)){if(out.length)break;continue}
 if((l.match(/\p{L}/gu)||[]).length<3||/^(опубліковано|опубликовано|приватна особа|частное лицо|бізнес$|топ$|в обране)/i.test(l)||/^[\d\s.,]+(грн|₴|uah|\$|€)/i.test(l)||/^(тел\.?:?)?\s*\+?[\d ()-]{10,}$/i.test(l))continue;l=l.replace(h,'');if((l.match(/\p{L}/gu)||[]).length>2)out.push(l.replace(/(\p{L})!(?=\p{L})/gu,'$1і'))}
 return out.reduce((a,l)=>!a?l:a+(!/[.!?:;]$/.test(a)&&/^\p{Ll}/u.test(l)?' ':'\n')+l,'').slice(0,1000)};
+/* латиницю (бренди, моделі) українське читання часом псує: звіряємо з англійським */
+const latin=async(w,img,data)=>{try{if(!w.en)w.en=await Tesseract.createWorker('eng');const E=(await w.en.recognize(img)).data.words.filter(e=>e.confidence>=85&&/^[A-Za-z][A-Za-z_\-]{2,}$/.test(e.text));
+for(const l of data.lines||[])for(const u of l.words||[]){const a=u.bbox,e=E.find(e=>{const b=e.bbox,o=Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));return o>.6*Math.max((a.x1-a.x0)*(a.y1-a.y0),(b.x1-b.x0)*(b.y1-b.y0))});
+if(e&&/\p{L}{3}/u.test(u.text)&&u.confidence<e.confidence&&u.text!==e.text){l.text=l.text.replace(u.text,e.text);data.text=data.text.replace(u.text,e.text)}}}catch(x){console.warn('import',x)}return data};
 /* скрін опису читаємо збільшеним і відкидаємо дрібний шрифт */
-const readShot=async(w,file)=>{const im=await createImageBitmap(file),z=im.width<2000?2:1,c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
-const{data}=await w.recognize(c),all=(data.lines||[]).map(l=>({t:l.text.trim(),h:l.bbox.y1-l.bbox.y0,c:l.confidence})),head=all.findIndex(l=>/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара))?\s*:?(\s+\S{1,2})?$/i.test(l.t)),L=all.slice(head+1),hs=L.map(l=>l.h).sort((a,b)=>a-b),mid=hs[hs.length>>1]||0;
+const readShot=async(w,file)=>{const im=await createImageBitmap(file),z=im.height>im.width*1.6?Math.min(2,Math.max(1,1200/im.width)):im.width<2000?2:1,c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+let{data}=await w.recognize(c);const H=(data.lines||[]).find(l=>/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара))?\s*:?(\s+\S{1,2})?$/i.test(l.text.trim()));
+if(H){const y=Math.max(0,H.bbox.y0-20),d=document.createElement('canvas');d.width=c.width;d.height=c.height-y;d.getContext('2d').drawImage(c,0,-y);data=await latin(w,d,(await w.recognize(d)).data)}
+const all=(data.lines||[]).map(l=>({t:l.text.trim(),h:l.bbox.y1-l.bbox.y0,c:l.confidence})),head=all.findIndex(l=>/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара))?\s*:?(\s+\S{1,2})?$/i.test(l.t)),L=all.slice(head+1),hs=L.map(l=>l.h).sort((a,b)=>a-b),mid=hs[hs.length>>1]||0;
 const body=L.filter(l=>l.c>45&&l.h>=mid*.6).map(l=>l.t).join('\n');return(head<0?'':'Опис\n')+(body||data.text)};
 /* правопис: LanguageTool; латиницю, числа й назви з великої літери не змінюємо */
 const spell=async text=>{const ru=/[ыэъё]/i.test(text)&&!/[іїєґ]/i.test(text),c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
@@ -4280,13 +4287,13 @@ busy=true;let w,added=false;try{say(b,'Додаю фото…');
 const s=await split(main).catch(()=>({photo:main,page:main,cut:false})),key=[main,...more].map(x=>x.name+x.size+x.lastModified).join('|');
 if(!f.isConnected)return;
 if(b.key!==key){const inp=f.querySelector('[name=img]'),t=new DataTransfer();[s.photo,...await Promise.all(more.map(shotPhoto))].forEach(x=>t.items.add(x));inp.files=t.files;inp.dispatchEvent(new Event('change',{bubbles:true}));b.key=key}added=true;
-say(b,'Розпізнаю текст…');await lib();w=await Tesseract.createWorker(['ukr','rus','eng']);
+say(b,'Розпізнаю текст…');await lib();w=await Tesseract.createWorker(['ukr','eng','rus']);
 const uah=v=>String(v).replace(/(\d)\s*(?:rpH|rpн|rрн|rpn|грH|гpн|гph|rph)(?![\p{L}])/giu,'$1 грн');
-const look=async img=>{const{data}=await w.recognize(img),lines=(data.lines||[]).map(l=>({text:uah(l.text).trim(),bbox:l.bbox,confidence:l.confidence})),pl=priceLine(lines),r=parse(uah(data.text)),main=pl&&parse(pl.text);if(main&&main.price){r.price=main.price;r.cur=main.cur}
+const look=async img=>{const data=await latin(w,img,(await w.recognize(img)).data),lines=(data.lines||[]).map(l=>({text:uah(l.text).trim(),bbox:l.bbox,confidence:l.confidence})),pl=priceLine(lines),r=parse(uah(data.text)),main=pl&&parse(pl.text);if(main&&main.price){r.price=main.price;r.cur=main.cur}
 /* ціна без «грн»: найбільший рядок, що складається з числа */
 if(!r.price){const n=lines.map(l=>({m:l.text.match(/^(\d{1,3}(?:[ .]\d{3})+|\d{2,7})(?:\s*[^\d\s:%]{1,3}|\s+\S)?$/),h:l.bbox.y1-l.bbox.y0})).filter(x=>x.m).sort((a,b)=>b.h-a.h)[0];if(n)r.price=n.m[1].replace(/\D/g,'')}
 return{title:head(lines)||r.title,price:r.price,cur:r.cur}};
-const top=await look(s.page);
+let top=s.under&&await look(s.under);if(!top||!top.title||!top.price)top=await look(s.page);
 if(shot){text=(text+'\n'+await readShot(w,shot)).trim()}
 let desc=clean(text),fixed=null;if(desc){say(b,'Перевіряю правопис…');fixed=await spell(desc);desc=(fixed??desc).slice(0,1000)}
 if(!f.isConnected)return;
@@ -4296,7 +4303,7 @@ set('t',d.title);set('p',foreign?'':d.price);set('d',d.desc);
 let tel='';try{tel=JSON.parse(localStorage.getItem('yard-cab'))?.phone||''}catch(e){}try{tel=tel||firebase.auth().currentUser?.phoneNumber||''}catch(e){}set('phone',tel);
 await pick(f,d.title);
 mark();b.key='';b.querySelectorAll('input,textarea').forEach(x=>x.value='');say(b,(foreign?`Ціна на скріні ${d.price} ${d.cur}: впишіть її в гривнях. `:'Перевірте й виправте поля. ')+(s.cut?'':'Фото не вдалося вирізати, додано весь скрін. ')+(d.title?'':'Назву не знайдено. ')+(d.price?'':'Ціну не знайдено. ')+(tel?'':'У кабінеті немає телефону. ')+(desc&&fixed===null?'Правопис не перевірено. ':'')+`Залишилось ${MAX-used().length} з ${MAX}.`)}
-catch(e){console.warn('import',e);say(b,added?'Фото додано, але текст не розпізнано. Перевірте інтернет і натисніть ще раз або впишіть вручну.':'Не вдалося додати фото. Спробуйте скрін у форматі JPG або PNG.')}finally{await w?.terminate();busy=false}};
+catch(e){console.warn('import',e);say(b,added?'Фото додано, але текст не розпізнано. Перевірте інтернет і натисніть ще раз або впишіть вручну.':'Не вдалося додати фото. Спробуйте скрін у форматі JPG або PNG.')}finally{await w?.en?.terminate();await w?.terminate();busy=false}};
 const attach=()=>{const f=page.querySelector('.myform [data-my=save][data-n="-1"]')?.closest('.myform');if(!f||f.querySelector('.imp'))return;
 const b=document.createElement('div');b.className='imp';b.innerHTML='<button type="button" data-a="open" style="display:inline-flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Перенести оголошення зі скріншотів</button><div class="imp-box" hidden><label>1. Головний скрін (фото, назва, ціна)<input type="file" accept="image/*" data-imp="main"></label><label>2. Додаткові фото (до 7)<input type="file" accept="image/*" multiple data-imp="more"></label><label>3. Опис: скрін<input type="file" accept="image/*" data-imp="shot"></label><textarea data-imp="text" rows="4" placeholder="або вставте текст тут" aria-label="Текст оголошення"></textarea><button type="button" data-a="go">Заповнити оголошення</button><small>Опис перевіряється на помилки сервісом <a href="https://languagetool.org" target="_blank">LanguageTool</a>.</small></div><small role="status"></small>';
 b.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;e.stopPropagation();if(a==='open'){const x=b.querySelector('.imp-box');x.hidden=!x.hidden}else run(b)});
