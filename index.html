@@ -4443,7 +4443,7 @@ const done=()=>{try{localStorage.setItem(flag,'1')}catch(e){}d.close();d.remove(
 d.onclick=e=>e.stopPropagation();d.oncancel=e=>{e.preventDefault();done()};d.querySelector('.skip').onclick=done;
 d.querySelector('.ok').onclick=()=>{try{localStorage.setItem('yard-cab',JSON.stringify({...c,email:u.email||'',city:f('city').value.trim(),ship:f('ship').value,street:f('street').value.trim(),pay:f('pay').value}))}catch(e){}done()};
 document.body.append(d);d.showModal()};
-const intro=u=>{try{if(localStorage.getItem('yard-welcome:'+u.uid))return}catch(e){return}if(document.getElementById('welcome'))return;
+const intro=(u,back,isNew)=>{try{if(!back&&localStorage.getItem('yard-welcome:'+u.uid))return}catch(e){return}if(document.getElementById('welcome'))return;
 const li=(p,t,x)=>'<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg><div><b>'+t+'</b><span>'+x+'</span></div></li>';
 const d=document.createElement('dialog');d.id='welcome';d.className='intro';
 d.innerHTML='<header><small>YARD</small><h3>Більше, ніж дошка оголошень</h3><p>Знайшов, домовився, замовив. Усе в одному місці.</p></header><ul>'
@@ -4457,7 +4457,7 @@ d.innerHTML='<header><small>YARD</small><h3>Більше, ніж дошка ог
 +li('M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4','Збережені пошуки','Стежте за новими оголошеннями за вашим запитом.')
 +li('M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.600 10.500l6.800-4M8.600 13.500l6.800 4','Поділитися в соцмережах','Надсилайте друзям будь-яке оголошення чи магазин.')
 +'</ul><button type="button" class="ok">Почати</button>';
-const next=()=>{d.close();d.remove();show(u)};d.onclick=e=>e.stopPropagation();d.oncancel=e=>{e.preventDefault();next()};d.querySelector('.ok').onclick=next;
+const next=()=>{d.close();d.remove();if(isNew)show(u)};d.onclick=e=>e.stopPropagation();d.oncancel=e=>{e.preventDefault();next()};d.querySelector('.ok').onclick=next;
 document.body.append(d);d.showModal();
 const fit=()=>{if(!d.isConnected)return removeEventListener('resize',fit);d.style.zoom=1;d.style.zoom=Math.min(1,(innerHeight-16)/d.offsetHeight)};fit();addEventListener('resize',fit)};
 const show=u=>{const flag='yard-welcome:'+u.uid;try{if(localStorage.getItem(flag))return}catch(e){return}if(document.getElementById('welcome'))return;let old={};try{const c=JSON.parse(localStorage.getItem('yard-cab'))||{};if(c.email===u.email)old=c}catch(e){}
@@ -4469,7 +4469,8 @@ d.querySelector('.ok').onclick=async()=>{const name=f('name').value.trim(),phone
 try{localStorage.setItem('yard-cab',JSON.stringify({...old,name,phone,town,email:u.email||''}))}catch(e){}if(town){window.yshopCard?.town(town);window.yshopPush?.({})}close();
 if(name&&name!==u.displayName)try{await u.updateProfile({displayName:name});localStorage.setItem('yu',JSON.stringify(name));await window.yrename?.(name)}catch(e){console.warn('welcome',e)}};
 document.body.append(d);d.showModal()};
-try{firebase.auth().onAuthStateChanged(u=>{if(!u||u.isAnonymous){document.getElementById('welcome')?.remove();return}const m=u.metadata||{};if(Math.abs(Date.parse(m.lastSignInTime)-Date.parse(m.creationTime))<60000)setTimeout(()=>intro(u),600)})}catch(e){}}</script><script id="own-nomsg">{let cur=null;const run=()=>{const b=document.querySelector('#page>.adv [data-adv=msg]');if(!b||!cur)return;const own=!cur.uid||cur.uid===window.yme?.();own?b.style.setProperty('display','none','important'):b.style.removeProperty('display')};const open=window.yadOpen;if(open)window.yadOpen=a=>{open(a);cur=a;run()};try{firebase.auth().onAuthStateChanged(run)}catch(e){}}</script><style id="rph-compact">html body #page#page#page .rphr{gap:6px!important;margin:2px 0 8px!important}
+/* yard-out: тут був вихід, тож після наступного входу знову показуємо переваги */
+try{firebase.auth().onAuthStateChanged(u=>{if(!u||u.isAnonymous){try{localStorage.setItem('yard-out','1')}catch(e){}document.getElementById('welcome')?.remove();return}let back=false;try{back=!!localStorage.getItem('yard-out');localStorage.removeItem('yard-out')}catch(e){}const m=u.metadata||{},isNew=Math.abs(Date.parse(m.lastSignInTime)-Date.parse(m.creationTime))<60000;if(back||isNew)setTimeout(()=>intro(u,back,isNew),600)})}catch(e){}}</script><script id="own-nomsg">{let cur=null;const run=()=>{const b=document.querySelector('#page>.adv [data-adv=msg]');if(!b||!cur)return;const own=!cur.uid||cur.uid===window.yme?.();own?b.style.setProperty('display','none','important'):b.style.removeProperty('display')};const open=window.yadOpen;if(open)window.yadOpen=a=>{open(a);cur=a;run()};try{firebase.auth().onAuthStateChanged(run)}catch(e){}}</script><style id="rph-compact">html body #page#page#page .rphr{gap:6px!important;margin:2px 0 8px!important}
 html body #page#page#page .rphr button.rph{flex:0 0 auto!important;min-height:0!important;margin:0!important;padding:5px 11px!important;font-size:12px!important;font-weight:500!important;line-height:16px!important;letter-spacing:0!important;border:1px solid #e4e4e8!important;border-radius:99px!important;background:#f7f7f9!important;color:#333!important;box-shadow:none!important}
 html body #page#page#page .rphr button.rph:hover{border-color:#161616!important}
 html body #page#page#page .rphr button.rph[aria-pressed="true"]{background:#161616!important;border-color:#161616!important;color:#fff!important}
