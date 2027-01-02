@@ -558,7 +558,7 @@ if(!is('Тумби для взуття')&&(k==='wear'||k==='shoe'||is('Спід�
 if(!is('Прилади для краси')&&(k==='beauty'||k==='perf'||k==='chem'||is('Підгузки|Макіяж|Парфуми|Автохімія')))return 'Нове|Відкрите, частково використане|Вживане';
 if(k==='tech'||k==='ael'||is('Побутова техніка|Автоелектроніка|Садова техніка|Інструменти|Прилади для краси'))return 'Нове|Вживане|Мінімальні сліди використання|З дефектами|Потребує ремонту|На запчастини / не працює';
 return 'Нове|Вживане|Мінімальні сліди використання|З дефектами'};window.yfields=n=>{const[,subs,k,lab,br]=T.find(t=>t[0].test(n)),a=[[lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs]];if(br)a.push(['Марка',br]);const st=window.ycond(n,k);if(st)a.push(['Стан',st]);window.yext(n,Object.entries(F[k])).forEach(([l,v])=>{if(!(br&&l==='Бренд'))a.push([l,v.replace(/^~/,'')])});if(k==='shoe'||k==='wear')a.push(['Бренд','Nike|Adidas|Puma|Zara|Reserved|H&M|Mango|Massimo Dutti|Bershka|Pull&Bear|Stradivarius|Sinsay|Cropp|House|Mohito|Uniqlo|Levi’s|Wrangler|Tommy Hilfiger|Calvin Klein|Guess|Lacoste|Hugo Boss|Armani|Ralph Lauren|Michael Kors|Columbia|The North Face|Under Armour|Reebok|New Balance|Asics|Converse|Vans|Timberland|Ecco|Geox|Skechers|Salomon|Crocs|Dr. Martens|Clarks|Colin’s|LC Waikiki|Інший бренд']);return a.map(([l,v])=>[l,v.split('|')])};
-const sel=(l,v)=>`<label><select aria-label="${l}"${/^(Комфорт|Мультимедіа|Безпека)$/.test(l)?' multiple':''}><option>${l}</option>${v.split('|').map(o=>`<option>${o}</option>`).join('')}</select></label>`;
+const sel=(l,v)=>`<label><select aria-label="${l}"${/^(Комфорт|Мультимедіа|Безпека|Вид палива|Коробка передач|Тип кузова)$/.test(l)?' multiple':''}><option>${l}</option>${v.split('|').map(o=>`<option>${o}</option>`).join('')}</select></label>`;
 const add=()=>{const h=page.querySelector('h2');if(!h||!seen.has(h.textContent.trim()))return;const old=page.querySelector('.flt');if((old&&old.ok)||page.querySelector('.chips'))return;if(old){old.remove();page.querySelector('.srt')?.remove()}last=h.textContent.trim();
 const[,subs,k,lab,br]=T.find(t=>t[0].test(last)),box=document.createElement('div');box.className='flt';
 box.innerHTML='<h3>Фільтри</h3>'+sel(lab||(k==='auto'||k==='moto'?'Марка':'Підкатегорія'),subs)+(br?sel('Марка',br):'')+(window.ycond(last,k)?sel('Стан',window.ycond(last,k)):'')+'<label><span class="pr"><input type="number" min="0" aria-label="Ціна від" placeholder="Ціна від"><input type="number" min="0" aria-label="Ціна до" placeholder="до"></span></label>'+window.yext(last,Object.entries(F[k])).filter(([l])=>!(br&&l==='Бренд')).map(([l,v])=>v[0]==='~'?`<label class="rng" data-t="${l}">${(sel(l+': від',v.slice(1))+sel(l+': до',v.slice(1))).replace(/<\/?label[^>]*>/g,'')}</label>`:sel(l,v)).join('')+(k==='shoe'||k==='wear'?sel('Бренд','Nike|Adidas|Puma|Zara|Reserved'):'')+'<button type="button">Скинути фільтри</button>';
@@ -681,7 +681,7 @@ header .hs .loc button:hover{background:#f1f1f2}header .hs .loc .bk{font-weight:
 #page .dd-b:focus-visible{outline:2px solid #161616;outline-offset:2px}</style>
 <script>{const page=document.getElementById('page');
 const sync=d=>{const s=d.previousElementSibling,o=[...d.querySelectorAll('.dd-o')];d.querySelector('.dd-b').textContent=s.multiple?[...s.selectedOptions].map(x=>x.text).join(', '):s.options[s.selectedIndex]?.text||'';o.forEach((x,i)=>x.setAttribute('aria-selected',s.multiple?s.options[i].selected:i===s.selectedIndex))};
-const build=()=>page.querySelectorAll('select').forEach(s=>{if(s.closest('.sb'))return;let d=s.nextElementSibling;if(!d?.classList.contains('dd')){s.classList.add('dd-src');d=document.createElement('div');d.className='dd';d.innerHTML='<div class="dd-b" role="button" tabindex="0" aria-haspopup="listbox"></div><div class="dd-l" role="listbox"></div>';[...s.options].forEach(o=>{const x=document.createElement('div');x.className='dd-o';x.setAttribute('role','option');x.tabIndex=0;x.textContent=o.text;d.lastChild.append(x)});s.after(d);sync(d)}});
+const build=()=>page.querySelectorAll('select').forEach(s=>{if(s.closest('.sb'))return;let d=s.nextElementSibling;if(!d?.classList.contains('dd')){s.classList.add('dd-src');d=document.createElement('div');d.className='dd';d.innerHTML='<div class="dd-b" role="button" tabindex="0" aria-haspopup="listbox"></div><div class="dd-l" role="listbox"></div>';[...s.options].forEach(o=>{const x=document.createElement('div');x.className='dd-o';x.setAttribute('role','option');x.tabIndex=0;x.textContent=!o.index&&o.text===s.getAttribute('aria-label')?'Усі':o.text;d.lastChild.append(x)});s.after(d);sync(d)}});
 new MutationObserver(build).observe(page,{childList:true,subtree:true});build();
 const closeAll=k=>page.querySelectorAll('.dd.open').forEach(d=>d!==k&&d.classList.remove('open'));
 addEventListener('click',e=>{const d=e.target.closest?.('.dd');closeAll(d);if(!d){setTimeout(()=>page.querySelectorAll('.dd').forEach(sync));return}e.preventDefault();e.stopPropagation();const o=e.target.closest('.dd-o');if(o){const s=d.previousElementSibling;const i=[...o.parentNode.children].indexOf(o);if(s.multiple&&i){s.options[0].selected=false;s.options[i].selected=!s.options[i].selected}else s.selectedIndex=i;sync(d);if(!s.multiple||!i)d.classList.remove('open');s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}else if(e.target.closest('.dd-b'))d.classList.toggle('open')},true);
@@ -890,7 +890,7 @@ window.yadOpen=a=>{open_('',view(a));const box=page.querySelector('.adv');const 
 if(t.matches('.heart')){const on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);t.textContent=on?'♥':'♡'}
 else if(t.dataset.adv==='cart'){if(own()){t.remove();return say('Це ваше оголошення.')}const name=h(a.t);const price=window.yprice?.(a)??+a.p;let i=products.findIndex(p=>p[0]===name&&p[1]===price);if(i<0)i=products.push([name,price,'',0,0,a.img||''])-1;products[i][6]=a.uid||'';products[i][7]=a.seller||'';basket.push(i);window.ycount();say('Додано в кошик.')}
 else if(t.dataset.adv==='tel')window.yphone?.(a,t,say);
-else window.ychat?window.ychat(a.uid||window.yme?.()||'',a.seller||'Продавець',a.t||'',say):say('Переписка ще завантажується.')})};
+else window.ychat?(matchMedia('(max-width:700px)').matches&&window.ychatFull||window.ychat)(a.uid||window.yme?.()||'',a.seller||'Продавець',a.t||'',say):say('Переписка ще завантажується.')})};
 const dlg=document.createElement('dialog');dlg.id='prevdlg';dlg.setAttribute('aria-label','Передогляд оголошення');document.body.append(dlg);
 dlg.addEventListener('click',e=>{e.stopPropagation();if(e.target===dlg||e.target.closest('.pv-x'))dlg.close()});
 const preview=f=>{const v=n=>f.querySelector('[name='+n+']')?.value.trim()||'',l=f._list||[],a={t:v('t'),p:v('p'),d:v('d'),c:v('c'),sub:v('sub'),loc:v('loc'),img:l[0]||'',imgs:l.slice(1),f:Object.fromEntries([...f.querySelectorAll('[data-fl]')].filter(x=>x.value).map(x=>[x.dataset.fl,x.value]))};dlg.innerHTML='<div class="pv-top"><b>Передогляд</b><button type="button" class="pv-x" aria-label="Закрити">✕</button></div><div class="advprev">'+view(a)+'</div>';dlg.showModal();window.yextra?.(dlg,a,l)};
@@ -1082,7 +1082,7 @@ new MutationObserver(apply).observe(page,{childList:true,subtree:true});apply();
 <script>{const page=document.getElementById('page');
 const O=(list,v)=>list.map(o=>`<option${o===v?' selected':''}>${o.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}</option>`).join('');
 /* характеристики, де можна вибрати кілька значень */
-const MULTI=/^(Комфорт|Мультимедіа|Безпека|Інше|Розмір|Зріст|Вбудована пам’ять|Оперативна пам’ять|Діагональ екрана|Рік авто)$/,X=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const MULTI=/^(Комфорт|Мультимедіа|Безпека|Інше|Розмір|Зріст|Вбудована пам’ять|Оперативна пам’ять|Діагональ екрана|Рік авто|Вид палива|Коробка передач|Тип кузова)$/,X=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const M=(l,list,v)=>{const on=String(v||'').split(', ').filter(x=>x&&(l==='Розмір'||list.includes(x)));list=[...on.filter(x=>!list.includes(x)),...list];return `<div class="multi"><span>${X(l)}</span><details><summary>${X(on.join(', ')||'Не вказано')}</summary><div>${list.map(o=>`<label><input type="checkbox" value="${X(o)}"${on.includes(o)?' checked':''}>${X(o)}</label>`).join('')}</div></details><input type="hidden" data-fl="${X(l)}" value="${X(on.join(', '))}"></div>`};
 page.addEventListener('change',e=>{const m=e.target.closest('.myform .multi');if(!m)return;const v=[...m.querySelectorAll('[type=checkbox]:checked')].map(x=>x.value).join(', ');m.querySelector('[data-fl]').value=v;m.querySelector('summary').textContent=v||'Не вказано'});
 document.addEventListener('click',e=>document.querySelectorAll('.multi details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}),true);
@@ -1916,7 +1916,7 @@ const hashId=()=>{const m=location.hash.match(/^#ad=([\w-]+)$/);return m?m[1]:''
 const setHash=id=>history.replaceState(history.state,'',location.pathname+location.search+(id?'#ad='+id:''));
 const photoFile=a=>{try{const m=String(a.img||'').match(/^data:(image\/(jpeg|png|webp));base64,(.+)$/);if(!m||!navigator.canShare)return null;const f=new File([Uint8Array.from(atob(m[3]),c=>c.charCodeAt(0))],'yard.'+m[2].replace('jpeg','jpg'),{type:m[1]});return navigator.canShare({files:[f]})?f:null}catch(e){return null}};
 const share=async(a,say)=>{if(!a.id||!a.uid)return say('Це оголошення збережене лише в цьому браузері. Увійдіть і збережіть його ще раз, щоб ним можна було ділитися.');
-const url=location.href.split('#')[0]+'#ad='+a.id;
+const url=a.url||location.href.split('#')[0]+'#ad='+a.id;
 const file=photoFile(a);try{if(file)return await navigator.share({files:[file],title:a.t,text:a.t+'\n'+url});if(navigator.share)return await navigator.share({title:a.t,url});await navigator.clipboard.writeText(url);say('Посилання скопійовано.')}catch(e){if(e.name!=='AbortError')say(url)}};
 
 /* 4. карта */
@@ -1959,7 +1959,7 @@ const shareMenu=a=>{const wrap=el('div','yshare'),pop=el('div','yshare-pop'),say
 const open=btn('yshare-btn','',()=>toggle(pop.hidden));open.innerHTML=svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 10.500l6.800-4M8.600 13.500l6.800 4"/>')+'<span>Поділитися</span>';
 const toggle=on=>{pop.hidden=!on;open.setAttribute('aria-expanded',String(on));say.textContent='';if(on){addEventListener('click',out,true);addEventListener('keydown',esc)}else{removeEventListener('click',out,true);removeEventListener('keydown',esc)}};
 const out=e=>{if(!wrap.contains(e.target))toggle(false)},esc=e=>{if(e.key==='Escape')toggle(false)};toggle(false);
-const url=location.href.split('#')[0]+'#ad='+a.id,U=encodeURIComponent(url),T=encodeURIComponent(a.t||'');
+const url=a.url||location.href.split('#')[0]+'#ad='+a.id,U=encodeURIComponent(url),T=encodeURIComponent(a.t||'');
 const item=(name,color,icon,node)=>{const i=el('i');i.style.background=color;i.innerHTML=svg(icon);node.append(i,el('span','',name));pop.append(node)};
 if(!a.id||!a.uid){pop.append(el('small','','Це оголошення збережене лише в цьому браузері. Увійдіть і збережіть його ще раз, щоб ним можна було ділитися.'))}else{
 const link=(name,color,icon,href)=>{const l=el('a');l.href=href;if(href.startsWith('http')){l.target='_blank';l.rel='noopener noreferrer'}l.onclick=()=>setTimeout(()=>toggle(false));item(name,color,icon,l)};
@@ -1974,6 +1974,7 @@ item('Копіювати посилання','#161616','<rect x="9" y="9" width=
 if(navigator.share)item(photoFile(a)?'Надіслати з фото':'Інші застосунки','#999','<path d="M5 12h.01M12 12h.01M19 12h.01"/>',btn('','',()=>share(a,t=>say.textContent=t)))}
 pop.append(say);wrap.append(open,pop);return wrap};
 
+window.yshareMenu=shareMenu;
 /* сторінка оголошення */
 const open=window.yadOpen;
 window.yadOpen=a=>{open(a);const box=page.querySelector(':scope>.adv');if(!box)return;current=box;setHash(a.id&&a.uid?a.id:'');
@@ -2372,7 +2373,7 @@ const local=()=>{if(window.yfeed)return window.yfeed;try{return (JSON.parse(loca
 const title=()=>page.querySelector('.flt')?page.querySelector(':scope>h2')?.textContent.trim():'';
 const names={iPhone:'Apple','Google Pixel':'Google'};
 const brandSel=()=>[...page.querySelectorAll('.flt select')].find(s=>/^(Марка|Бренд)$/.test(s.getAttribute('aria-label')));
-const narrow=()=>{const s=brandSel(),b=s&&s.selectedIndex>0?s.value:'';const picked=[...page.querySelectorAll('.flt select')].filter(x=>x!==s&&x.selectedIndex>0);page.querySelectorAll('.row[data-y]').forEach(r=>{const a=known.get(r.dataset.y);if(!a)return;const f=a.f||{};if(b){const p=f['Марка']||f['Бренд']||window.yplace(a)[1];if((names[p]||p)!==b)r.style.display='none'}picked.forEach(x=>{const m=x.getAttribute('aria-label').match(/^(.*?)(?:: (від|до))?$/),have=f[m[1]],n=parseFloat(have),w=parseFloat(x.value);if(!m[2]?![...x.selectedOptions].every(o=>String(have||'').split(', ').includes(o.value)):!(m[2]==='від'?n>=w:n<=w))r.style.display='none'})})};
+const narrow=()=>{const s=brandSel(),b=s&&s.selectedIndex>0?s.value:'';const picked=[...page.querySelectorAll('.flt select')].filter(x=>x!==s&&x.selectedIndex>0);page.querySelectorAll('.row[data-y]').forEach(r=>{const a=known.get(r.dataset.y);if(!a)return;const f=a.f||{};if(b){const p=f['Марка']||f['Бренд']||window.yplace(a)[1];if((names[p]||p)!==b)r.style.display='none'}picked.forEach(x=>{const m=x.getAttribute('aria-label').match(/^(.*?)(?:: (від|до))?$/),have=f[m[1]],n=parseFloat(have),w=parseFloat(x.value);if(!m[2]?![...x.selectedOptions][/^(Вид палива|Коробка передач|Тип кузова)$/.test(m[1])?'some':'every'](o=>String(have||'').split(', ').includes(o.value)):!(m[2]==='від'?n>=w:n<=w))r.style.display='none'})})};
 const fill=()=>{const name=title();if(!name)return;
 if(!fetched[name]&&window.ysec){fetched[name]=[];window.ysec(name).then(l=>{fetched[name]=l;fill()}).catch(()=>delete fetched[name])}
 const w=words(query),all=new Map([...(fetched[name]||[]),...local()].map(a=>[a.id||a.t,a]));
@@ -3344,6 +3345,7 @@ const head=()=>ref.set({users:[u.uid,c.to].sort(),...(u.photoURL?{photos:{[u.uid
 await head();for(let i=0;i<n;i++)await ref.collection('files').doc(fid+'_'+i).set({from:u.uid,d:d.slice(i*700000,(i+1)*700000)});
 const ts=Date.now();await ref.collection('messages').add({from:u.uid,text:'yfile|'+(image?'img':video?'video':'file')+'|'+(f.type||'')+'|'+encodeURIComponent(name)+'|'+fid+'|'+n,ts});say('')}catch(x){say('Не вдалося надіслати файл.')}busy=false};
 box.onkeydown=e=>{if(e.key==='Enter'&&e.target===input){e.preventDefault();send()}if(e.key==='Escape')shut()};
+window.ychatFull=window.ychat;
 window.ychat=(to,name,ad,note)=>{const u=me();if(!u)return note?.('Увійдіть, щоб написати продавцю.');if(!to)return note?.('Цьому продавцю поки не можна написати.');if(to===u.uid)return note?.('Це ваше оголошення.');show(to,name||'Користувач',ad||'',null,true)};
 window.ychatQuick=async()=>{const u=me();if(!u)return false;try{const q=await db().collection('chats').where('users','array-contains',u.uid).get(),d=q.docs.map(x=>({...x.data(),id:x.id})).filter(c=>c.users?.some(x=>x!==u.uid)&&!(c.hidden?.[u.uid]>=c.ts)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];if(!d){window.ynochats();return true}const to=d.users.find(x=>x!==u.uid);show(to,d.names?.[to]||'Користувач',d.ad||'',d.id,true);return true}catch(e){return false}};
 let stop=null;try{firebase.auth().onAuthStateChanged(u=>{stop?.();stop=null;shut();if(!u)return;const since=Date.now(),last={};
@@ -3798,7 +3800,7 @@ const top=typeof SUBS==='undefined'?-1:at(Object.keys(SUBS).find(k=>SUBS[k].spli
 /* запам’ятовуємо, з якої категорії відкрили підкатегорію */
 let sub=null;document.addEventListener('click',e=>{const b=e.target.closest?.('#page [data-s],#page [data-bt]');if(!b)return;const n=page.querySelector(':scope>h2')?.textContent,c=all('button.cat').findIndex(x=>x.textContent.trim()===n);if(c>=0)sub={c,s:b.dataset.s||b.dataset.bt}},true);
 const adLink=/^#ad=/.test(location.hash),show=()=>document.documentElement.classList.remove('ystay');
-let saved=adLink?null:read(),busy=!!saved,t=0;
+let saved=adLink||/^#shop=/.test(location.hash)?null:read(),busy=!!saved,t=0;
 /* оголошення відкривається за своїм посиланням: чекаємо на нього, не показуючи головну */
 if(adLink){const end=Date.now()+4500,wait=()=>page.querySelector('.adv')||!/^#ad=/.test(location.hash)||Date.now()>end?setTimeout(show,120):setTimeout(wait,100);wait()}
 const save=()=>{if(t)return;t=setTimeout(()=>{t=0;if(busy)return;const v=now();try{v?sessionStorage.setItem(KEY,JSON.stringify(v)):sessionStorage.removeItem(KEY)}catch(e){}},150)};
@@ -4303,6 +4305,7 @@ return{under,photo:new File([blob],'photo.jpg',{type:'image/jpeg'}),page:side?te
 /* назва: рядки одразу над ціною (або під нею); ціна: найбільший рядок із валютою */
 const noise=/грн|₴|uah|\$|€|опубліков|опубликов|сьогодні|сегодня|договірн|договорн|приватн|частн|бізнес|бизнес|подзвон|позвон|повідомл|сообщ|написати|написать|купити|купить|кошик|корзин|доставк|наявност|наличи|відправк|отправк|замовит|заказат|відгук|отзыв|^код\b|артикул|оптом|роздріб|розниц|гарант|оплат|продав|rozetka|prom\.ua|olx|^топ\b/i;
 const priceLine=L=>L.filter(l=>/\d\s*(грн|₴|uah|\$|€)/i.test(l.text)&&!/^(від|от)\s/i.test(l.text.trim())).sort((a,b)=>(b.bbox.y1-b.bbox.y0)-(a.bbox.y1-a.bbox.y0))[0];
+const uahOf=(lines,foreign)=>lines.filter(l=>!/\/\s*міс|на місяць|в місяць|(^|\s)(від|от)\s+\d/i.test(l.text)).map(l=>({m:l.text.match(/(\d{1,3}(?:[ \u00a0.]\d{3})+|\d{4,9})\s*(?:грн|₴)/i),h:l.bbox.y1-l.bbox.y0})).filter(x=>x.m).map(x=>({v:x.m[1].replace(/\D/g,''),h:x.h})).filter(x=>+x.v>=+foreign*20).sort((a,b)=>b.h-a.h)[0]?.v||'';
 const head=lines=>{const L=lines.map(l=>({t:l.text.trim(),h:l.bbox.y1-l.bbox.y0,y:l.bbox.y0,e:l.bbox.y1,c:l.confidence,l})).sort((a,b)=>a.y-b.y),good=l=>l.c>45&&(l.t.match(/\p{L}/gu)||[]).length>2&&!noise.test(l.t);
 const pl=priceLine(lines),p=L.findIndex(l=>l.l===pl);
 const walk=d=>{const got=[];let prev=L[p];for(let i=p+d;i>=0&&i<L.length&&got.length<4;i+=d){const l=L[i],gap=d<0?prev.y-l.e:l.y-prev.e;if(!got.length&&!good(l)&&Math.abs(L[p].y-l.y)<L[p].h*9)continue;if(!good(l)||gap>Math.max(l.h,prev.h)*(got.length?1.2:6)||got.length&&Math.abs(l.h-got[0].h)>got[0].h*.4)break;got.push(l);prev=l}return(d<0?got.reverse():got).map(l=>l.t).join(' ')};
@@ -4317,11 +4320,11 @@ if(o){x.value=o.value;['input','change'].forEach(e=>x.dispatchEvent(new Event(e,
 /* додаткові: зі скріна беремо лише фото; звичайні знімки не чіпаємо */
 const shotPhoto=async file=>{try{const im=await createImageBitmap(file);if(file.type!=='image/png'&&im.height<im.width*1.6)return file;return(await split(file)).photo}catch(e){return file}};
 /* зі скріна опису лишаємо тільки описову частину */
-const clean=text=>{const out=[];let on=false;const rows=String(text).split('\n').map(x=>x.trim()),h=/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара))?\s*:?\s*/i,k=rows.findIndex(x=>h.test(x)&&x.replace(h,'').length===0);
+const clean=text=>{const out=[];let on=false;const rows=String(text).split('\n').map(x=>x.trim()),h=/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара|від продавця|от продавца|продавця|продавца))?\s*:?\s*/i,k=rows.findIndex(x=>h.test(x)&&x.replace(h,'').length===0);
 for(let l of rows.slice(k+1)){/* службовий низ оголошення: далі опису вже немає */
 if(/переглядів\s*:|просмотров\s*:|поскаржитис|пожаловаться|^(id|ід|10|1d)\s*:\s*\d{6,}/i.test(l)){if(out.length)break;continue}
 if(/^(характеристики|інформація для замовлення|информация для заказа|відгуки|отзывы|схожі товари|похожие товары|з цим товаром|с этим товаром|про продавця|о продавце)/i.test(l)){if(out.length)break;continue}
-if(/(рекламувати|рекламировать)|приватна особа|частное лицо|olx\s*доставка|^стан\s*:/i.test(l))continue;l=l.replace(/`/g,'’');if(/^(id\s*:|перегляд|просмотр|поскаржит|пожаловат|написати|написать|повідомлення$|сообщение$|подзвонити|позвонить|показати|показать|користувач|пользователь|продавець$|продавец$|на olx|на сайті з|місцезнаходження|местоположение|інші оголошення|другие объявления|схожі|похожие|olx доставка|купити з доставкою|купить с доставкой)/i.test(l)){if(out.length)break;continue}
+if(/(рекламувати|рекламировать)|^(показати ще|показать еще|читати повністю|читати далі|читать полностью)|приватна особа|частное лицо|olx\s*доставка|^стан\s*:/i.test(l))continue;l=l.replace(/`/g,'’');if(/^(id\s*:|перегляд|просмотр|поскаржит|пожаловат|написати|написать|повідомлення$|сообщение$|подзвонити|позвонить|показати|показать|користувач|пользователь|продавець$|продавец$|на olx|на сайті з|місцезнаходження|местоположение|інші оголошення|другие объявления|схожі|похожие|olx доставка|купити з доставкою|купить с доставкой)/i.test(l)){if(out.length)break;continue}
 if((l.match(/\p{L}/gu)||[]).length<3||/^(опубліковано|опубликовано|приватна особа|частное лицо|бізнес$|топ$|в обране)/i.test(l)||/^[\d\s.,]+(грн|₴|uah|\$|€)/i.test(l)||/^(тел\.?:?)?\s*\+?[\d ()-]{10,}$/i.test(l))continue;l=l.replace(h,'');if((l.match(/\p{L}/gu)||[]).length>2)out.push(l.replace(/(\p{L})!(?=\p{L})/gu,'$1і'))}
 return out.reduce((a,l)=>!a?l:a+(!/[.!?:;]$/.test(a)&&/^\p{Ll}/u.test(l)?' ':'\n')+l,'').slice(0,1000)};
 /* латиницю (бренди, моделі) українське читання часом псує: звіряємо з англійським */
@@ -4330,9 +4333,9 @@ for(const l of data.lines||[])for(const u of l.words||[]){const a=u.bbox,e=E.fin
 if(e&&/\p{L}{3}/u.test(u.text)&&u.confidence<e.confidence&&u.text!==e.text){l.text=l.text.replace(u.text,e.text);data.text=data.text.replace(u.text,e.text)}}}catch(x){console.warn('import',x)}return data};
 /* скрін опису читаємо збільшеним і відкидаємо дрібний шрифт */
 const readShot=async(w,file)=>{const im=await createImageBitmap(file),z=im.height>im.width*1.6?Math.min(2,Math.max(1,1200/im.width)):im.width<2000?2:1,c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
-let{data}=await w.recognize(c);const H=(data.lines||[]).find(l=>/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара))?\s*:?(\s+\S{1,2})?$/i.test(l.text.trim()));
+let{data}=await w.recognize(c);const H=(data.lines||[]).find(l=>/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара|від продавця|от продавца|продавця|продавца))?\s*:?(\s+\S{1,2})?$/i.test(l.text.trim()));
 if(H){const y=Math.max(0,H.bbox.y0-20),d=document.createElement('canvas');d.width=c.width;d.height=c.height-y;d.getContext('2d').drawImage(c,0,-y);data=await latin(w,d,(await w.recognize(d)).data)}
-const all=(data.lines||[]).map(l=>({t:l.text.trim(),h:l.bbox.y1-l.bbox.y0,c:l.confidence})),head=all.findIndex(l=>/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара))?\s*:?(\s+\S{1,2})?$/i.test(l.t)),L=all.slice(head+1),hs=L.map(l=>l.h).sort((a,b)=>a-b),mid=hs[hs.length>>1]||0;
+const all=(data.lines||[]).map(l=>({t:l.text.trim(),h:l.bbox.y1-l.bbox.y0,c:l.confidence})),head=all.findIndex(l=>/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара|від продавця|от продавца|продавця|продавца))?\s*:?(\s+\S{1,2})?$/i.test(l.t)),L=all.slice(head+1),hs=L.map(l=>l.h).sort((a,b)=>a-b),mid=hs[hs.length>>1]||0;
 const body=L.filter(l=>l.c>45&&l.h>=mid*.6).map(l=>l.t).join('\n');return(head<0?'':'Опис\n')+(body||data.text)};
 /* правопис: LanguageTool; латиницю, числа й назви з великої літери не змінюємо */
 const spell=async text=>{const ru=/[ыэъё]/i.test(text)&&!/[іїєґ]/i.test(text),c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
@@ -4357,6 +4360,7 @@ const uah=v=>String(v).replace(/(\d)\s*(?:rpH|rpн|rрн|rpn|грH|гpн|гph|rp
 const look=async img=>{const data=await latin(w,img,(await w.recognize(img)).data),lines=(data.lines||[]).map(l=>({text:uah(l.text).trim(),bbox:l.bbox,confidence:l.confidence})),pl=priceLine(lines),r=parse(uah(data.text)),main=pl&&parse(pl.text);if(main&&main.price){r.price=main.price;r.cur=main.cur}
 /* ціна без «грн»: найбільший рядок, що складається з числа */
 if(!r.price){const n=lines.map(l=>({m:l.text.match(/^(\d{1,3}(?:[ .]\d{3})+|\d{2,7})(?:\s*[^\d\s:%]{1,3}|\s+\S)?$/),h:l.bbox.y1-l.bbox.y0})).filter(x=>x.m).sort((a,b)=>b.h-a.h)[0];if(n)r.price=n.m[1].replace(/\D/g,'')}
+const u=/\$|€/.test(r.cur)&&uahOf(lines,r.price);if(u){r.price=u;r.cur='грн'}
 return{title:head(lines)||r.title,price:r.price,cur:r.cur}};
 let top=s.under&&await look(s.under);if(!top||!top.title||!top.price)top=await look(s.page);
 if(shot){text=(text+'\n'+await readShot(w,shot)).trim()}
@@ -4396,12 +4400,13 @@ const d=document.createElement('dialog');d.id='welcome';d.className='intro';
 d.innerHTML='<header><small>YARD</small><h3>Більше, ніж дошка оголошень</h3><p>Знайшов, домовився, замовив. Усе в одному місці.</p></header><ul>'
 +li('M12 12c-2-2.700-3.500-4-5.500-4a4 4 0 100 8c2 0 3.500-1.300 5.500-4zm0 0c2 2.700 3.500 4 5.500 4a4 4 0 100-8c-2 0-3.500 1.300-5.500 4z','Оголошень без ліміту','У перші 3 дні до 20 на день, далі без обмежень.')
 +li('M3 11l9-8 9 8M5.500 9v11h13V9M9.500 20v-6h5v6','Ваші оголошення на головній','Нові пропозиції бачать уже з першої сторінки.')
-+li('M4 9l1.500-5h13L20 9a2.700 2.700 0 01-5.300 0 2.700 2.700 0 01-5.400 0A2.700 2.700 0 014 9zM5 12v8h14v-8','Бізнес-акаунт','Своя реклама та власний онлайн-магазин.')
++li('M4 9l1.500-5h13L20 9a2.700 2.700 0 01-5.300 0 2.700 2.700 0 01-5.400 0A2.700 2.700 0 014 9zM5 12v8h14v-8','Бізнес-акаунт','Своя реклама та власний онлайн-магазин. Усі переваги розписані в кабінеті: натисніть «Перейти на бізнес».')
 +li('M21 12a8 8 0 01-11.600 7.100L4 20l1-4.400A8 8 0 1121 12zM8.500 12l2.500 2.500 4.500-5','Замовлення просто в чаті','Доставка та номер посилки поруч із перепискою.')
 +li('M12 3l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 16.900l-5.400 2.900 1.100-6.100-4.500-4.300 6.100-.8z','Відгуки лише після покупки','Оцінку ставить той, хто справді отримав товар.')
 +li('M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 12h8M12 8v8','Оголошення зі скріна','Додайте знімок екрана, а поля заповняться самі.')
 +li('M12 21s7-6.200 7-11.500a7 7 0 10-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5z','Пошук поруч','Оберіть місто й радіус, щоб бачити близькі пропозиції.')
 +li('M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4','Збережені пошуки','Стежте за новими оголошеннями за вашим запитом.')
++li('M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.600 10.500l6.800-4M8.600 13.500l6.800 4','Поділитися в соцмережах','Надсилайте друзям будь-яке оголошення чи магазин.')
 +'</ul><button type="button" class="ok">Почати</button>';
 const next=()=>{d.close();d.remove();show(u)};d.onclick=e=>e.stopPropagation();d.oncancel=e=>{e.preventDefault();next()};d.querySelector('.ok').onclick=next;
 document.body.append(d);d.showModal()};
@@ -4432,4 +4437,24 @@ html body #adpop .px:focus-visible,html body #adpop .pgo:focus-visible{outline:2
 html body .wrap.wrap>nav.flinks.flinks a{flex:0 0 auto!important;width:auto!important;margin:0!important;padding:8px 0!important;font-size:12px!important;white-space:nowrap!important}
 html body .wrap.wrap>nav.flinks.flinks a[data-doc="Умови користування"]{font-size:0!important}
 html body .wrap.wrap>nav.flinks.flinks a[data-doc="Умови користування"]::after{content:"Умови";font-size:12px}}</style>
+<script id="sane-fields">{const cond=window.ycond,ext=window.yext,bare=n=>String(n||'').replace(/^Інше · /,'');
+/* гігієнічні товари не продаються вживаними */
+const NEW={'Гоління':'Нове','Гігієна порожнини рота':'Нове','Спіднє':'Нове з биркою|Нове без бирки','Підгузки':'Нове|Відкрите, невикористане','Догляд за обличчям':'Нове|Відкрите, частково використане','Догляд за тілом':'Нове|Відкрите, частково використане','Догляд за волоссям':'Нове|Відкрите, частково використане','Макіяж':'Нове|Відкрите, частково використане','Парфуми':'Нове|Відкрите, частково використане'};
+const furn='Дерево|ДСП / МДФ|Метал|Пластик|Скло',MAT={'Спіднє':'Бавовна|Мікрофібра|Мереживо|Шовк|Синтетика','Спортивний одяг':'Синтетика|Бавовна|Фліс|Трикотаж|Мембрана','Верхній одяг':'Синтетика|Вовна|Шкіра|Екошкіра|Замша|Бавовна','Дитячий одяг':'Бавовна|Фліс|Трикотаж|Вовна|Синтетика','Дитячі меблі':furn,'Офісні меблі':furn,'Передпокій':furn,'Посуд і кухня':'Нержавіюча сталь|Кераміка|Скло|Чавун|Антипригарне|Пластик|Дерево'};
+window.ycond=(n,k)=>NEW[bare(n)]||cond(n,k);
+window.yext=(n,list)=>ext(n,list).map(([l,v])=>[l,l==='Матеріал'&&MAT[bare(n)]||v])}</script>
+<script id="shopshare-js">{const page=document.getElementById('page'),link=location.hash.match(/^#shop=([\w-]+)$/),make=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+const me=()=>{try{return firebase.auth().currentUser?.uid||''}catch(e){return''}};
+const put=()=>{const v=page.querySelector(':scope>.vend'),sh=page.querySelector(':scope>.sh'),uid=v?v.dataset.uid:sh?me():'';let row=page.querySelector('.shoprow');
+if(!uid||!window.yshareMenu){row?.remove();return}
+if(row&&row.dataset.uid!==uid){row.remove();row=null}
+if(!row){const name=(v||sh).querySelector('h3')?.textContent.trim()||'Магазин YARD';row=make('div');row.className='shoprow';row.dataset.uid=uid;row.append(window.yshareMenu({id:uid,uid,t:name,url:location.href.split('#')[0]+'#shop='+uid}))}
+const tools=v?.querySelector('.vtools'),head=v&&(v.querySelector('.vsh')||v.querySelector('.top'));
+if(tools){if(row.parentNode!==tools)tools.querySelector('.tools').after(row)}else if(head){if(head.nextElementSibling!==row)head.after(row)}else if((v||sh).previousElementSibling!==row)(v||sh).before(row)};
+new MutationObserver(put).observe(page,{childList:true,subtree:true});put();
+if(link){let tries=0;const go=async()=>{if(!window.yvend||!window.firebase?.apps?.length){if(++tries<50)setTimeout(go,150);return}let name='';try{name=(await window.yshopInfo?.(link[1]))?.name||''}catch(e){}window.yvend(link[1],name||'Продавець');history.replaceState(history.state,'',location.pathname+location.search)};setTimeout(go,300)}}</script>
+<style id="shopshare-css">html body #page .shoprow{margin:10px 0}html body #page .vtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}html body #page .vtools>p{flex-basis:100%}html body #page .vtools>.shoprow{margin:0}
+html body #page .shoprow .yshare{position:relative;display:inline-block}
+html body #page#page .shoprow .yshare-btn{height:auto;min-height:0;padding:9px 14px;border:1px solid #e0e0e3;border-radius:12px;box-shadow:none;background:#fff;color:#161616;font-size:14px;font-weight:400}
+html body #page .shoprow .yshare-pop{left:0;right:auto}</style>
 </body></html>
