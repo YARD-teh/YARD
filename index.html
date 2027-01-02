@@ -4508,4 +4508,14 @@ if(link){let tries=0;const go=async()=>{if(!window.yvend||!window.firebase?.apps
 html body #page .shoprow .yshare{position:relative;display:inline-block}
 html body #page#page .shoprow .yshare-btn{height:auto;min-height:0;padding:9px 14px;border:1px solid #e0e0e3;border-radius:12px;box-shadow:none;background:#fff;color:#161616;font-size:14px;font-weight:400}
 html body #page .shoprow .yshare-pop{left:0;right:auto}</style>
+<script id="auto-loop">{const g=document.getElementById('grid');if(g&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let n=0,hold=0,seen=true,over=false;
+/* користувач гортає сам: пауза на 8 секунд */
+const pause=()=>hold=Date.now()+8000;['pointerdown','wheel','touchstart','touchmove','keydown'].forEach(e=>g.addEventListener(e,pause,{passive:true}));document.getElementById('popular')?.addEventListener('click',pause);
+g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')over=true});g.addEventListener('pointerleave',()=>over=false);
+new IntersectionObserver(x=>seen=x[0].isIntersecting).observe(g);
+const items=()=>[...g.children].filter(c=>c.offsetWidth).sort((a,b)=>a.offsetLeft-b.offsetLeft);
+setInterval(()=>{if(!seen||over||document.hidden||Date.now()<hold||!g.clientWidth||g.scrollWidth-g.clientWidth<20||document.querySelector('dialog[open]'))return;
+/* те, що вже пройшло вліво, непомітно переносимо в кінець: виходить коло */
+for(let i=g.children.length;i--;){const[a,b]=items();if(!b)return;const step=b.offsetLeft-a.offsetLeft;if(g.scrollLeft<step-2)break;const left=g.scrollLeft-step;g.style.scrollSnapType='none';a.style.order=++n;g.scrollLeft=left}
+const[a,b]=items();if(!b)return;g.style.scrollSnapType='';const step=b.offsetLeft-a.offsetLeft;g.scrollBy({left:step-g.scrollLeft,behavior:'smooth'})},3500)}}</script>
 </body></html>
