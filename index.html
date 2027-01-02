@@ -3761,7 +3761,7 @@ new MutationObserver(where).observe(page,{childList:true,subtree:true});
 const add=()=>{const me=uid();if(!me||!window.yshop||!window.yvend)return;const own=page.querySelector(':scope>.sh'),pub=[...page.querySelectorAll(':scope>.vend')].find(v=>v.dataset.uid===me),el=own||pub;
 if(!el)return;if(own)name=own.querySelector('.sh-name b')?.textContent||name;
 const sync=bar=>{const view=!page.querySelector(':scope>.sh');[...bar.querySelectorAll(':scope>button')].forEach((b,i)=>{const v=String(view===!!i);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)})};
-const old=page.querySelector(':scope>.ymode');if(old){if(old.nextElementSibling!==el)el.before(old);sync(old);return}
+const old=page.querySelector(':scope>.ymode');if(old){const nx=old.nextElementSibling;if(nx!==el&&!(nx?.matches('.shoprow')&&nx.nextElementSibling===el))el.before(old);sync(old);return}
 const bar=document.createElement('div');bar.className='ymode';[['Редагувати',!!own,()=>edit()],['Перегляд',!own,()=>window.yvend(me,name||'Мій магазин')]].forEach(([t,on,go])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=e=>{e.stopPropagation();if((t==='Редагувати')!==!!page.querySelector(':scope>.sh')){const card=t==='Перегляд'&&page.querySelector(':scope>.cabcard'),before=card&&[...page.childNodes];go();if(card){keep(card);saved={nodes:before,card,view:page.querySelector(':scope>.vend')}}scrollTo(0,0)}};bar.append(b)});el.before(bar)};
 new MutationObserver(add).observe(page,{childList:true,subtree:true});add()}</script>
 <style id="sort-css">html body #page .sorting{opacity:.45}html body #page .sort-to{outline:2px dashed #161616;outline-offset:3px}</style>
