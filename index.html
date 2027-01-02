@@ -1679,7 +1679,7 @@ var EMPTY='<div class="yempty"><svg viewBox="0 0 24 24" aria-hidden="true"><path
 var SHELL='<div class="ysplit"><aside class="ylist"><div class="chats"></div></aside><section class="ypane">'+EMPTY+'</section></div>';
 window.open_=function(title,html){var h=String(html==null?'':html),list=title==='Чат'&&/class="chats"/.test(h),talk=/class="talk"/.test(h);
 if(!list&&!talk)return orig.apply(this,arguments);
-var sp=page.querySelector('.ysplit');if(!sp){orig.call(this,'Чат',SHELL);sp=page.querySelector('.ysplit');if(!sp)return orig.apply(this,arguments)}
+var sp=page.querySelector('.ysplit');if(sp&&!document.body.classList.contains('page')){sp.remove();sp=null}if(!sp){orig.call(this,'Чат',SHELL);sp=page.querySelector('.ysplit');if(!sp)return orig.apply(this,arguments)}
 var l=sp.querySelector('.ylist'),pane=sp.querySelector('.ypane');if(!l.querySelector('.chats'))l.innerHTML='<div class="chats"></div>';
 if(list){pane.innerHTML=EMPTY;sp.classList.remove('open')}else{pane.innerHTML=h;sp.classList.add('open')}};
 function sync(){var sp=page.querySelector('.ysplit');if(!sp)return;
@@ -3397,7 +3397,7 @@ const FAQ=[['Як додати оголошення?','Натисніть «+ Д
 window.ysupport={open(){open_('Підтримка','<div class="sup"></div>');const box=page.querySelector('.sup')||document.querySelector('.sup');if(!box)return;box.append(...FAQ.map(([q,a])=>{const d=el('details');d.append(el('summary','',q),el('p','',a));return d}));
 const go=el('button','','Зв’язатись');go.type='button';const note=el('p');box.append(go,note);go.onclick=e=>{e.stopPropagation();const u=me();if(!u){note.textContent='Увійдіть, щоб написати нам.';return}window.ysupport.chat()}},
 idea(){if(!me()){open_('Ідеї та пропозиції','<p>Увійдіть, щоб надіслати ідею чи пропозицію.</p>');return}this.chat(true)},
-chat(idea){const u=me();if(!u)return;if(!page.querySelector('.ysplit'))window.ychatList();page.querySelector('.ysplit .ctabs [data-k=sup][aria-pressed=false]')?.click();const dlg=window.ydlg('YARD Підтримка ✓','Офіційний чат','Y');if(!dlg)return;dlg.body.parentElement.classList.add('offpane');dlg.body.append(el('p','hello',idea?'Поділіться ідеєю чи пропозицією.':'Вітаємо! Опишіть ваше питання.'));window.ysupTrash?.(dlg,u.uid);thread(dlg.body,u.uid,u.displayName||u.email||'Користувач',idea)},
+chat(idea){const u=me();if(!u)return;if(!document.body.classList.contains('page')||!page.querySelector('.ysplit'))window.ychatList();page.querySelector('.ysplit .ctabs [data-k=sup][aria-pressed=false]')?.click();const dlg=window.ydlg('YARD Підтримка ✓','Офіційний чат','Y');if(!dlg)return;dlg.body.parentElement.classList.add('offpane');dlg.body.append(el('p','hello',idea?'Поділіться ідеєю чи пропозицією.':'Вітаємо! Опишіть ваше питання.'));window.ysupTrash?.(dlg,u.uid);thread(dlg.body,u.uid,u.displayName||u.email||'Користувач',idea)},
 row(){const b=el('button','suprow');b.type='button';b.append(el('i','','Y'),el('b','','YARD Підтримка ✓'),el('small','','Офіційний чат'));b.onclick=e=>{e.stopPropagation();window.ysupport.chat()};return b},
 async inbox(box,tabs){const show=(...n)=>box.replaceChildren(tabs(),window.ysupport.row(),...n);show(el('p','','Завантаження…'));try{const q=await firebase.firestore().collection('support').orderBy('ts','desc').limit(100).get();if(!box.isConnected)return;if(!q.docs.length)return show(el('p','','Звернень ще немає.'));
 show(...q.docs.map(d=>{const x=d.data(),name=x.name||'Користувач',r=window.yrow(name,x.last||'',x.ts);
@@ -3936,50 +3936,88 @@ html body #page#page .flt>label.rng select:last-of-type+.dd .dd-b::before{conten
 html body #page#page .flt>label.rng select:last-of-type+.dd .dd-l{left:auto;right:0}
 @media(max-width:700px){html body #page#page .flt>label.rng{padding:8px 14px}}</style>
 <script id="models">(()=>{const page=document.getElementById('page');if(!page)return;
-const M={'Легкові авто':`Acura:ILX,MDX,RDX,TLX
-Alfa Romeo:147,156,159,Giulia,Giulietta,Stelvio
-Audi:80,100,A1,A3,A4,A5,A6,A7,A8,Q2,Q3,Q5,Q7,Q8,TT,e-tron
-BMW:1 серія,2 серія,3 серія,4 серія,5 серія,7 серія,X1,X3,X4,X5,X6,X7,i3,i4,iX
-BYD:Atto 3,Dolphin,Han,Seal,Song Plus,Yuan
-Cadillac:CTS,Escalade,SRX,XT5
-Chery:Amulet,QQ,Tiggo 4,Tiggo 7,Tiggo 8
-Chevrolet:Aveo,Bolt,Captiva,Cruze,Lacetti,Malibu,Niva,Volt
-Chrysler:200,300C,Pacifica,Voyager
-Citroën:Berlingo,C1,C3,C4,C5,C-Elysee,Jumpy
-Dacia:Dokker,Duster,Lodgy,Logan,Sandero
-Daewoo:Gentra,Lanos,Matiz,Nexia,Nubira,Sens
-Dodge:Caliber,Challenger,Charger,Durango,Journey,Ram
-Fiat:500,Doblo,Ducato,Punto,Scudo,Tipo
-Ford:C-Max,EcoSport,Edge,Escape,Explorer,F-150,Fiesta,Focus,Fusion,Kuga,Mondeo,Mustang,Transit
-Geely:CK,Coolray,Emgrand,Atlas,MK
-Honda:Accord,Civic,CR-V,HR-V,Jazz,Pilot
-Hyundai:Accent,Creta,Elantra,Getz,i10,i20,i30,Ioniq,Kona,Santa Fe,Sonata,Tucson
-Infiniti:FX,Q50,QX50,QX60,QX80
-Jaguar:F-Pace,XE,XF,XJ
-Jeep:Cherokee,Compass,Grand Cherokee,Renegade,Wrangler
-Kia:Carens,Ceed,Cerato,Niro,Optima,Picanto,Rio,Sorento,Soul,Sportage
-Land Rover:Defender,Discovery,Freelander,Range Rover,Range Rover Sport,Evoque
-Lexus:ES,GS,GX,IS,LS,LX,NX,RX,UX
-Mazda:2,3,5,6,CX-3,CX-30,CX-5,CX-7,CX-9,MX-5
-Mercedes-Benz:A-Class,B-Class,C-Class,E-Class,S-Class,CLA,CLS,GLA,GLC,GLE,GLS,G-Class,Vito,V-Class,Sprinter
-MG:3,4,5,HS,ZS
-Mini:Cooper,Clubman,Countryman
-Mitsubishi:ASX,Colt,Eclipse Cross,L200,Lancer,Outlander,Pajero
-Nissan:Juke,Leaf,Micra,Note,Pathfinder,Patrol,Primera,Qashqai,Rogue,Tiida,X-Trail
-Opel:Astra,Combo,Corsa,Insignia,Meriva,Mokka,Omega,Vectra,Vivaro,Zafira
-Peugeot:206,207,208,301,307,308,407,508,2008,3008,5008,Partner
-Porsche:911,Cayenne,Macan,Panamera,Taycan
-Renault:Captur,Clio,Duster,Fluence,Kadjar,Kangoo,Koleos,Laguna,Logan,Megane,Sandero,Scenic,Trafic
-Seat:Altea,Arona,Ateca,Ibiza,Leon,Toledo
-Skoda:Fabia,Kamiq,Karoq,Kodiaq,Octavia,Rapid,Roomster,Scala,Superb,Yeti
-Subaru:Forester,Impreza,Legacy,Outback,XV
-Suzuki:Grand Vitara,Jimny,Swift,SX4,Vitara
-Tesla:Model 3,Model S,Model X,Model Y,Cybertruck
-Toyota:Auris,Avensis,Camry,C-HR,Corolla,Highlander,Hilux,Land Cruiser,Land Cruiser Prado,Prius,RAV4,Yaris
-Volkswagen:Amarok,Bora,Caddy,Golf,ID.3,ID.4,Jetta,Passat,Polo,Sharan,Tiguan,Touareg,Touran,Transporter
-Volvo:S40,S60,S80,S90,V40,V60,V90,XC40,XC60,XC90
-ЗАЗ:Forza,Lanos,Sens,Vida,Славута,Таврія,968
-ВАЗ:2101,2103,2105,2106,2107,2108,2109,21099,2110,2115,Kalina,Priora,Niva`,
+const M={'Легкові авто':`Acura:ILX,MDX,RDX,TLX,TL,TSX,Integra,NSX,TLX Type S,MDX Type S,Integra Type S,ZDX
+Alfa Romeo:147,156,159,Giulia,Giulietta,Stelvio,146,166,Brera,GT,Spider,MiTo,Tonale,Junior,4C,147 GTA,156 GTA,Giulia Quadrifoglio,Stelvio Quadrifoglio
+Audi:80,100,A1,A3,A4,A5,A6,A7,A8,Q2,Q3,Q5,Q7,Q8,TT,e-tron,90,A4 Allroad,A6 Allroad,Q4 e-tron,Q6 e-tron,R8,e-tron GT,S1,S3,S4,S5,S6,S7,S8,SQ2,SQ5,SQ7,SQ8,TTS,TT RS,RS 3,RS 4,RS 5,RS 6,RS 7,RS Q3,RS Q8,RS e-tron GT
+BMW:1 серія,2 серія,3 серія,4 серія,5 серія,7 серія,X1,X3,X4,X5,X6,X7,i3,i4,iX,6 серія,8 серія,X2,XM,Z3,Z4,i5,i7,iX1,iX3,M2,M3,M4,M5,M6,M8,X3 M,X4 M,X5 M,X6 M,1M Coupe,M135i,M140i,M235i,M240i,M340i,M440i,M550i,M760i,Z4 M
+BYD:Atto 3,Dolphin,Han,Seal,Song Plus,Yuan,Atto 2,Seal U,Sealion 6,Sealion 7,Tang,e2,Seagull,Leopard 5
+Cadillac:CTS,Escalade,SRX,XT5,ATS,CT4,CT5,CT6,XT4,XT6,Lyriq,ATS-V,CTS-V,CT4-V,CT5-V,CT5-V Blackwing,Escalade-V
+Chery:Amulet,QQ,Tiggo 4,Tiggo 7,Tiggo 8,Arrizo 8,Tiggo 2,Tiggo 3,Tiggo 7 Pro,Tiggo 8 Pro,Tiggo 9,eQ
+Chevrolet:Aveo,Bolt,Captiva,Cruze,Lacetti,Malibu,Niva,Volt,Camaro,Camaro ZL1,Corvette,Corvette Z06,Epica,Equinox,Evanda,Orlando,Spark,Silverado,Suburban,Tahoe,Tracker,Traverse,Trax,Cruze SS
+Chrysler:200,300C,Pacifica,Voyager,Sebring,PT Cruiser,Town & Country,300 SRT8
+Citroën:Berlingo,C1,C3,C4,C5,C-Elysee,Jumpy,C2,C3 Aircross,C4 Cactus,C4 Picasso,C5 Aircross,C8,DS3,DS4,DS5,Nemo,Jumper,Saxo,Xsara,C4 VTS
+Dacia:Dokker,Duster,Lodgy,Logan,Sandero,Jogger,Spring,Bigster,Solenza
+Daewoo:Gentra,Lanos,Matiz,Nexia,Nubira,Sens,Espero,Leganza,Tacuma,Kalos,Evanda
+Dodge:Caliber,Challenger,Charger,Durango,Journey,Ram,Avenger,Dart,Grand Caravan,Hornet,Nitro,Viper,Challenger SRT Hellcat,Charger SRT Hellcat,Durango SRT
+Fiat:500,Doblo,Ducato,Punto,Scudo,Tipo,124 Spider,500L,500X,600,Bravo,Freemont,Fiorino,Linea,Panda,Sedici,Abarth 500,Abarth 595,Abarth 695
+Ford:C-Max,EcoSport,Edge,Escape,Explorer,F-150,Fiesta,Focus,Fusion,Kuga,Mondeo,Mustang,Transit,B-Max,Bronco,Expedition,Galaxy,Ka,Maverick,Puma,Ranger,S-Max,Mustang Mach-E,Fiesta ST,Focus ST,Focus RS,Puma ST,Mustang GT,Shelby GT350,Shelby GT500,Ranger Raptor,F-150 Raptor
+Geely:CK,Coolray,Emgrand,Atlas,MK,Atlas Pro,Monjaro,Okavango,Tugella,Geometry C,GC6
+Honda:Accord,Civic,CR-V,HR-V,Jazz,Pilot,CR-Z,Crosstour,e:NP1,Element,FR-V,Insight,Legend,M-NV,Odyssey,Prelude,S2000,ZR-V,Civic Type R,Civic Si,Accord Type S,NSX
+Hyundai:Accent,Creta,Elantra,Getz,i10,i20,i30,Ioniq,Kona,Santa Fe,Sonata,Tucson,Bayon,Coupe,i40,Ioniq 5,Ioniq 6,ix35,ix55,Matrix,Palisade,Staria,Veloster,Venue,H-1,i20 N,i30 N,Elantra N,Kona N,Ioniq 5 N
+Infiniti:FX,Q50,QX50,QX60,QX80,EX,G,M,Q30,Q60,Q70,QX30,QX55,QX70,Q50 Red Sport 400,Q60 Red Sport 400
+Jaguar:F-Pace,XE,XF,XJ,E-Pace,I-Pace,F-Type,S-Type,X-Type,XK,XKR,F-Type R,F-Type SVR,XE SV Project 8,XFR,XJR,F-Pace SVR
+Jeep:Cherokee,Compass,Grand Cherokee,Renegade,Wrangler,Avenger,Commander,Gladiator,Liberty,Patriot,Wagoneer,Grand Cherokee SRT,Grand Cherokee Trackhawk,Wrangler Rubicon 392
+Kia:Carens,Ceed,Cerato,Niro,Optima,Picanto,Rio,Sorento,Soul,Sportage,EV3,EV6,EV9,K5,K8,Magentis,Mohave,Proceed,Seltos,Stinger,Stonic,Telluride,Venga,XCeed,Carnival,Ceed GT,Proceed GT,Stinger GT,EV6 GT,EV9 GT
+Land Rover:Defender,Discovery,Freelander,Range Rover,Range Rover Sport,Evoque,Discovery Sport,Range Rover Velar,Defender V8,Range Rover SV,Range Rover Sport SVR,Range Rover Sport SV
+Lexus:ES,GS,GX,IS,LS,LX,NX,RX,UX,CT,HS,LC,RC,RZ,TX,LBX,IS F,RC F,GS F,LC 500,LFA,IS 500
+Mazda:2,3,5,6,CX-3,CX-30,CX-5,CX-7,CX-9,MX-5,323,626,BT-50,CX-50,CX-60,CX-80,CX-90,MPV,MX-30,Premacy,RX-7,RX-8,Tribute,3 MPS,6 MPS
+Mercedes-Benz:A-Class,B-Class,C-Class,E-Class,S-Class,CLA,CLS,GLA,GLC,GLE,GLS,G-Class,Vito,V-Class,Sprinter,CL,CLK,SL,SLK,SLC,GL,GLB,GLK,M-Class,R-Class,X-Class,Citan,Viano,EQA,EQB,EQC,EQE,EQS,AMG A 35,AMG A 45,AMG CLA 45,AMG C 43,AMG C 63,AMG E 53,AMG E 63,AMG S 63,AMG CLS 53,AMG CLS 63,AMG GT,AMG GT 4-Door,AMG SL 63,AMG GLA 45,AMG GLC 43,AMG GLC 63,AMG GLE 53,AMG GLE 63,AMG GLS 63,AMG G 63,Maybach S-Class,Maybach GLS
+MG:3,4,5,HS,ZS,6,GT,Marvel R,Cyberster,4 XPower
+Mini:Cooper,Clubman,Countryman,Cabrio,Coupe,Paceman,Roadster,Aceman,John Cooper Works,Cooper S
+Mitsubishi:ASX,Colt,Eclipse Cross,L200,Lancer,Outlander,Pajero,Carisma,Eclipse,Galant,Grandis,i-MiEV,Pajero Sport,Space Star,Lancer Evolution
+Nissan:Juke,Leaf,Micra,Note,Pathfinder,Patrol,Primera,Qashqai,Rogue,Tiida,X-Trail,350Z,370Z,Z,GT-R,Almera,Altima,Ariya,Maxima,Murano,Navara,NV200,Pulsar,Sentra,Skyline,Terrano,Versa,Juke Nismo,370Z Nismo,GT-R Nismo
+Opel:Astra,Combo,Corsa,Insignia,Meriva,Mokka,Omega,Vectra,Vivaro,Zafira,Adam,Agila,Ampera,Antara,Calibra,Cascada,Crossland,Frontera,Grandland,Kadett,Karl,Movano,Signum,Tigra,Astra OPC,Corsa OPC,Insignia OPC,Astra GSe
+Peugeot:206,207,208,301,307,308,407,508,2008,3008,5008,Partner,106,107,108,306,406,607,4007,4008,Boxer,Expert,Rifter,RCZ,208 GTi,308 GTi,RCZ R,508 PSE
+Porsche:911,Cayenne,Macan,Panamera,Taycan,718 Boxster,718 Cayman,Boxster,Cayman,918 Spyder,911 Carrera S,911 GT3,911 GT3 RS,911 Turbo S,718 Cayman GT4,Cayenne Turbo,Cayenne GTS,Macan GTS,Macan Turbo,Panamera GTS,Panamera Turbo S,Taycan Turbo S
+Renault:Captur,Clio,Duster,Fluence,Kadjar,Kangoo,Koleos,Laguna,Logan,Megane,Sandero,Scenic,Trafic,Arkana,Austral,Espace,Express,Latitude,Master,Rafale,Symbol,Talisman,Twingo,Zoe,Clio RS,Megane RS
+Seat:Altea,Arona,Ateca,Ibiza,Leon,Toledo,Alhambra,Cordoba,Exeo,Mii,Tarraco,Ibiza FR,Leon FR,Leon Cupra
+Skoda:Fabia,Kamiq,Karoq,Kodiaq,Octavia,Rapid,Roomster,Scala,Superb,Yeti,Citigo,Enyaq,Elroq,Felicia,Praktik,Fabia RS,Octavia RS,Superb Sportline,Kodiaq RS,Enyaq RS
+Subaru:Forester,Impreza,Legacy,Outback,XV,Ascent,BRZ,Crosstrek,Justy,Levorg,Solterra,Tribeca,WRX,WRX STI,Forester STI
+Suzuki:Grand Vitara,Jimny,Swift,SX4,Vitara,Alto,Across,Baleno,Celerio,Ignis,Kizashi,Liana,S-Cross,Splash,Wagon R,Swift Sport
+Tesla:Model 3,Model S,Model X,Model Y,Cybertruck,Roadster,Model 3 Performance,Model Y Performance,Model S Plaid,Model X Plaid
+Toyota:Auris,Avensis,Camry,C-HR,Corolla,Highlander,Hilux,Land Cruiser,Land Cruiser Prado,Prius,RAV4,Yaris,4Runner,86,GR86,Aygo,bZ4X,Crown,Proace,Sequoia,Sienna,Supra,Tacoma,Tundra,Venza,Verso,Yaris Cross,Corolla Cross,GR Supra,GR Yaris,GR Corolla
+Volkswagen:Amarok,Bora,Caddy,Golf,ID.3,ID.4,Jetta,Passat,Polo,Sharan,Tiguan,Touareg,Touran,Transporter,Arteon,Atlas,Beetle,CC,Crafter,Eos,ID.6,ID.7,ID. Buzz,Lupo,Multivan,Phaeton,Scirocco,Scirocco R,Taos,T-Cross,T-Roc,Up,Golf GTI,Golf R,Polo GTI,T-Roc R,Tiguan R,Arteon R,Touareg R
+Volvo:S40,S60,S80,S90,V40,V60,V90,XC40,XC60,XC90,C30,C40,C70,EX30,EX90,S70,V50,V70,XC70,S60 Polestar,V60 Polestar
+ЗАЗ:Forza,Lanos,Sens,Vida,Славута,Таврія,968,1102,1103,1105,965,966
+ВАЗ:2101,2103,2105,2106,2107,2108,2109,21099,2110,2115,Kalina,Priora,Niva,2104,2111,2112,2113,2114,2121 Нива,Granta,Vesta,Largus
+Aston Martin:DB9,DB11,DB12,DBS,DBX,DBX707,Rapide,Vantage,Vanquish
+Bentley:Bentayga,Continental GT,Continental GT Speed,Flying Spur,Mulsanne
+Buick:Enclave,Encore,Envision,LaCrosse,Regal,Regal GS
+Changan:CS35,CS55,CS75,Eado,UNI-K,UNI-T,UNI-V
+Cupra:Ateca,Born,Formentor,Formentor VZ,Leon,Leon VZ,Tavascan,Terramar
+Dongfeng:Nammi 01,Nammi 06,Shine,AX7,580
+DS:DS 3,DS 4,DS 7,DS 9
+Ferrari:296 GTB,458 Italia,488 GTB,812 Superfast,California,F8 Tributo,Portofino,Purosangue,Roma,SF90
+GAC:Aion S,Aion V,Aion Y,GS3,GS8
+Genesis:G70,G80,G90,GV60,GV70,GV80
+GMC:Acadia,Canyon,Sierra,Terrain,Yukon,Yukon Denali,Hummer EV
+Great Wall:Hover,Poer,Wingle,Safe
+Haval:Dargo,F7,H2,H6,H9,Jolion
+Hummer:H1,H2,H3
+Isuzu:D-Max,MU-X,Trooper
+JAC:J7,JS4,JS6,T8,e-JS1
+Lada:Granta,Vesta,Niva,Kalina,Priora,XRAY
+Lamborghini:Aventador,Gallardo,Huracan,Revuelto,Temerario,Urus
+Lancia:Delta,Delta Integrale,Thema,Ypsilon
+Li Auto:L6,L7,L8,L9,Mega
+Lincoln:Aviator,Corsair,MKC,MKX,MKZ,Nautilus,Navigator
+Lucid:Air,Air Sapphire,Gravity
+Maserati:Ghibli,GranCabrio,GranTurismo,Grecale,Levante,MC20,Quattroporte,Levante Trofeo
+McLaren:570S,600LT,650S,720S,750S,Artura,GT,P1
+Nio:EC6,EL6,EL8,ES6,ES8,ET5,ET7
+Polestar:1,2,3,4
+Ram:1500,1500 TRX,2500,3500,ProMaster
+Rivian:R1S,R1T
+Rolls-Royce:Cullinan,Dawn,Ghost,Phantom,Spectre,Wraith
+Rover:25,45,75
+Saab:900,9000,9-3,9-5,9-3 Aero
+Smart:Fortwo,Forfour,Roadster,#1,#3,Brabus
+SsangYong:Actyon,Korando,Kyron,Rexton,Rodius,Tivoli,Torres
+Xpeng:G3,G6,G9,P5,P7
+Zeekr:001,007,009,7X,X,001 FR
+ГАЗ:21,24,31029,3110,31105,Волга,Газель,Соболь
+Москвич:408,412,2140,2141
+УАЗ:469,Буханка,Hunter,Patriot`,
 'Мотоцикли':`Aprilia:RS 125,RSV4,Tuono,SR 50
 Bajaj:Boxer,Dominar 400,Pulsar
 Benelli:302S,502C,TRK 502
@@ -4319,4 +4357,4 @@ new MutationObserver(attach).observe(page,{childList:true,subtree:true});attach(
 @keyframes imp-spin{to{transform:rotate(360deg)}}
 .imp-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;background:#161616;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;white-space:nowrap;box-shadow:0 6px 24px #0003}
 </style>
-</body></html>
+<style id="adlabel-mob">@media(max-width:700px){html body .card.vad.vad>small{left:4px!important;top:8px!important;padding:2px 6px!important;font-size:9px!important}}</style><style id="apptap-css">@media(hover:none){#grid{padding-block:12px!important}html body .app{transition:scale .25s!important}html body .app.tap{scale:1.06!important;position:relative;z-index:3}}</style><script id="apptap">addEventListener('click',e=>{if(!matchMedia('(hover:none)').matches)return;const a=e.target.closest?.('.app');document.querySelectorAll('.app.tap').forEach(x=>x!==a&&x.classList.remove('tap'));if(!a)return;const r=a.getBoundingClientRect(),g=a.parentElement.getBoundingClientRect();a.style.transformOrigin=(r.right>g.right-20?'right':r.left<g.left+20?'left':'center')+' center';a.classList.toggle('tap')},true)</script><style id="how-css">@media(min-width:701px){html body footer.services.perks.perks{grid-template-columns:repeat(6,1fr) auto!important}}html body .flinks a[data-doc="Як це працює"]{display:none!important}</style><script id="how">(()=>{const K='Як це працює';const put=()=>{const a=document.querySelector('.services.perks [data-k="Ідеї"]');if(!a||a.parentNode.querySelector('[data-k="'+K+'"]'))return;const b=document.createElement('span');b.dataset.k=K;b.className='click';b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',K);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.500 1.2-1.500 2.5M12 17h.01"/></svg><em>'+K+'</em>';a.after(b)};new MutationObserver(put).observe(document.body,{childList:true,subtree:true});put();addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.perks [data-k="'+K+'"]')){e.preventDefault();e.stopImmediatePropagation();e.target.click()}},true)})();</script></body></html>
