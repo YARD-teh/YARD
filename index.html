@@ -4290,22 +4290,25 @@ const title=(good.find((l,i)=>i!==k&&l.length>=15)||good[0]||'').slice(0,80);
 const desc=(k>=0?good.slice(k+1):good.filter(l=>!title||!l.startsWith(title))).join('\n').slice(0,1000);
 return{title,price,cur,phone,desc}};
 /* прямокутник фото на скріні: найбільша суцільна пляма, що не є рівним фоном сайту */
-const photoRect=(px,W,H)=>{const n={};for(let i=0;i<px.length;i+=4){const r=px[i],g=px[i+1],b=px[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);if(hi-lo<20&&(lo>232||hi<50)){const k=r<<16|g<<8|b;n[k]=(n[k]||0)+1}}
+const photoRect=(px,W,H,mw=.3,mh=.18,fill=.55)=>{const n={};for(let i=0;i<px.length;i+=4){const r=px[i],g=px[i+1],b=px[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);if(hi-lo<20&&(lo>232||hi<50)){const k=r<<16|g<<8|b;n[k]=(n[k]||0)+1}}
 const bg=Object.keys(n).filter(k=>n[k]>W*H*.04).sort((a,b)=>n[b]-n[a]).slice(0,3).map(k=>[k>>16,k>>8&255,k&255]);
-const fg=new Uint8Array(W*H);for(let p=0;p<W*H;p++){const i=p*4;fg[p]=bg.some(c=>Math.abs(px[i]-c[0])+Math.abs(px[i+1]-c[1])+Math.abs(px[i+2]-c[2])<(c[0]<50?16:7))?0:1}
+let dk=0;for(let i=0;i<px.length;i+=4)if(Math.max(px[i],px[i+1],px[i+2])<60)dk++;const dark=dk>W*H*.5;
+const fg=new Uint8Array(W*H);for(let p=0;p<W*H;p++){const i=p*4;fg[p]=dark?+(Math.max(px[i],px[i+1],px[i+2])>140):bg.some(c=>Math.abs(px[i]-c[0])+Math.abs(px[i+1]-c[1])+Math.abs(px[i+2]-c[2])<(c[0]<50?16:7))?0:1}
 let best=null;const q=new Int32Array(W*H);for(let s=0;s<W*H;s++){if(!fg[s])continue;let h=0,t=0,x0=W,x1=0,y0=H,y1=0;q[t++]=s;fg[s]=0;
 while(h<t){const p=q[h++],x=p%W,y=p/W|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);for(const m of[x?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(m>=0&&m<W*H&&fg[m]){fg[m]=0;q[t++]=m}}
-const w=x1-x0+1,hh=y1-y0+1;if(w>=W*.3&&hh>=H*.18&&t>w*hh*.55&&(!best||t>best.n))best={x:x0,y:y0,w,h:hh,n:t}}
+const w=x1-x0+1,hh=y1-y0+1;if(w>=W*mw&&hh>=H*mh&&t>w*hh*fill&&(!best||t>best.n))best={x:x0,y:y0,w,h:hh,n:t}}
 return best&&{x:best.x,y:best.y,w:best.w,h:best.h}};
 /* з головного скріна: фото окремо, а текст читаємо збільшеним (якщо є колонка праворуч від фото — тільки її) */
 const split=async file=>{const im=await createImageBitmap(file),cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const k=Math.min(1,720/im.width),sm=cv(Math.round(im.width*k),Math.round(im.height*k)),sg=sm.getContext('2d',{willReadFrequently:true});sg.drawImage(im,0,0,sm.width,sm.height);
-const r=photoRect(sg.getImageData(0,0,sm.width,sm.height).data,sm.width,sm.height),z=im.height>im.width*1.6?Math.min(2,Math.max(1,1200/im.width)):im.width<2000?2:1;
+const px=sg.getImageData(0,0,sm.width,sm.height).data,r=photoRect(px,sm.width,sm.height)||(im.width>im.height?photoRect(px,sm.width,sm.height,.14,.35,.4):null),z=im.height>im.width*1.6?Math.min(2,Math.max(1,1200/im.width)):im.width<2000?2:1;
 const text=(x0,hole)=>{const t=cv((im.width-x0)*z,im.height*z),g=t.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,t.width,t.height);g.drawImage(im,x0,0,im.width-x0,im.height,0,0,t.width,t.height);if(hole)g.fillRect(hole[0]*z,hole[1]*z,hole[2]*z,hole[3]*z);return t};
 if(!r)return{photo:file,page:text(0),cut:false};
 const x=Math.round(r.x/k),y=Math.round(r.y/k),w=Math.min(im.width-x,Math.round(r.w/k)),h=Math.min(im.height-y,Math.round(r.h/k));
 const c=cv(w,h);c.getContext('2d').drawImage(im,x,y,w,h,0,0,w,h);const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)),side=im.width-x-w>im.width*.25;
-let under=null;if(!side&&im.height>im.width*1.6&&y+h<im.height*.7){under=cv(im.width*z,(im.height-y-h)*z);under.getContext('2d').drawImage(im,0,y+h,im.width,im.height-y-h,0,0,under.width,under.height)}
+let under=null;if(!side&&im.height>im.width*1.6&&y+h<im.height*.7){under=cv(im.width*z,(im.height-y-h)*z);const g=under.getContext('2d');g.drawImage(im,0,y+h,im.width,im.height-y-h,0,0,under.width,under.height);
+/* темна тема читається краще інвертованою */
+let dk=0;for(let i=0;i<px.length;i+=4)if(Math.max(px[i],px[i+1],px[i+2])<60)dk++;if(dk>px.length/8){g.globalCompositeOperation='difference';g.fillStyle='#fff';g.fillRect(0,0,under.width,under.height)}}
 return{under,photo:new File([blob],'photo.jpg',{type:'image/jpeg'}),page:side?text(x+w):text(0,[x,y,w,h]),cut:true}};
 /* назва: рядки одразу над ціною (або під нею); ціна: найбільший рядок із валютою */
 const noise=/грн|₴|uah|\$|€|опубліков|опубликов|сьогодні|сегодня|договірн|договорн|приватн|частн|бізнес|бизнес|подзвон|позвон|повідомл|сообщ|написати|написать|купити|купить|кошик|корзин|доставк|наявност|наличи|відправк|отправк|замовит|заказат|відгук|отзыв|^код\b|артикул|оптом|роздріб|розниц|гарант|оплат|продав|rozetka|prom\.ua|olx|^топ\b/i;
@@ -4405,7 +4408,7 @@ if(hit){x.value=hit.value;fire(x);await wait()}}};
 const card=m=>{let o=document.getElementById('imp-wait');if(!m)return o?.remove();if(!o){o=document.createElement('div');o.id='imp-wait';o.setAttribute('role','status');o.innerHTML='<div><i></i><b></b></div>';document.body.append(o)}o.querySelector('b').textContent=m};const say=(b,m)=>(b.classList.contains('busy')&&/…$/.test(m||'')&&card(m),b.querySelector('small[role=status]')).textContent=m||`Залишилось ${Math.max(0,MAX-used().length)} з ${MAX} на годину.`;
 /* коротке сповіщення внизу екрана */
 const done=m=>{const t=document.createElement('div');t.className='imp-toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),4000)};
-const run=async b=>{if(busy)return;const f=b.closest('.myform'),q=n=>b.querySelector(`[data-imp=${n}]`),main=q('main').files[0],more=[...q('more').files].slice(0,7),shot=q('shot').files[0];let text=q('text').value.trim();
+const run=async b=>{if(busy)return;const f=b.closest('.myform'),q=n=>b.querySelector(`[data-imp=${n}]`),main=q('main').files[0],more=[...q('more').files].slice(0,7),shots=[...q('shot').files].slice(0,7);let text=q('text').value.trim();
 if(uid()==='guest')return say(b,'Увійдіть в акаунт.');if(!main)return say(b,'Додайте скрін головного фото.');if(used().length>=MAX)return say(b,'Ліміт 5 оголошень зі скрінів на годину вичерпано.');
 busy=true;b.classList.add('busy');let w,added=false;try{say(b,'Додаю фото…');
 /* спершу фото: вони мають додатися, навіть якщо текст не розпізнається */
@@ -4414,13 +4417,15 @@ if(!f.isConnected)return;
 if(b.key!==key){const inp=f.querySelector('[name=img]'),t=new DataTransfer();[s.photo,...await Promise.all(more.map(shotPhoto))].forEach(x=>t.items.add(x));inp.files=t.files;inp.dispatchEvent(new Event('change',{bubbles:true}));b.key=key}added=true;
 say(b,'Розпізнаю текст…');await lib();w=await Tesseract.createWorker(['ukr','eng','rus']);
 const uah=v=>String(v).replace(/(\d)\s*(?:rpH|rpн|rрн|rpn|грH|гpн|гph|rph)(?![\p{L}])/giu,'$1 грн');
-const look=async img=>{const data=await latin(w,img,(await w.recognize(img)).data),lines=(data.lines||[]).map(l=>({text:uah(l.text).trim(),bbox:l.bbox,confidence:l.confidence})),pl=priceLine(lines),r=parse(uah(data.text)),main=pl&&parse(pl.text);if(main&&main.price){r.price=main.price;r.cur=main.cur}
+/* Bigl, MAUDAU: знак ₴ часто читається як зайва «2» в кінці ціни */
+const hryvnia=L=>{L.forEach(l=>{const m=l.text.match(/^(\d{2,6}) ?[.,«]\S{0,3}(?: 2)?$/);if(m)l.text=m[1]+' грн'});L.forEach(l=>{l.text=l.text.replace(/(Купи\S*\D{0,3})(\d[\d ]{2,}?) ?2$/i,'$1$2 грн')});const c=L.filter(l=>/^\d[\d ]{2,}2$/.test(l.text)),two=c.length>1;c.forEach(l=>{if(two||/\d \d{3} ?2$/.test(l.text))l.text=l.text.slice(0,-1).trim()+' грн'})};
+const look=async img=>{const data=await latin(w,img,(await w.recognize(img)).data),lines=(data.lines||[]).map(l=>({text:uah(l.text).trim(),bbox:l.bbox,confidence:l.confidence}));hryvnia(lines);const pl=priceLine(lines),r=parse(uah(data.text)),main=pl&&parse(pl.text);if(main&&main.price){r.price=main.price;r.cur=main.cur}
 /* ціна без «грн»: найбільший рядок, що складається з числа */
 if(!r.price){const n=lines.map(l=>({m:l.text.match(/^(\d{1,3}(?:[ .]\d{3})+|\d{2,7})(?:\s*[^\d\s:%]{1,3}|\s+\S)?$/),h:l.bbox.y1-l.bbox.y0})).filter(x=>x.m).sort((a,b)=>b.h-a.h)[0];if(n)r.price=n.m[1].replace(/\D/g,'')}
 const u=/\$|€/.test(r.cur)&&uahOf(lines,r.price);if(u){r.price=u;r.cur='грн'}
 return{title:head(lines)||r.title,price:r.price,cur:r.cur}};
 let top=s.under&&await look(s.under);if(!top||!top.title||!top.price)top=await look(s.page);
-let raw='',car=null;if(shot){raw=await readShot(w,shot);text=(text+'\n'+raw).trim()}
+let raw='',car=null;if(shots.length){for(const x of shots)raw+=await readShot(w,x)+'\n';raw=raw.trim();text=(text+'\n'+raw).trim()}
 if(isRia(top.title+'\n'+raw+'\n'+(await w.recognize(s.page)).data.text)){const im=await createImageBitmap(main),c=document.createElement('canvas');c.width=im.width*2;c.height=im.height*2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
 car=ria(uah((await w.recognize(c)).data.text),uah(raw));if(car.cur!=='$'){const v=await greenUsd(w,main,+car.price);if(v){car.price=v;car.cur='$'}}
 top={title:car.title,price:car.price,cur:car.cur}}
@@ -4431,13 +4436,14 @@ set('t',d.title);const curBox=f.querySelector('.ed-cur');if(curBox){curBox.value
 /* телефон лише з акаунта */
 let tel='';try{tel=JSON.parse(localStorage.getItem('yard-cab'))?.phone||''}catch(e){}try{tel=tel||firebase.auth().currentUser?.phoneNumber||''}catch(e){}set('phone',tel);
 if(car)await fillRia(f,car);else await pick(f,d.title);
-const vinBox=f.querySelector('[data-fl="VIN"]');if(vinBox){const v=await readVin(w,[shot,main],raw+'\n'+text);if(v){vinBox.value=v;vinBox.dispatchEvent(new Event('input',{bubbles:true}))}}
-mark();b.key='';b.querySelectorAll('input,textarea').forEach(x=>x.value='');say(b,'Готово. '+(foreign&&!f.querySelector('.ed-cur')?`Ціна на скріні ${d.price} ${d.cur}: впишіть її в гривнях. `:'Перевірте й виправте поля. ')+(s.cut?'':'Фото не вдалося вирізати, додано весь скрін. ')+(d.title?'':'Назву не знайдено. ')+(d.price?'':'Ціну не знайдено. ')+(tel?'':'У кабінеті немає телефону. ')+(desc&&fixed===null?'Правопис не перевірено. ':'')+`Залишилось ${MAX-used().length} з ${MAX}.`);done('✓ Готово: оголошення заповнено')}
+const vinBox=f.querySelector('[data-fl="VIN"]');if(vinBox){const v=await readVin(w,[...shots,main],raw+'\n'+text);if(v){vinBox.value=v;vinBox.dispatchEvent(new Event('input',{bubbles:true}))}}
+mark();b.key='';b.querySelectorAll('input,textarea').forEach(x=>{x.value='';x._all=null});say(b,'Готово. '+(foreign&&!f.querySelector('.ed-cur')?`Ціна на скріні ${d.price} ${d.cur}: впишіть її в гривнях. `:'Перевірте й виправте поля. ')+(s.cut?'':'Фото не вдалося вирізати, додано весь скрін. ')+(d.title?'':'Назву не знайдено. ')+(d.price?'':'Ціну не знайдено. ')+(tel?'':'У кабінеті немає телефону. ')+(desc&&fixed===null?'Правопис не перевірено. ':'')+`Залишилось ${MAX-used().length} з ${MAX}.`);done('✓ Готово: оголошення заповнено')}
 catch(e){console.warn('import',e);say(b,added?'Фото додано, але текст не розпізнано. Перевірте інтернет і натисніть ще раз або впишіть вручну.':'Не вдалося додати фото. Спробуйте скрін у форматі JPG або PNG.')}finally{card();b.classList.remove('busy');await w?.en?.terminate();await w?.terminate();busy=false}};
 const attach=()=>{const f=page.querySelector('.myform [data-my=save][data-n="-1"]')?.closest('.myform');if(!f||f.querySelector('.imp'))return;
-const b=document.createElement('div');b.className='imp';b.innerHTML='<button type="button" data-a="open" style="display:inline-flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Перенести оголошення зі скріншотів</button><div class="imp-box" hidden><label>1. Головний скрін (фото, назва, ціна)<input type="file" accept="image/*" data-imp="main"></label><label>2. Додаткові фото (до 7)<input type="file" accept="image/*" multiple data-imp="more"></label><label>3. Опис: скрін<input type="file" accept="image/*" data-imp="shot"></label><textarea data-imp="text" rows="4" placeholder="або вставте текст тут" aria-label="Текст оголошення"></textarea><button type="button" data-a="go">Заповнити оголошення</button><small>Опис перевіряється на помилки сервісом <a href="https://languagetool.org" target="_blank">LanguageTool</a>.</small></div><small role="status"></small>';
+const b=document.createElement('div');b.className='imp';b.innerHTML='<button type="button" data-a="open" style="display:inline-flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Перенести оголошення зі скріншотів</button><div class="imp-box" hidden><label>1. Головний скрін (фото, назва, ціна)<input type="file" accept="image/*" data-imp="main"></label><label>2. Додаткові фото (до 7, можна кілька)<input type="file" accept="image/*" multiple data-imp="more"></label><label>3. Опис: скріни (до 7)<input type="file" accept="image/*" multiple data-imp="shot"></label><textarea data-imp="text" rows="4" placeholder="або вставте текст тут" aria-label="Текст оголошення"></textarea><button type="button" data-a="go">Заповнити оголошення</button><small>Опис перевіряється на помилки сервісом <a href="https://languagetool.org" target="_blank">LanguageTool</a>.</small></div><small role="status"></small>';
 b.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;e.stopPropagation();if(a==='open'){const x=b.querySelector('.imp-box');x.hidden=!x.hidden}else run(b)});
-['input','change'].forEach(n=>b.addEventListener(n,e=>e.stopPropagation()));f.prepend(b);say(b)};
+['input','change'].forEach(n=>b.addEventListener(n,e=>e.stopPropagation()));
+b.addEventListener('change',e=>{const i=e.target;if(!i.multiple)return;const all=new Map();[...(i.value&&i._all||[]),...i.files].forEach(x=>all.set(x.name+x.size+x.lastModified,x));i._all=[...all.values()].slice(0,7);const t=new DataTransfer();i._all.forEach(x=>t.items.add(x));i.files=t.files});f.prepend(b);say(b)};
 new MutationObserver(attach).observe(page,{childList:true,subtree:true});attach();window.yimport={parse}})();</script>
 <style id="imp-wait-css">#imp-wait{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(255,255,255,.7)}#imp-wait div{display:grid;justify-items:center;gap:14px;width:min(260px,80vw);padding:26px 20px;border-radius:20px;background:#fff;color:#161616;box-shadow:0 12px 40px rgba(0,0,0,.16);text-align:center;font-size:15px}#imp-wait i{width:34px;height:34px;border-radius:50%;border:3px solid #e6e6e8;border-top-color:#161616;animation:imp-spin .8s linear infinite}@keyframes imp-spin{to{transform:rotate(360deg)}}</style>
 <style id="ed-ph-css">html body #page#page .ed :is(input[name=t],input[name=p])::placeholder{color:#a8a8ae!important;-webkit-text-fill-color:#a8a8ae!important;opacity:1}</style>
