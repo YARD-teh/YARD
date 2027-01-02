@@ -4339,7 +4339,7 @@ return out.reduce((a,l)=>!a?l:a+(!/[.!?:;]$/.test(a)&&/^\p{Ll}/u.test(l)?' ':'\n
 /* латиницю (бренди, моделі) українське читання часом псує: звіряємо з англійським */
 const latin=async(w,img,data)=>{try{if(!w.en)w.en=await Tesseract.createWorker('eng');const E=(await w.en.recognize(img)).data.words.filter(e=>e.confidence>=85&&/^[A-Za-z][A-Za-z_\-]{2,}$/.test(e.text));
 for(const l of data.lines||[])for(const u of l.words||[]){const a=u.bbox,e=E.find(e=>{const b=e.bbox,o=Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));return o>.6*Math.max((a.x1-a.x0)*(a.y1-a.y0),(b.x1-b.x0)*(b.y1-b.y0))});
-if(e&&/\p{L}{3}/u.test(u.text)&&u.confidence<e.confidence&&u.text!==e.text){l.text=l.text.replace(u.text,e.text);data.text=data.text.replace(u.text,e.text)}}}catch(x){console.warn('import',x)}return data};
+if(e&&/\p{L}{3}/u.test(u.text)&&u.confidence<e.confidence&&u.text!==e.text){l.text=l.text.replace(u.text,e.text);data.text=data.text.replace(u.text,e.text);u.text=e.text}}}catch(x){console.warn('import',x)}return data};
 /* скрін опису читаємо збільшеним і відкидаємо дрібний шрифт */
 const readShot=async(w,file)=>{const im=await createImageBitmap(file),z=im.height>im.width*1.6?Math.min(2,Math.max(1,1200/im.width)):im.width<2000?2:1,c=document.createElement('canvas');c.width=im.width*z;c.height=im.height*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
 let{data}=await w.recognize(c);const H=(data.lines||[]).find(l=>/^(опис|описание|description|про товар|о товаре)(\s+(товару|товара|від продавця|от продавца|продавця|продавца))?\s*:?(\s+\S{1,2})?$/i.test(l.text.trim()));
@@ -4421,9 +4421,13 @@ const uah=v=>String(v).replace(/(\d)\s*(?:rpH|rpн|rрн|rpn|грH|гpн|гph|rp
 /* Bigl, MAUDAU: знак ₴ часто читається як зайва «2» в кінці ціни */
 const hryvnia=L=>{L.forEach(l=>{const m=l.text.match(/^(\d{2,6}) ?[.,«]\S{0,3}(?: 2)?$/);if(m)l.text=m[1]+' грн'});L.forEach(l=>{l.text=l.text.replace(/(Купи\S*\D{0,3})(\d[\d ]{2,}?) ?2$/i,'$1$2 грн')});const c=L.filter(l=>/^\d[\d ]{2,}2$/.test(l.text)),two=c.length>1;c.forEach(l=>{if(two||/\d \d{3} ?2$/.test(l.text))l.text=l.text.slice(0,-1).trim()+' грн'})};
 /* комп'ютер: назва це найбільший текст біля фото, ціна це найбільше число */
+/* ділимо рядок по великих проміжках, щоб сусідні колонки не злипалися */
+const columns=lines=>(lines||[]).flatMap(l=>{const W=l.words||[];if(!W.length)return[l];const G=[[W[0]]];for(let i=1;i<W.length;i++){const a=W[i-1].bbox,b=W[i].bbox;if(b.x0-a.x1>(l.bbox.y1-l.bbox.y0)*1.3)G.push([]);G[G.length-1].push(W[i])}
+return G.map(g=>({text:g.map(u=>u.text).join(' '),confidence:g.reduce((s,u)=>s+u.confidence,0)/g.length,bbox:{x0:g[0].bbox.x0,x1:g[g.length-1].bbox.x1,y0:Math.min(...g.map(u=>u.bbox.y0)),y1:Math.max(...g.map(u=>u.bbox.y1))}}))});
+const descOf=L=>{const h=L.find(l=>/^(опис|описание)( товару)?:?$/i.test(l.text.trim()));if(!h)return'';const out=[];for(const l of L.filter(l=>l.bbox.y0>h.bbox.y1&&Math.abs(l.bbox.x0-h.bbox.x0)<60).sort((a,b)=>a.bbox.y0-b.bbox.y0)){if(/^(характеристики|доставка|оплата|відгуки|отзывы)/i.test(l.text))break;out.push(l.text)}return out.join(' ').slice(0,1000)};
 const deskPick=(L,skip)=>{const H=l=>l.bbox.y1-l.bbox.y0,num=L.map(l=>({l,m:l.text.match(/^(?:\D{0,3}\s)?(\d{1,3}(?:[ .]\d{3})+|\d{2,7})(?:\s?(?:грн|₴|\$|€|[^\d\s%:]{1,3}))?(?:\s\S{1,2})?$/)})).filter(x=>x.m).sort((a,b)=>H(b.l)-H(a.l))[0];
 const T=L.filter(l=>l.confidence>45&&(l.text.match(/\p{L}/gu)||[]).length>(l.text.match(/\d/g)||[]).length&&(l.text.match(/\p{L}/gu)||[]).length>5&&!skip.test(l.text)&&!/бонус|^\W*\[/i.test(l.text)).sort((a,b)=>a.bbox.y0-b.bbox.y0),big=[...T].sort((a,b)=>H(b)-H(a))[0];let out=[];
-if(big){let i=T.indexOf(big),a=i,z=i;const near=(u,d)=>d.bbox.y0-u.bbox.y1<H(big)*1.2&&Math.abs(u.bbox.x0-d.bbox.x0)<H(big)*2&&Math.min(H(u),H(d))>H(big)*.7;while(a>0&&near(T[a-1],T[a]))a--;while(z<T.length-1&&near(T[z],T[z+1]))z++;out=T.slice(a,z+1)}
+if(big){const C=T.filter(l=>Math.abs(l.bbox.x0-big.bbox.x0)<H(big)*2);let i=C.indexOf(big),a=i,z=i;const near=(u,d)=>d.bbox.y0-u.bbox.y1<H(big)*1.2&&Math.abs(u.bbox.x0-d.bbox.x0)<H(big)*2&&Math.min(H(u),H(d))>H(big)*.7;while(a>0&&near(C[a-1],C[a]))a--;while(z<C.length-1&&near(C[z],C[z+1]))z++;out=C.slice(a,z+1)}
 return{title:out.map(l=>l.text).join(' ').slice(0,80),price:num?(/грн|₴/.test(num.l.text)?num.m[1]:num.m[1].replace(/^(\d+(?:00|50|99))2$/,'$1')).replace(/\D/g,''):'',cur:num&&/\$|€/.test(num.l.text)?num.l.text.match(/\$|€/)[0]:'грн'}};
 /* розміри: з назви та рядків біля слова «розмір» */
 const sizes=(title,text)=>{const rows=String(text).split('\n'),near=rows.flatMap((l,i)=>/розм[іi]р|размер|size|м[іi]жнародн/i.test(l)&&!/розм[іi]ри? (упаков|товару в)/i.test(l)?rows.slice(i,i+3):[]),src=[title,...near].join(' ').toUpperCase().replace(/Х/g,'X').replace(/М/g,'M').replace(/С(?![А-ЯІЇЄ])/g,'S').replace(/Л(?![А-ЯІЇЄ])/g,'L');
@@ -4431,7 +4435,7 @@ const L=src.match(/(?<![\p{L}\p{N}])([2-5]XL|X{1,3}L|XS|S|M|L)(?![\p{L}\p{N}’'
 const setSize=(f,z)=>{const h=f.querySelector('[data-fl="Розмір"]');if(!h||h.value)return;const m=h.closest('.multi'),opts=m?[...m.querySelectorAll('[type=checkbox]')]:[...(h.options||[])];
 let hit=opts.filter(o=>z.letters.includes(o.value));if(!hit.length)hit=opts.filter(o=>z.nums.includes(o.value));
 if(m){if(hit.length){hit.forEach(o=>o.checked=true);hit[0].dispatchEvent(new Event('change',{bubbles:true}))}else if(z.nums[0]){h.value=z.nums[0];m.querySelector('summary').textContent=z.nums[0]}}else if(hit[0]){h.value=hit[0].value;h.dispatchEvent(new Event('change',{bubbles:true}))}};
-const look=async(img,wide)=>{const data=await latin(w,img,(await w.recognize(img)).data),lines=(data.lines||[]).map(l=>({text:uah(l.text).trim(),bbox:l.bbox,confidence:l.confidence}));hryvnia(lines);if(wide)return deskPick(lines,noise);const pl=priceLine(lines),r=parse(uah(data.text)),main=pl&&parse(pl.text);if(main&&main.price){r.price=main.price;r.cur=main.cur}
+const look=async(img,wide)=>{const data=await latin(w,img,(await w.recognize(img)).data),lines=(wide?columns(data.lines):data.lines||[]).map(l=>({text:uah(l.text).trim(),bbox:l.bbox,confidence:l.confidence}));hryvnia(lines);if(wide)return deskPick(lines,noise);const pl=priceLine(lines),r=parse(uah(data.text)),main=pl&&parse(pl.text);if(main&&main.price){r.price=main.price;r.cur=main.cur}
 /* ціна без «грн»: найбільший рядок, що складається з числа */
 if(!r.price){const n=lines.map(l=>({m:l.text.match(/^(\d{1,3}(?:[ .]\d{3})+|\d{2,7})(?:\s*[^\d\s:%]{1,3}|\s+\S)?$/),h:l.bbox.y1-l.bbox.y0})).filter(x=>x.m).sort((a,b)=>b.h-a.h)[0];if(n)r.price=n.m[1].replace(/\D/g,'')}
 const u=/\$|€/.test(r.cur)&&uahOf(lines,r.price);if(u){r.price=u;r.cur='грн'}
@@ -4450,7 +4454,9 @@ set('t',d.title);const curBox=f.querySelector('.ed-cur');if(curBox){curBox.value
 /* телефон лише з акаунта */
 let tel='';try{tel=JSON.parse(localStorage.getItem('yard-cab'))?.phone||''}catch(e){}try{tel=tel||firebase.auth().currentUser?.phoneNumber||''}catch(e){}set('phone',tel);
 if(car)await fillRia(f,car);else{await pick(f,d.title);
-const all=(await w.recognize(main)).data.text+'\n'+raw,c=f.querySelector('[name=c]'),t=f.querySelector('[name=t]');
+const im=await createImageBitmap(main),k=im.width<2000?2:1,cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+const full=(await w.recognize(cv)).data,D=f.querySelector('[name=d]');if(s.desk&&D&&!D.value){D.value=descOf(columns(full.lines));D.dispatchEvent(new Event('input',{bubbles:true}))}
+const all=full.text+'\n'+raw,c=f.querySelector('[name=c]'),t=f.querySelector('[name=t]');
 if(c&&!c.value&&t)for(const l of all.split('\n'))if(/вид виробу|категор|тип|>/i.test(l)&&window.yguess?.(l)){t.value=l;t.dispatchEvent(new Event('input',{bubbles:true}));t.value=d.title||'';break}
 await new Promise(ok=>setTimeout(ok,120));setSize(f,sizes(d.title,all))}
 const vinBox=f.querySelector('[data-fl="VIN"]');if(vinBox){const v=await readVin(w,[...shots,main],raw+'\n'+text);if(v){vinBox.value=v;vinBox.dispatchEvent(new Event('input',{bubbles:true}))}}
