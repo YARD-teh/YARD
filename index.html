@@ -1185,13 +1185,18 @@ const load=async()=>{try{const list=(await db.collection('reviews').where('selle
 const w=({one:'відгук',few:'відгуки'})[new Intl.PluralRules('uk').select(n)]||'відгуків';
 line.innerHTML='<span aria-hidden="true">'+stars(avg)+'</span> '+(n?avg.toFixed(1)+' ('+n+' '+w+')':'Ще немає відгуків')+(window.ytrust?.(avg,list)||'');
 line.parentNode.querySelector('.rtexts')?.remove();const tx=document.createElement('div');tx.className='rtexts';list.filter(r=>r.text).sort((x,y)=>y.ts-x.ts).slice(0,10).forEach(r=>{const q=document.createElement('p');q.textContent='★'.repeat(r.stars)+' '+r.text;tx.append(q)});line.after(tx);
-const mine=list.filter(r=>r.from===me()?.uid).sort((x,y)=>y.ts-x.ts)[0]?.stars||0;row.querySelectorAll('button[data-star]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.star<=mine))}catch(e){line.textContent='Рейтинг тимчасово недоступний';row.remove()}};
+}catch(e){line.textContent='Рейтинг тимчасово недоступний';row.remove()}};
 if(me()?.uid!==uid){const hint=document.createElement('div');hint.className='rate';hint.textContent='Оцінити продавця можна після підтвердженої покупки (кнопка «Купити товар» у чаті).';card.after(hint);
-if(me())db.collection('deals').doc(uid+'_'+me().uid).get().then(d=>{if(d.data()?.status==='confirmed'&&d.data().got)hint.replaceWith(row)}).catch(()=>{});
+const reviewed=async(from,t)=>{const col=db.collection('reviews'),old=(await col.doc(uid+'_'+from).get()).data();return (!!old&&old.ts>=t)||(await col.doc(uid+'_'+from+'_'+t).get()).exists},done='Ви вже залишили відгук за цю покупку. Дякуємо!';
+if(me())db.collection('deals').doc(uid+'_'+me().uid).get().then(async d=>{const x=d.data();if(x?.status!=='confirmed'||!x.got)return;if(await reviewed(me().uid,x.ts))hint.textContent=done;else hint.replaceWith(row)}).catch(e=>console.warn('review',e));
+let sending=false;
 row.onclick=async e=>{e.stopPropagation();const b=e.target.closest('button[data-star]'),u=me();if(!b)return;if(!u)return say('Увійдіть, щоб оцінити продавця.');
 const text=note.value.trim();if(window.ybadText?.(text))return say('Відгук містить заборонений текст.');
-try{const t=(await db.collection('deals').doc(uid+'_'+u.uid).get()).data()?.ts,col=db.collection('reviews'),legacy=(await col.doc(uid+'_'+u.uid).get()).data(),old=legacy&&legacy.ts>=t;
-await col.doc(uid+'_'+u.uid+(old?'':'_'+t)).set({seller:uid,from:u.uid,stars:+b.dataset.star,...(text?{text}:{}),ts:Date.now(),...(old?{}:{deal:t})},{merge:true});await load();say('Дякуємо, оцінку збережено.')}catch(x){say('Не вдалося зберегти оцінку.')}}}
+if(sending)return;sending=true;const n=+b.dataset.star;
+try{if(!await window.yconfirm('Надіслати оцінку '+n+' з 5?','Відгук можна залишити лише один раз за покупку, змінити його потім не можна.','Надіслати'))return;
+const t=(await db.collection('deals').doc(uid+'_'+u.uid).get()).data()?.ts;
+if(!await reviewed(u.uid,t))await db.collection('reviews').doc(uid+'_'+u.uid+'_'+t).set({seller:uid,from:u.uid,stars:n,...(text?{text}:{}),ts:Date.now(),deal:t});
+hint.textContent=done;row.replaceWith(hint);await load()}catch(x){say('Не вдалося зберегти оцінку.')}finally{sending=false}}}
 load()};
 const open=window.yadOpen;window.yadOpen=a=>{open(a);const box=page.querySelector(':scope>.adv');if(!box)return;
 const small=box.querySelector('.sum')?.parentNode.querySelector(':scope>small:not(.adno)');if(small)small.textContent=a.ts?'Опубліковано '+date(a.ts,{day:'numeric',month:'long',year:'numeric'}):'Дата публікації невідома';
@@ -1292,9 +1297,10 @@ if(!mine){stop('Покупець відмовився','Покупець від�
 if(row.children.length)w.append(row)}
 p.append(w)}});
 const rate=async()=>{const t=buy.ts,col=fs().collection('reviews'),legacy=(await col.doc(peer+'_'+u.uid).get().catch(()=>null))?.data(),same=legacy&&legacy.ts>=t,ref=col.doc(peer+'_'+u.uid+(same?'':'_'+t)),prev=same?legacy:(await ref.get().catch(()=>null))?.data(),old=prev?.stars||0;
+if(prev){const w=el('div','','rbox');w.append(el('small','Ваш відгук: '+'★'.repeat(old)+(prev.text?' — '+prev.text:'')));return w}
 const txt=document.createElement('textarea');txt.maxLength=500;txt.placeholder='Напишіть відгук (необов’язково)';txt.setAttribute('aria-label','Текст відгуку');txt.value=rtxt?rtxt.value:prev?.text||'';rtxt=txt;txt.onclick=e=>e.stopPropagation();
 const row=el('div','','dstars'),stars=[],paint=()=>{stars.forEach((b,i)=>{b.classList.toggle('on',i<(rstars||old));b.setAttribute('aria-pressed',i+1===(rstars||old))});send.disabled=busy||!(rstars||old)};
-const send=button(prev?'Оновити відгук':'Надіслати відгук',async()=>{const text=txt.value.trim(),n=rstars||old;if(!n)return;if(window.ybadText?.(text)){note='Відгук містить заборонений текст.';return}await ref.set({seller:peer,from:u.uid,stars:n,text,ts:Date.now(),...(same?{}:{deal:t})});rtxt=null;rstars=0;note='Дякуємо, відгук збережено.'},'rsend');
+const send=button('Надіслати відгук',async()=>{const text=txt.value.trim(),n=rstars||old;if(!n)return;if(window.ybadText?.(text)){note='Відгук містить заборонений текст.';return}await ref.set({seller:peer,from:u.uid,stars:n,text,ts:Date.now(),...(same?{}:{deal:t})});rtxt=null;rstars=0;note='Дякуємо, відгук збережено.'},'rsend');
 for(let i=1;i<=5;i++){const b=el('button','★','star');b.type='button';b.setAttribute('aria-label','Оцінити на '+i+' з 5');b.onclick=e=>{e.stopPropagation();rstars=i;paint()};stars.push(b);row.append(b)}
 paint();const foot=el('div','','rfoot');foot.append(row,send);const w=el('div','','rbox');w.append(window.yphrases(txt),txt,foot);return w};
 let turn=0;
@@ -1306,7 +1312,7 @@ if(form&&!pending)out.push(orderForm())}
 if(sale?.status==='requested'){if(sale.order)out.push(el('span','Нове замовлення: перевірте картку в переписці.'));else out.push(el('span','Покупець хоче купити'+(sale.ad?' «'+sale.ad+'»':'')),button('Підтвердити продаж',answer('confirmed')))}
 if(buy?.status==='requested')out.push(el('span','Замовлення надіслано.'));
 else if(buy?.status==='declined')out.push(el('span','Продавець відхилив замовлення.'));
-else if(buy?.status==='confirmed'&&buy.got&&!box.classList.contains('qbuy'))out.push(el('span','Оцініть продавця:'),await rate());
+else if(buy?.status==='confirmed'&&buy.got&&!box.classList.contains('qbuy')){const box=await rate();if(box.querySelector('textarea'))out.push(el('span','Оцініть продавця:'));out.push(box)}
 if(note)out.push(el('small',note));
 if(t===turn){bar.replaceChildren(...out);bar.hidden=!out.length}};
 const stop=()=>offs.forEach(f=>f());
@@ -3706,7 +3712,14 @@ const d=get(DIRTY);if(!d||d===failed)return;busy=true;try{await push()}catch(e){
 <style id="vad-full">html body .card.card.vad.vad.vad{padding:0!important;border:0!important;aspect-ratio:3/4;overflow:hidden}html body .card.card.vad.vad.vad>:is(img,video,.vfx),html body .card.card.vad.vad.vad>.vfx>img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border-radius:0!important;object-fit:cover!important}html body #page#page .bizbox .vcol{width:250px}html body #page#page .bizbox .vad-ed .card.card.vad,html body #page .vad-page .card.card.vad{width:250px!important;border-radius:22px}#page .vad-f:has([name=adgo][value=shop]:checked) input[name=adu]{display:none}</style>
 <style>.arch{margin-top:24px}.arch h3{margin:0 0 10px}.arow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px;margin-bottom:8px;border:1px solid #e8e8ea;border-radius:14px}.arow img{width:54px;height:72px;object-fit:cover;border-radius:8px}.arow div{flex:1 1 140px;display:grid;gap:4px}.arow small{color:#777}</style>
 <style id="vad-text">html body .card.vad.vad.vad{container-type:inline-size}html body .card.vad .va{display:none!important}html body .card.vad.vad.vad>h3{white-space:normal;text-align:center;line-height:1.2;box-sizing:border-box;max-width:96%}html body :is(#grid,.recs) .card.card.vad.vad>h3{margin:0;white-space:normal;overflow:visible;text-overflow:clip}html body .card.card.vad.vad>small{left:5px}</style>
-<script>addEventListener('click',e=>{const c=e.target.closest?.('.card.vad');if(!c?.yadGo)return;e.preventDefault();e.stopImmediatePropagation();c.yadGo()},true)</script>
+<script id="adpop-js">{const show=c=>{document.getElementById('adpop')?.remove();const make=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+const d=make('dialog'),card=c.cloneNode(true),go=make('button','Перейти'),x=make('button','×');d.id='adpop';card.removeAttribute('tabindex');card.style.cursor='default';
+const pics=[...card.querySelectorAll('.vfx>img')].map(i=>i.src),v=card.querySelector('video');card.querySelectorAll('.va,.vd').forEach(n=>n.remove());
+if(pics.length>1){let n=0;const img=make('img');img.alt='';img.src=pics[0];card.querySelector('.vfx').replaceWith(img);for(const[k,t,step]of[['l','‹',-1],['r','›',1]]){const b=make('button',t);b.type='button';b.className='va '+k;b.setAttribute('aria-label',step<0?'Попереднє фото':'Наступне фото');b.onclick=e=>{e.stopPropagation();n=(n+step+pics.length)%pics.length;img.src=pics[n]};card.append(b)}}
+x.type=go.type='button';x.className='px';x.setAttribute('aria-label','Закрити');go.className='pgo';x.onclick=()=>d.close();go.onclick=()=>{d.close();c.yadGo()};
+d.onclick=e=>{e.stopPropagation();if(e.target===d)d.close()};d.onclose=()=>d.remove();d.append(x,card,go);document.body.append(d);d.showModal();if(v){const w=card.querySelector('video');w.muted=true;w.play().catch(()=>{})}};
+const on=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;const c=e.target.closest?.('.card.vad');if(!c?.yadGo||e.target.closest('button,a,input,label'))return;e.preventDefault();e.stopImmediatePropagation();c.closest('dialog')?c.yadGo():show(c)};
+addEventListener('click',on,true);addEventListener('keydown',on,true)}</script>
 <script id="num-format">(()=>{const P='input[name="p"],input[aria-label="Ціна від"],input[aria-label="Ціна до"]',T='input[type="tel"]',N=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 const raw=v=>{const[a,...b]=String(v??'').replace(/[^\d.,]/g,'').replace(/,/g,'.').split('.');return b.length?a+'.'+b.join('').slice(0,2):a};
 const money=v=>{const[a,b]=raw(v).split('.');return a.replace(/\B(?=(\d{3})+$)/g,' ')+(b===undefined?'':','+b)};
@@ -4401,4 +4414,22 @@ d.querySelector('.ok').onclick=async()=>{const name=f('name').value.trim(),phone
 try{localStorage.setItem('yard-cab',JSON.stringify({...old,name,phone,town,email:u.email||''}))}catch(e){}if(town){window.yshopCard?.town(town);window.yshopPush?.({})}close();
 if(name&&name!==u.displayName)try{await u.updateProfile({displayName:name});localStorage.setItem('yu',JSON.stringify(name));await window.yrename?.(name)}catch(e){console.warn('welcome',e)}};
 document.body.append(d);d.showModal()};
-try{firebase.auth().onAuthStateChanged(u=>{if(!u||u.isAnonymous){document.getElementById('welcome')?.remove();return}const m=u.metadata||{};if(Math.abs(Date.parse(m.lastSignInTime)-Date.parse(m.creationTime))<60000)setTimeout(()=>intro(u),600)})}catch(e){}}</script><script id="own-nomsg">{let cur=null;const run=()=>{const b=document.querySelector('#page>.adv [data-adv=msg]');if(!b||!cur)return;const own=!cur.uid||cur.uid===window.yme?.();own?b.style.setProperty('display','none','important'):b.style.removeProperty('display')};const open=window.yadOpen;if(open)window.yadOpen=a=>{open(a);cur=a;run()};try{firebase.auth().onAuthStateChanged(run)}catch(e){}}</script></body></html>
+try{firebase.auth().onAuthStateChanged(u=>{if(!u||u.isAnonymous){document.getElementById('welcome')?.remove();return}const m=u.metadata||{};if(Math.abs(Date.parse(m.lastSignInTime)-Date.parse(m.creationTime))<60000)setTimeout(()=>intro(u),600)})}catch(e){}}</script><script id="own-nomsg">{let cur=null;const run=()=>{const b=document.querySelector('#page>.adv [data-adv=msg]');if(!b||!cur)return;const own=!cur.uid||cur.uid===window.yme?.();own?b.style.setProperty('display','none','important'):b.style.removeProperty('display')};const open=window.yadOpen;if(open)window.yadOpen=a=>{open(a);cur=a;run()};try{firebase.auth().onAuthStateChanged(run)}catch(e){}}</script><style id="rph-compact">html body #page#page#page .rphr{gap:6px!important;margin:2px 0 8px!important}
+html body #page#page#page .rphr button.rph{flex:0 0 auto!important;min-height:0!important;margin:0!important;padding:5px 11px!important;font-size:12px!important;font-weight:500!important;line-height:16px!important;letter-spacing:0!important;border:1px solid #e4e4e8!important;border-radius:99px!important;background:#f7f7f9!important;color:#333!important;box-shadow:none!important}
+html body #page#page#page .rphr button.rph:hover{border-color:#161616!important}
+html body #page#page#page .rphr button.rph[aria-pressed="true"]{background:#161616!important;border-color:#161616!important;color:#fff!important}
+html body #page#page#page .rphr button.rph:focus-visible{outline:2px solid #161616!important;outline-offset:2px!important}</style>
+<style id="adpop-css">#adpop{box-sizing:border-box;width:min(420px,90vw,calc((100vh - 140px)*.75));width:min(420px,90vw,calc((100dvh - 140px)*.75));max-width:none;max-height:none;margin:auto;padding:0;border:0;background:transparent;overflow:visible}
+#adpop::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+html body #adpop .card.vad.vad{width:100%;margin:0;opacity:1!important;transform:none!important;animation:none!important;scale:1!important;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+html body #adpop .pgo{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:10px;padding:13px;border-radius:14px;background:#fff;color:#161616;font:600 15px Onest,system-ui,sans-serif;text-align:center;cursor:pointer}
+html body #adpop .px{all:unset;position:absolute;right:8px;top:8px;z-index:5;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:22px/34px system-ui;text-align:center;cursor:pointer}
+html body #adpop .px:focus-visible,html body #adpop .pgo:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:700px){html body #page#page .card.vad.vad>small,html body #grid#grid .card.vad.vad>small,html body .card.card.card.vad.vad>small{left:0!important;top:12px!important;margin:0!important;padding:2px 6px 2px 4px!important;border-radius:0 99px 99px 0!important;font-size:9px!important}}</style>
+<style id="tel-size-css">html body #page#page>.adv.adv .acts a.tel{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 auto!important;width:100%;height:46px;padding:0 10px}
+@media(min-width:601px){html body #page#page>.adv.adv .acts a.tel{flex:1 1 170px!important;width:auto;white-space:nowrap}}</style>
+<style id="flinks-line-css">@media(max-width:700px){html body .wrap.wrap>nav.flinks.flinks{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center;gap:8px!important;padding-left:12px!important;padding-right:12px!important}
+html body .wrap.wrap>nav.flinks.flinks a{flex:0 0 auto!important;width:auto!important;margin:0!important;padding:8px 0!important;font-size:12px!important;white-space:nowrap!important}
+html body .wrap.wrap>nav.flinks.flinks a[data-doc="Умови користування"]{font-size:0!important}
+html body .wrap.wrap>nav.flinks.flinks a[data-doc="Умови користування"]::after{content:"Умови";font-size:12px}}</style>
+</body></html>
